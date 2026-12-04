@@ -155,6 +155,19 @@ if [ "$STATUS" != "0" ]; then
     exit "$STATUS"
 fi
 
+# Changelog shipped in this ZIP (make_rom -c): each newer install replaces the previous one;
+# a ZIP without a changelog keeps the existing file. Best effort, never changes the result.
+# UN1CA Settings > Changelog reads it (boot relabels /data/misc/unica_ota for Settings).
+if grep -q ' /data ' /proc/mounts 2>/dev/null && \
+        unzip -oq "$ZIPFILE" "unica/changelog.txt" -d "$TMPDIR" 2>/dev/null && [ -s "$TMPDIR/unica/changelog.txt" ]; then
+    if mkdir -p /data/misc/unica_ota/staged 2>/dev/null && \
+            cp -f "$TMPDIR/unica/changelog.txt" /data/misc/unica_ota/staged/changelog.txt 2>/dev/null; then
+        chmod 0640 /data/misc/unica_ota/staged/changelog.txt 2>/dev/null
+        chown 0:1000 /data/misc/unica_ota/staged/changelog.txt 2>/dev/null
+        ui_print "Changelog saved for UN1CA Settings."
+    fi
+fi
+
 if ! unzip -oq "$ZIPFILE" "unica/dfe/dfe-maintain.sh" -d "$TMPDIR"; then
     if $OTA_ACTIVE; then STATUS=1; ota_complete; exit 1; fi
     exit 0

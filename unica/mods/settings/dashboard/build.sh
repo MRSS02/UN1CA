@@ -17,13 +17,18 @@ JAVAC=(javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options)
 # already ships the real classes (keybox via patch 0011).
 "${JAVAC[@]}" -cp "$ANDROID_JAR" -d "$WORK/stubs" "${STUBS[@]}"
 "${JAVAC[@]}" -cp "$ANDROID_JAR" -d "$WORK/keybox" "${KEYBOX[@]}"
-"${JAVAC[@]}" -cp "$WORK/stubs:$WORK/keybox:$ANDROID_JAR" -d "$WORK/classes" "${SOURCES[@]}"
+# M3E kit: compile-only (shipped by patch 0020); generate-patch.py packages only the dashboard classes.
+mkdir -p "$WORK/m3e"
+mapfile -t KIT < <(find "$HERE/../m3e/java" -name '*.java' -type f | sort)
+"${JAVAC[@]}" -cp "$ANDROID_JAR" -d "$WORK/m3e" "${KIT[@]}"
+"${JAVAC[@]}" -cp "$WORK/stubs:$WORK/keybox:$WORK/m3e:$ANDROID_JAR" -d "$WORK/classes" "${SOURCES[@]}"
 "${JAVAC[@]}" -cp "$WORK/classes:$WORK/stubs:$WORK/keybox:$ANDROID_JAR" -d "$WORK/tests" "$HERE/tests/DashboardTest.java"
-java -cp "$WORK/tests:$WORK/classes:$WORK/stubs:$WORK/keybox:$ANDROID_JAR" io.mesalabs.unica.dashboard.DashboardTest
+java -cp "$WORK/tests:$WORK/classes:$WORK/stubs:$WORK/keybox:$WORK/m3e:$ANDROID_JAR" io.mesalabs.unica.dashboard.DashboardTest
 jar cf "$WORK/classes.jar" -C "$WORK/classes" .
 jar cf "$WORK/stubs.jar" -C "$WORK/stubs" .
 jar cf "$WORK/keybox.jar" -C "$WORK/keybox" .
-"$D8" --min-api 35 --lib "$ANDROID_JAR" --classpath "$WORK/stubs.jar" --classpath "$WORK/keybox.jar" \
+jar cf "$WORK/m3e.jar" -C "$WORK/m3e" .
+"$D8" --min-api 35 --lib "$ANDROID_JAR" --classpath "$WORK/stubs.jar" --classpath "$WORK/keybox.jar" --classpath "$WORK/m3e.jar" \
     --output "$WORK/dex" "$WORK/classes.jar"
 baksmali disassemble --api 35 "$WORK/dex/classes.dex" -o "$WORK/smali"
 smali assemble --api 35 "$WORK/smali" -o "$WORK/verified.dex"
