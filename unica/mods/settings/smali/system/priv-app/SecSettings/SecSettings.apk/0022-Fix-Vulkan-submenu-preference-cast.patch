@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@local>
+Subject: [PATCH] Fix Vulkan submenu preference cast
+
+SecSwitchPreferenceScreen and SecSwitchPreference share Preference as a
+base class. The controller only needs its summary color API.
+
+diff --git a/smali_classes4/io/mesalabs/unica/settings/ui/VulkanPreferenceController.smali b/smali_classes4/io/mesalabs/unica/settings/ui/VulkanPreferenceController.smali
+--- a/smali_classes4/io/mesalabs/unica/settings/ui/VulkanPreferenceController.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/ui/VulkanPreferenceController.smali
+@@ -29,7 +29,7 @@
+ 
+     move-result-object p1
+ 
+-    check-cast p1, Landroidx/preference/SecSwitchPreference;
++    check-cast p1, Landroidx/preference/Preference;
+ 
+     const-string v0, "color"
+ 
