@@ -9223,10 +9223,7 @@ new file mode 100644
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -1,5 +1,50 @@
-             <meta-data android:name="com.android.settings.FRAGMENT_CLASS" android:value="io.mesalabs.unica.settings.ui.UISettingsFragment"/>
-             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY" android:value="@string/menu_key_unica_top_settings"/>
-         </activity>
+@@ -2,2 +2,47 @@
 +        <activity android:name="io.mesalabs.unica.quicktiles.ConfigActivity" android:exported="false" android:label="@string/unica_quick_tiles_title"/>
 +        <activity android:name="io.mesalabs.unica.quicktiles.ShortcutActivity" android:exported="false" android:excludeFromRecents="true"/>
 +        <service android:name="io.mesalabs.unica.quicktiles.QuickTile$Slot1" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:label="UN1CA Tile 1" android:icon="@drawable/unica_qt_app">
