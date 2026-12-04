@@ -1,0 +1,9 @@
+{
+  "sources": {
+    "build.py": "63142aec9a0ea40ab2992414ac0aa8532ae62d421a03ae8ae2b12a4d9ed1d0e0",
+    "source/java/io/mesalabs/unica/StoryShortsHooks.java": "ce6895b0c0a750174adbb5b0a4792f8c12fb807e98401b25f80a49d52abb90c5"
+  },
+  "outputs": {
+    "framework.jar/0001-Introduce-StoryShortsHooks.patch": "c5022e7421a9f2bf2ed53e8384ca3365ca6be37798e1eef6ed53185490e5baa3"
+  }
+}

@@ -6,12 +6,27 @@ if [[ -f "$MODPATH/scheduled-power-on/disable" ]]; then
 elif [[ "$TARGET_CODENAME" == "dm3q" ]]; then
     LOG "- Adding experimental Scheduled power on (no schedule enabled by default)"
     REZOSS_POWERON_SOURCE="$FW_DIR/SM-S918B_EUX/vendor_dlkm/lib/modules/sec_pon_alarm.ko"
-    [[ -f "$REZOSS_POWERON_SOURCE" ]] || ABORT "Scheduled power on requires the inspected S918B driver"
-    # Both drivers were inspected for the same 14-byte Samsung alarm ioctl ABI.
-    case "$(sha256sum "$REZOSS_POWERON_SOURCE" | cut -d ' ' -f 1)" in
-        9949d2045d979e8f25d0f84d7bffe2364263195e227155d2364e570bf29a31d6|\
-        c187518e90a9bddd8d9a87c635970ba5cf35728ad90e47ae72980c2f2360fb10) ;;
-        *) ABORT "Scheduled power-on driver changed; revalidate its ioctl ABI before enabling this mod" ;;
+    [[ -f "$REZOSS_POWERON_SOURCE" ]] || { ABORT "Scheduled power on requires the inspected S918B driver"; return 1; }
+    # Samsung rebuilds the module for every firmware (vermagic/build-id change the
+    # file hash), so gate on a code fingerprint instead: machine code, .rodata,
+    # .data and resolved relocations. Each fingerprint below was checked for the
+    # same 14-byte Samsung alarm ioctl ABI; see README.txt "Firmware updates".
+    REZOSS_POWERON_FP=$(python3 -I "$MODPATH/scheduled-power-on/driver-fingerprint.py" \
+        "$REZOSS_POWERON_SOURCE") || { ABORT "Cannot fingerprint $REZOSS_POWERON_SOURCE"; return 1; }
+    case "$REZOSS_POWERON_FP" in
+        # S918BXXSAGZK4 + S918NKSU8GZIF (identical code), revalidated 2026-12-01
+        cf040a642097ca0aeeaba5f17f44cf3ac74f5cc9802b67bef1d13eb9c4377968) ;;
+        *)
+            # Legacy whole-file allowlist for the originally inspected binaries.
+            case "$(sha256sum "$REZOSS_POWERON_SOURCE" | cut -d ' ' -f 1)" in
+                9949d2045d979e8f25d0f84d7bffe2364263195e227155d2364e570bf29a31d6|\
+                c187518e90a9bddd8d9a87c635970ba5cf35728ad90e47ae72980c2f2360fb10) ;;
+                *)
+                    ABORT "Scheduled power-on driver code changed (fingerprint $REZOSS_POWERON_FP). Revalidate its ioctl ABI and add the fingerprint to scheduled-power-on/integrate.sh (README.txt \"Firmware updates\"), or create scheduled-power-on/disable"
+                    return 1
+                    ;;
+            esac
+            ;;
     esac
     REZOSS_POWERON_STAGE=$(mktemp -d /tmp/rezoss-poweron.XXXXXX) || return 1
     REGISTER_TMP_CLEANUP "$REZOSS_POWERON_STAGE"
@@ -50,5 +65,5 @@ EOF
         0 0 644 "u:object_r:system_lib_file:s0" || return 1
     ADD_TO_WORK_DIR "$MODPATH/scheduled-power-on" "system" \
         "system/etc/sysconfig/rezoss-poweron.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
-    unset REZOSS_POWERON_SOURCE REZOSS_POWERON_STAGE REZOSS_POWERON_DIR
+    unset REZOSS_POWERON_SOURCE REZOSS_POWERON_FP REZOSS_POWERON_STAGE REZOSS_POWERON_DIR
 fi

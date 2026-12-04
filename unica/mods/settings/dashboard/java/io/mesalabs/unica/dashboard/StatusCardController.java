@@ -76,8 +76,10 @@ public final class StatusCardController extends DashController
     private void bind() {
         if (root == null) return;
         try {
-            Dash.text(root, "unica_dash_hero_label", "UN1CA · " + oneUi());
-            Dash.text(root, "unica_dash_rom", Dash.prop("ro.unica.version", Build.DISPLAY));
+            String version = Dash.prop("ro.unica.version", Build.DISPLAY);
+            String release = release(version);
+            Dash.text(root, "unica_dash_hero_label", "UN1CA" + (release == null ? "" : " " + release) + " · " + oneUi());
+            Dash.text(root, "unica_dash_rom", edition(version));
             Dash.text(root, "unica_dash_device", deviceName() + " · " + Build.DEVICE);
             tile("pif", Status.pif(context, false));
             String[] keybox = Status.keybox(context, false);
@@ -103,6 +105,21 @@ public final class StatusCardController extends DashController
             if (id != 0) ((ImageView) icon).setImageResource(id);
             ((ImageView) icon).setImageTintList(ColorStateList.valueOf(Dash.color(context, state[2], 0xFF808080)));
         }
+    }
+
+    /** "3.2.1" from e.g. OneUI9.0_3.2.1_UnOfficial_by_Rezoss-fddab07d-dirty, or null. */
+    static String release(String version) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)+)_").matcher(version == null ? "" : version);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** "UnOfficial by Rezoss" from the part after the release number, without the commit suffix. */
+    static String edition(String version) {
+        if (version == null) return "";
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("_\\d+(?:\\.\\d+)+_([^-]+)").matcher(version);
+        if (!m.find()) return version;
+        String text = m.group(1).replace('_', ' ').trim();
+        return text.isEmpty() ? version : text;
     }
 
     private static String oneUi() {

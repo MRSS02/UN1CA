@@ -1,0 +1,572 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@local>
+Subject: [PATCH] Honor per-user Vulkan app exclusions after package validation
+
+Generated from settings/vulkan/java.
+
+diff --git a/smali_classes2/android/graphics/GraphicsStatsService.smali b/smali_classes2/android/graphics/GraphicsStatsService.smali
+--- a/smali_classes2/android/graphics/GraphicsStatsService.smali
++++ b/smali_classes2/android/graphics/GraphicsStatsService.smali
+@@ -1918,11 +1918,26 @@
+ 
+     invoke-virtual {v4, v1, p1}, Landroid/app/AppOpsManager;->checkPackage(ILjava/lang/String;)V
+ 
++    iget-object v4, p0, Landroid/graphics/GraphicsStatsService;->mContext:Landroid/content/Context;
++
++    invoke-static {v4, p1, v1}, Lio/mesalabs/unica/vulkan/VulkanPolicy;->getOverride(Landroid/content/Context;Ljava/lang/String;I)I
++
++    move-result v4
++
++    if-ltz v4, :unica_vulkan_stock
++
++    move p0, v4
++
++    goto :unica_vulkan_selected
++
++    :unica_vulkan_stock
+     iget-object p0, p0, Landroid/graphics/GraphicsStatsService;->mGraphicsRendererPolicy:Landroid/graphics/rendererpolicy/GraphicsRendererPolicy;
+ 
+     invoke-virtual {p0, p1}, Landroid/graphics/rendererpolicy/GraphicsRendererPolicy;->getRendererType(Ljava/lang/String;)I
+ 
+     move-result p0
++
++    :unica_vulkan_selected
+     :try_end_0
+     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+diff --git a/smali_classes2/android/graphics/HardwareRenderer.smali b/smali_classes2/android/graphics/HardwareRenderer.smali
+--- a/smali_classes2/android/graphics/HardwareRenderer.smali
++++ b/smali_classes2/android/graphics/HardwareRenderer.smali
+@@ -963,6 +963,8 @@
+ 
+     invoke-static {p0}, Landroid/graphics/HardwareRenderer;->nSetRendererAsGl(Z)V
+ 
++    invoke-static {p0}, Lio/mesalabs/unica/vulkan/NativeVulkan;->setRendererAsGl(Z)V
++
+     return-void
+ .end method
+ 
+diff --git a/smali/android/app/ActivityThread.smali b/smali/android/app/ActivityThread.smali
+--- a/smali/android/app/ActivityThread.smali
++++ b/smali/android/app/ActivityThread.smali
+@@ -7865,6 +7865,12 @@
+ 
+     invoke-static {v0}, Landroid/graphics/HardwareRenderer;->setContextForInit(Landroid/content/Context;)V
+ 
++    iget-object v0, v9, Landroid/app/ActivityThread$AppBindData;->appInfo:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v0, v0, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-direct {v1, v0}, Landroid/app/ActivityThread;->getRenderEngineType(Ljava/lang/String;)V
++
+     iget-boolean v0, v9, Landroid/app/ActivityThread$AppBindData;->persistent:Z
+ 
+     if-eqz v0, :cond_16
+diff --git a/smali_classes6/io/mesalabs/unica/vulkan/NativeVulkan.smali b/smali_classes6/io/mesalabs/unica/vulkan/NativeVulkan.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/vulkan/NativeVulkan.smali
+@@ -0,0 +1,184 @@
++.class public final Lio/mesalabs/unica/vulkan/NativeVulkan;
++.super Ljava/lang/Object;
++.source "NativeVulkan.java"
++
++
++# static fields
++.field private static attempted:Z
++
++.field private static loaded:Z
++
++.field private static warned:Z
++
++
++# direct methods
++.method private constructor <init>()V
++    .registers 1
++
++    .line 9
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static isSupported()Z
++    .registers 1
++
++    .line 20
++    invoke-static {}, Lio/mesalabs/unica/vulkan/NativeVulkan;->load()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_e
++
++    invoke-static {}, Lio/mesalabs/unica/vulkan/NativeVulkan;->nSupported()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_e
++
++    const/4 v0, 0x1
++
++    goto :goto_f
++
++    :cond_e
++    const/4 v0, 0x0
++
++    :goto_f
++    return v0
++.end method
++
++.method private static declared-synchronized load()Z
++    .registers 4
++
++    const-class v0, Lio/mesalabs/unica/vulkan/NativeVulkan;
++
++    monitor-enter v0
++
++    .line 11
++    :try_start_3
++    sget-boolean v1, Lio/mesalabs/unica/vulkan/NativeVulkan;->attempted:Z
++
++    if-nez v1, :cond_1a
++
++    .line 12
++    const/4 v1, 0x1
++
++    sput-boolean v1, Lio/mesalabs/unica/vulkan/NativeVulkan;->attempted:Z
++    :try_end_a
++    .catchall {:try_start_3 .. :try_end_a} :catchall_1e
++
++    .line 13
++    :try_start_a
++    const-string v2, "unica_vulkan"
++
++    invoke-static {v2}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
++
++    sput-boolean v1, Lio/mesalabs/unica/vulkan/NativeVulkan;->loaded:Z
++    :try_end_11
++    .catch Ljava/lang/UnsatisfiedLinkError; {:try_start_a .. :try_end_11} :catch_12
++    .catch Ljava/lang/SecurityException; {:try_start_a .. :try_end_11} :catch_12
++    .catchall {:try_start_a .. :try_end_11} :catchall_1e
++
++    .line 16
++    goto :goto_1a
++
++    .line 14
++    :catch_12
++    move-exception v1
++
++    .line 15
++    :try_start_13
++    const-string v2, "UnicaVulkan"
++
++    const-string v3, "Per-app renderer helper unavailable"
++
++    invoke-static {v2, v3, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    .line 18
++    :cond_1a
++    :goto_1a
++    sget-boolean v1, Lio/mesalabs/unica/vulkan/NativeVulkan;->loaded:Z
++    :try_end_1c
++    .catchall {:try_start_13 .. :try_end_1c} :catchall_1e
++
++    monitor-exit v0
++
++    return v1
++
++    .line 10
++    :catchall_1e
++    move-exception v1
++
++    :try_start_1f
++    monitor-exit v0
++    :try_end_20
++    .catchall {:try_start_1f .. :try_end_20} :catchall_1e
++
++    throw v1
++.end method
++
++.method private static native nForceOpenGl()I
++.end method
++
++.method private static native nSupported()Z
++.end method
++
++.method public static setRendererAsGl(Z)V
++    .registers 2
++
++    .line 22
++    if-eqz p0, :cond_23
++
++    invoke-static {}, Lio/mesalabs/unica/vulkan/NativeVulkan;->load()Z
++
++    move-result p0
++
++    if-nez p0, :cond_9
++
++    goto :goto_23
++
++    .line 23
++    :cond_9
++    invoke-static {}, Lio/mesalabs/unica/vulkan/NativeVulkan;->nForceOpenGl()I
++
++    move-result p0
++
++    .line 24
++    if-eqz p0, :cond_22
++
++    sget-boolean v0, Lio/mesalabs/unica/vulkan/NativeVulkan;->warned:Z
++
++    if-nez v0, :cond_22
++
++    .line 25
++    const/4 v0, 0x1
++
++    sput-boolean v0, Lio/mesalabs/unica/vulkan/NativeVulkan;->warned:Z
++
++    .line 26
++    if-gez p0, :cond_1b
++
++    const-string p0, "Unknown HWUI layout; renderer left unchanged"
++
++    goto :goto_1d
++
++    .line 27
++    :cond_1b
++    const-string p0, "HWUI already initialized; app restart required for OpenGL"
++
++    .line 26
++    :goto_1d
++    const-string v0, "UnicaVulkan"
++
++    invoke-static {v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 29
++    :cond_22
++    return-void
++
++    .line 22
++    :cond_23
++    :goto_23
++    return-void
++.end method
+
+diff --git a/smali_classes6/io/mesalabs/unica/vulkan/VulkanPolicy.smali b/smali_classes6/io/mesalabs/unica/vulkan/VulkanPolicy.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/vulkan/VulkanPolicy.smali
+@@ -0,0 +1,104 @@
++.class public final Lio/mesalabs/unica/vulkan/VulkanPolicy;
++.super Ljava/lang/Object;
++.source "VulkanPolicy.java"
++
++
++# direct methods
++.method private constructor <init>()V
++    .registers 1
++
++    .line 12
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static getOverride(Landroid/content/Context;Ljava/lang/String;I)I
++    .registers 6
++
++    .line 15
++    const/4 v0, -0x1
++
++    if-eqz p0, :cond_3b
++
++    if-ltz p2, :cond_3b
++
++    invoke-static {p1}, Lio/mesalabs/unica/vulkan/VulkanRules;->validPackage(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_c
++
++    goto :goto_3b
++
++    .line 19
++    :cond_c
++    :try_start_c
++    const-string v1, "skiavk"
++
++    const-string v2, "debug.hwui.renderer"
++
++    invoke-static {v2}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1b
++
++    return v0
++
++    .line 20
++    :cond_1b
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    const-string v1, "unica_vulkan_excluded_apps"
++
++    const v2, 0x186a0
++
++    div-int/2addr p2, v2
++
++    invoke-static {p0, v1, p2}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
++
++    move-result-object p0
++
++    .line 22
++    invoke-static {p0, p1}, Lio/mesalabs/unica/vulkan/VulkanRules;->enabled(Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result p0
++    :try_end_2d
++    .catch Ljava/lang/RuntimeException; {:try_start_c .. :try_end_2d} :catch_32
++
++    if-eqz p0, :cond_30
++
++    goto :goto_31
++
++    :cond_30
++    const/4 v0, 0x0
++
++    :goto_31
++    return v0
++
++    .line 23
++    :catch_32
++    move-exception p0
++
++    .line 24
++    const-string p1, "UnicaVulkan"
++
++    const-string p2, "Cannot read app renderer preference; keeping Samsung policy"
++
++    invoke-static {p1, p2, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    .line 25
++    return v0
++
++    .line 15
++    :cond_3b
++    :goto_3b
++    return v0
++.end method
+
+diff --git a/smali_classes6/io/mesalabs/unica/vulkan/VulkanRules.smali b/smali_classes6/io/mesalabs/unica/vulkan/VulkanRules.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/vulkan/VulkanRules.smali
+@@ -0,0 +1,202 @@
++.class public final Lio/mesalabs/unica/vulkan/VulkanRules;
++.super Ljava/lang/Object;
++.source "VulkanRules.java"
++
++
++# static fields
++.field public static final KEY:Ljava/lang/String; = "unica_vulkan_excluded_apps"
++
++
++# direct methods
++.method private constructor <init>()V
++    .registers 1
++
++    .line 11
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static enabled(Ljava/lang/String;Ljava/lang/String;)Z
++    .registers 2
++
++    .line 33
++    invoke-static {p0}, Lio/mesalabs/unica/vulkan/VulkanRules;->parse(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object p0
++
++    invoke-interface {p0, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    xor-int/lit8 p0, p0, 0x1
++
++    return p0
++.end method
++
++.method public static encode(Ljava/util/Set;)Ljava/lang/String;
++    .registers 4
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;)",
++            "Ljava/lang/String;"
++        }
++    .end annotation
++
++    .line 24
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    .line 25
++    new-instance v1, Ljava/util/TreeSet;
++
++    invoke-direct {v1, p0}, Ljava/util/TreeSet;-><init>(Ljava/util/Collection;)V
++
++    invoke-virtual {v1}, Ljava/util/TreeSet;->iterator()Ljava/util/Iterator;
++
++    move-result-object p0
++
++    :goto_e
++    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_30
++
++    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/lang/String;
++
++    .line 26
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/VulkanRules;->validPackage(Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_21
++
++    goto :goto_e
++
++    .line 27
++    :cond_21
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
++
++    move-result v2
++
++    if-eqz v2, :cond_2c
++
++    const/16 v2, 0xa
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    .line 28
++    :cond_2c
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 29
++    goto :goto_e
++
++    .line 30
++    :cond_30
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method public static parse(Ljava/lang/String;)Ljava/util/Set;
++    .registers 6
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/lang/String;",
++            ")",
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++
++    .line 17
++    new-instance v0, Ljava/util/TreeSet;
++
++    invoke-direct {v0}, Ljava/util/TreeSet;-><init>()V
++
++    .line 18
++    if-eqz p0, :cond_1f
++
++    const-string v1, "\\n"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
++
++    move-result-object p0
++
++    array-length v1, p0
++
++    const/4 v2, 0x0
++
++    :goto_f
++    if-ge v2, v1, :cond_1f
++
++    aget-object v3, p0, v2
++
++    .line 19
++    invoke-static {v3}, Lio/mesalabs/unica/vulkan/VulkanRules;->validPackage(Ljava/lang/String;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_1c
++
++    invoke-interface {v0, v3}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    .line 18
++    :cond_1c
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_f
++
++    .line 21
++    :cond_1f
++    return-object v0
++.end method
++
++.method public static validPackage(Ljava/lang/String;)Z
++    .registers 3
++
++    .line 13
++    if-eqz p0, :cond_14
++
++    invoke-virtual {p0}, Ljava/lang/String;->length()I
++
++    move-result v0
++
++    const/16 v1, 0xff
++
++    if-gt v0, v1, :cond_14
++
++    .line 14
++    const-string v0, "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_14
++
++    const/4 p0, 0x1
++
++    goto :goto_15
++
++    :cond_14
++    const/4 p0, 0x0
++
++    .line 13
++    :goto_15
++    return p0
++.end method
+

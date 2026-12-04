@@ -46,6 +46,35 @@ for f in \
     "permissions/privapp-permissions-com.samsung.android.messaging.xml"; do
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
 done
+# S26U One UI 9.5 beta 2 (S948BXXU6ZZKU) user apps. Static framework-API checks
+# against the S23U One UI 9.0 framework found no unguarded missing APIs; signers
+# and shared UIDs match stock. Dialer and Contacts share one codebase/version, so
+# they move together. The S26U oat/ files target another boot image: drop the
+# stock S23U oat/ and let ART compile the new APKs (baseline .prof is kept).
+LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, My Files and Bixby"
+for f in "app/SamsungWeather" "priv-app/Routines" "priv-app/SamsungContacts" \
+    "priv-app/SamsungContactsProvider" "priv-app/ContactsPicker" "priv-app/SecMyFiles2020" \
+    "priv-app/Bixby" "priv-app/SamsungDialer"; do
+    if [ -d "$WORK_DIR/system/system/$f/oat" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/$f/oat"
+    fi
+    ADD_TO_WORK_DIR "m3qxxx" "system" "system/$f/${f##*/}.apk" 0 0 644 "u:object_r:system_file:s0"
+    if [ -f "$SRC_DIR/prebuilts/samsung/m3qxxx/system/$f/${f##*/}.apk.prof" ]; then
+        ADD_TO_WORK_DIR "m3qxxx" "system" "system/$f/${f##*/}.apk.prof" 0 0 644 "u:object_r:system_file:s0"
+    elif [ -f "$WORK_DIR/system/system/$f/${f##*/}.apk.prof" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/$f/${f##*/}.apk.prof"
+    fi
+done
+# Privileged allowlists are enforced: ship the 9.5 XMLs for the new requests.
+# Routines keeps the two S23U EXECUTE_APP_FUNCTIONS* entries in addition.
+for f in \
+    "permissions/privapp-permissions-com.samsung.android.app.routines.xml" \
+    "default-permissions/default-permissions-com.samsung.android.app.routines.xml" \
+    "permissions/privapp-permissions-com.samsung.android.app.contacts.xml" \
+    "permissions/privapp-permissions-com.samsung.android.bixby.agent.xml" \
+    "permissions/signature-permissions-com.samsung.android.bixby.agent.xml"; do
+    ADD_TO_WORK_DIR "m3qxxx" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
+done
 LOG "- Patching SmartSuggestions Developer Mode access"
 REZOSS_SMARTSUGGESTIONS_APK="$WORK_DIR/system/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk"
 REZOSS_SMARTSUGGESTIONS_TMP="$TMP_DIR/rezoss_smartsuggestions_dev_mode"
@@ -83,12 +112,8 @@ APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0009-Fix-Notification-Summary-settings-action.patch"
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0014-Allow-Now-Brief-recall-calendar-reminder-fallback.patch"
-APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0015-Force-Now-Brief-non-empty-fallback.patch"
-# 0015 makes MORNING the default brief type; do not let a screen-off ranking
-# pass at the 06:00 policy reset consume the once-per-day morning Now Bar slot.
-APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0031-Defer-morning-Now-Brief-until-screen-is-interactive.patch"
+# Keep Samsung's native brief-type selection and Now Bar policy; patches 0015
+# and 0031 are retained for reference but deliberately not applied.
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0016-Allow-more-Now-Nudge-messenger-packages.patch"
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
@@ -1528,3 +1553,5 @@ fi
 # S26U One UI 9.5 Gallery / Photo Editor Gen Video port (dm3q).
 source "$MODPATH/genvideo/integrate.sh" || return 1
 source "$MODPATH/zoomenhancer/integrate.sh" || return 1
+source "$MODPATH/videoeditor95/integrate.sh" || return 1
+source "$MODPATH/shorts/integrate.sh" || return 1

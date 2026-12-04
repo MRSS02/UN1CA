@@ -10,7 +10,9 @@
     <SecPreferenceCategory android:key="unica_dash_ui_display" android:title="@string/unica_dash_cat_display" />
     <SecSwitchPreference android:title="@string/unica_native_blur_title" android:key="unica_native_blur" settings:controller="io.mesalabs.unica.settings.ui.LiveBlurPreferenceController" />
     <SeslPreferenceCaption android:title="@string/unica_native_blur_summary" android:key="unica_native_blur_caption" />
-    <SecSwitchPreference android:title="@string/unica_vulkan_title" android:key="unica_vulkan" settings:controller="io.mesalabs.unica.settings.ui.VulkanPreferenceController" />
+    <SecSwitchPreferenceScreen android:title="@string/unica_vulkan_title" android:key="unica_vulkan" settings:controller="io.mesalabs.unica.settings.ui.VulkanPreferenceController">
+        <intent android:targetPackage="com.android.settings" android:targetClass="io.mesalabs.unica.vulkan.ui.VulkanAppsActivity" />
+    </SecSwitchPreferenceScreen>
     <SeslPreferenceCaption android:title="@string/unica_vulkan_summary" android:key="unica_vulkan_caption" />
     <SecDropDownPreference android:title="@string/unica_launcher_anim_type_title" android:key="unica_launcher_anim_type" android:summary="%s" settings:controller="io.mesalabs.unica.settings.ui.LauncherAnimationTypePreferenceController" />
     <SecSwitchPreference android:title="@string/unica_max_refresh_rate_title" android:key="unica_max_refresh_rate" settings:controller="io.mesalabs.unica.settings.ui.ForceMaxRefreshRatePreferenceController" />

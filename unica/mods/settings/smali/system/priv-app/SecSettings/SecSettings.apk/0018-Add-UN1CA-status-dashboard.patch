@@ -7713,7 +7713,7 @@ diff --git a/smali_classes4/io/mesalabs/unica/dashboard/StatusCardController.sma
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes4/io/mesalabs/unica/dashboard/StatusCardController.smali
-@@ -0,0 +1,922 @@
+@@ -0,0 +1,1074 @@
 +.class public final Lio/mesalabs/unica/dashboard/StatusCardController;
 +.super Lio/mesalabs/unica/dashboard/DashController;
 +.source "StatusCardController.java"
@@ -7768,37 +7768,87 @@ new file mode 100644
 +.end method
 +
 +.method private bind()V
-+    .registers 5
++    .registers 9
 +
 +    .line 77
-+    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++    const-string v0, " \u00b7 "
 +
-+    if-nez v0, :cond_5
++    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++
++    if-nez v1, :cond_7
 +
 +    return-void
 +
 +    .line 79
-+    :cond_5
-+    :try_start_5
-+    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++    :cond_7
++    :try_start_7
++    const-string v1, "ro.unica.version"
 +
-+    const-string v1, "unica_dash_hero_label"
++    sget-object v2, Landroid/os/Build;->DISPLAY:Ljava/lang/String;
 +
-+    new-instance v2, Ljava/lang/StringBuilder;
++    invoke-static {v1, v2}, Lio/mesalabs/unica/dashboard/Dash;->prop(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
-+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++    move-result-object v1
 +
-+    const-string v3, "UN1CA \u00b7 "
++    .line 80
++    invoke-static {v1}, Lio/mesalabs/unica/dashboard/StatusCardController;->release(Ljava/lang/String;)Ljava/lang/String;
 +
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    move-result-object v2
++
++    .line 81
++    iget-object v3, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++
++    const-string v4, "unica_dash_hero_label"
++
++    new-instance v5, Ljava/lang/StringBuilder;
++
++    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v6, "UN1CA"
++
++    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v5
++
++    if-nez v2, :cond_27
++
++    const-string v2, ""
++
++    goto :goto_3a
++
++    :cond_27
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v7, " "
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    :goto_3a
++    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object v2
 +
 +    invoke-static {}, Lio/mesalabs/unica/dashboard/StatusCardController;->oneUi()Ljava/lang/String;
 +
-+    move-result-object v3
++    move-result-object v5
 +
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object v2
 +
@@ -7806,59 +7856,53 @@ new file mode 100644
 +
 +    move-result-object v2
 +
-+    invoke-static {v0, v1, v2}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
++    invoke-static {v3, v4, v2}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
 +
-+    .line 80
-+    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++    .line 82
++    iget-object v2, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
-+    const-string v1, "unica_dash_rom"
++    const-string v3, "unica_dash_rom"
 +
-+    const-string v2, "ro.unica.version"
++    invoke-static {v1}, Lio/mesalabs/unica/dashboard/StatusCardController;->edition(Ljava/lang/String;)Ljava/lang/String;
 +
-+    sget-object v3, Landroid/os/Build;->DISPLAY:Ljava/lang/String;
++    move-result-object v1
 +
-+    invoke-static {v2, v3}, Lio/mesalabs/unica/dashboard/Dash;->prop(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-static {v2, v3, v1}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
 +
-+    move-result-object v2
++    .line 83
++    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
-+    invoke-static {v0, v1, v2}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
++    const-string v2, "unica_dash_device"
 +
-+    .line 81
-+    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
++    new-instance v3, Ljava/lang/StringBuilder;
 +
-+    const-string v1, "unica_dash_device"
-+
-+    new-instance v2, Ljava/lang/StringBuilder;
-+
-+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 +
 +    invoke-direct {p0}, Lio/mesalabs/unica/dashboard/StatusCardController;->deviceName()Ljava/lang/String;
 +
++    move-result-object v4
++
++    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
 +    move-result-object v3
 +
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v2
-+
-+    const-string v3, " \u00b7 "
-+
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+
-+    move-result-object v2
++    move-result-object v0
 +
 +    sget-object v3, Landroid/os/Build;->DEVICE:Ljava/lang/String;
 +
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v2
++    move-result-object v0
 +
-+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 +
-+    move-result-object v2
++    move-result-object v0
 +
-+    invoke-static {v0, v1, v2}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
++    invoke-static {v1, v2, v0}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
 +
-+    .line 82
++    .line 84
 +    const-string v0, "pif"
 +
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
@@ -7871,19 +7915,19 @@ new file mode 100644
 +
 +    invoke-direct {p0, v0, v1}, Lio/mesalabs/unica/dashboard/StatusCardController;->tile(Ljava/lang/String;[Ljava/lang/String;)V
 +
-+    .line 83
++    .line 85
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
 +
 +    invoke-static {v0, v2}, Lio/mesalabs/unica/dashboard/Status;->keybox(Landroid/content/Context;Z)[Ljava/lang/String;
 +
 +    move-result-object v0
 +
-+    .line 84
++    .line 86
 +    const-string v1, "kb"
 +
 +    invoke-direct {p0, v1, v0}, Lio/mesalabs/unica/dashboard/StatusCardController;->tile(Ljava/lang/String;[Ljava/lang/String;)V
 +
-+    .line 85
++    .line 87
 +    const-string v0, "ota"
 +
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
@@ -7894,7 +7938,7 @@ new file mode 100644
 +
 +    invoke-direct {p0, v0, v1}, Lio/mesalabs/unica/dashboard/StatusCardController;->tile(Ljava/lang/String;[Ljava/lang/String;)V
 +
-+    .line 86
++    .line 88
 +    const-string v0, "mod"
 +
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
@@ -7905,7 +7949,7 @@ new file mode 100644
 +
 +    invoke-direct {p0, v0, v1}, Lio/mesalabs/unica/dashboard/StatusCardController;->tile(Ljava/lang/String;[Ljava/lang/String;)V
 +
-+    .line 87
++    .line 89
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
 +    const-string v1, "unica_dash_download"
@@ -7914,8 +7958,8 @@ new file mode 100644
 +
 +    move-result-object v0
 +
-+    .line 88
-+    if-eqz v0, :cond_9b
++    .line 90
++    if-eqz v0, :cond_c3
 +
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
 +
@@ -7923,42 +7967,42 @@ new file mode 100644
 +
 +    move-result v1
 +
-+    if-eqz v1, :cond_96
++    if-eqz v1, :cond_be
 +
-+    goto :goto_98
++    goto :goto_c0
 +
-+    :cond_96
++    :cond_be
 +    const/16 v2, 0x8
 +
-+    :goto_98
++    :goto_c0
 +    invoke-virtual {v0, v2}, Landroid/view/View;->setVisibility(I)V
-+    :try_end_9b
-+    .catchall {:try_start_5 .. :try_end_9b} :catchall_9c
++    :try_end_c3
++    .catchall {:try_start_7 .. :try_end_c3} :catchall_c4
++
++    .line 93
++    :cond_c3
++    goto :goto_cc
 +
 +    .line 91
-+    :cond_9b
-+    goto :goto_a4
-+
-+    .line 89
-+    :catchall_9c
++    :catchall_c4
 +    move-exception v0
 +
-+    .line 90
++    .line 92
 +    const-string v1, "UnicaDashboard"
 +
 +    const-string v2, "Status card update failed"
 +
 +    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 92
-+    :goto_a4
++    .line 94
++    :goto_cc
 +    return-void
 +.end method
 +
 +.method private deviceName()Ljava/lang/String;
 +    .registers 3
 +
-+    .line 119
++    .line 136
 +    :try_start_0
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
 +
@@ -7972,7 +8016,7 @@ new file mode 100644
 +
 +    move-result-object v0
 +
-+    .line 120
++    .line 137
 +    if-eqz v0, :cond_15
 +
 +    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
@@ -7985,25 +8029,92 @@ new file mode 100644
 +
 +    return-object v0
 +
-+    .line 122
++    .line 139
 +    :cond_15
 +    goto :goto_17
 +
-+    .line 121
++    .line 138
 +    :catchall_16
 +    move-exception v0
 +
-+    .line 123
++    .line 140
 +    :goto_17
 +    sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;
 +
 +    return-object v0
 +.end method
 +
++.method static edition(Ljava/lang/String;)Ljava/lang/String;
++    .registers 4
++
++    .line 118
++    if-nez p0, :cond_5
++
++    const-string p0, ""
++
++    return-object p0
++
++    .line 119
++    :cond_5
++    const-string v0, "_\\d+(?:\\.\\d+)+_([^-]+)"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    .line 120
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
++
++    move-result v1
++
++    if-nez v1, :cond_16
++
++    return-object p0
++
++    .line 121
++    :cond_16
++    const/4 v1, 0x1
++
++    invoke-virtual {v0, v1}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
++
++    move-result-object v0
++
++    const/16 v1, 0x5f
++
++    const/16 v2, 0x20
++
++    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 122
++    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_2e
++
++    goto :goto_2f
++
++    :cond_2e
++    move-object p0, v0
++
++    :goto_2f
++    return-object p0
++.end method
++
 +.method private static oneUi()Ljava/lang/String;
 +    .registers 3
 +
-+    .line 110
++    .line 127
 +    :try_start_0
 +    const-string v0, "ro.build.version.oneui"
 +
@@ -8017,7 +8128,7 @@ new file mode 100644
 +
 +    move-result v0
 +
-+    .line 111
++    .line 128
 +    if-lez v0, :cond_32
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -8058,25 +8169,66 @@ new file mode 100644
 +
 +    return-object v0
 +
-+    .line 113
++    .line 130
 +    :cond_32
 +    goto :goto_34
 +
-+    .line 112
++    .line 129
 +    :catch_33
 +    move-exception v0
 +
-+    .line 114
++    .line 131
 +    :goto_34
 +    const-string v0, "ONE UI"
 +
 +    return-object v0
 +.end method
 +
++.method static release(Ljava/lang/String;)Ljava/lang/String;
++    .registers 2
++
++    .line 112
++    const-string v0, "_(\\d+(?:\\.\\d+)+)_"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    if-nez p0, :cond_a
++
++    const-string p0, ""
++
++    :cond_a
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object p0
++
++    .line 113
++    invoke-virtual {p0}, Ljava/util/regex/Matcher;->find()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1a
++
++    const/4 v0, 0x1
++
++    invoke-virtual {p0, v0}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
++
++    move-result-object p0
++
++    goto :goto_1b
++
++    :cond_1a
++    const/4 p0, 0x0
++
++    :goto_1b
++    return-object p0
++.end method
++
 +.method private tile(Ljava/lang/String;[Ljava/lang/String;)V
 +    .registers 9
 +
-+    .line 95
++    .line 97
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -8113,7 +8265,7 @@ new file mode 100644
 +
 +    invoke-static {v0, v1, v3, v5}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/String;)V
 +
-+    .line 96
++    .line 98
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -8144,7 +8296,7 @@ new file mode 100644
 +
 +    invoke-static {v0, v1, v3}, Lio/mesalabs/unica/dashboard/Dash;->text(Landroid/view/View;Ljava/lang/String;Ljava/lang/CharSequence;)V
 +
-+    .line 98
++    .line 100
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->root:Landroid/view/View;
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
@@ -8173,12 +8325,12 @@ new file mode 100644
 +
 +    move-result-object p1
 +
-+    .line 99
++    .line 101
 +    instance-of v0, p1, Landroid/widget/ImageView;
 +
 +    if-eqz v0, :cond_c4
 +
-+    .line 100
++    .line 102
 +    const-string v0, "unica_dash_st_ok"
 +
 +    aget-object v1, p2, v4
@@ -8208,7 +8360,7 @@ new file mode 100644
 +
 +    goto :goto_8d
 +
-+    .line 101
++    .line 103
 +    :cond_7e
 +    const-string v0, "unica_dash_st_info"
 +
@@ -8227,7 +8379,7 @@ new file mode 100644
 +    :cond_8b
 +    const-string v0, "dash"
 +
-+    .line 102
++    .line 104
 +    :goto_8d
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/StatusCardController;->context:Landroid/content/Context;
 +
@@ -8255,7 +8407,7 @@ new file mode 100644
 +
 +    move-result v0
 +
-+    .line 103
++    .line 105
 +    if-eqz v0, :cond_b0
 +
 +    move-object v1, p1
@@ -8264,7 +8416,7 @@ new file mode 100644
 +
 +    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setImageResource(I)V
 +
-+    .line 104
++    .line 106
 +    :cond_b0
 +    check-cast p1, Landroid/widget/ImageView;
 +
@@ -8284,7 +8436,7 @@ new file mode 100644
 +
 +    invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setImageTintList(Landroid/content/res/ColorStateList;)V
 +
-+    .line 106
++    .line 108
 +    :cond_c4
 +    return-void
 +.end method

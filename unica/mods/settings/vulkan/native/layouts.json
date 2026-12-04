@@ -1,0 +1,22 @@
+[
+  {
+    "abi": "lib64",
+    "sha256": "5d29a093acac0fac7c8a721c98703e7e03f6c3bdc166c7943d7abfecde93e043",
+    "build_id": "1e0c2976fca708a3ba82a6fe7764557b",
+    "cache": 14680656,
+    "code": 9386508,
+    "code_bytes": "3f2303d5ffc301d1fd7b05a9f44f06a9fd430191682800b0005142b91f000271c10b0054",
+    "cache_file_offset": 14680656,
+    "code_file_offset": 9386508
+  },
+  {
+    "abi": "lib",
+    "sha256": "afbc0d6a9dc08eb897840ad46df7dffad806c2a5054e65518b61de1942127728",
+    "build_id": "c316e9e286869edb1fe05db023565de8",
+    "cache": 6703760,
+    "code": 2317364,
+    "code_bytes": "f0b58bb0794878440068794980287944096809680a9140f0d6807648",
+    "cache_file_offset": 6691472,
+    "code_file_offset": 2313268
+  }
+]

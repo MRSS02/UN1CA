@@ -24,7 +24,7 @@ _REZOSS_INTEGRATE_ZOOM_ENHANCER()
     [[ ! -d "$decoded/smali_classes6" ]] || { LOGE "Gallery classes6 slot is already used"; return 1; }
 
     for expected in \
-        "system/priv-app/PhotoRemasterService/PhotoRemasterService.apk:c7d8e57efbc8c5ef971efc1fe730875e5633a7469feb69c66bcead399b30eac8" \
+        "system/priv-app/PhotoRemasterService/PhotoRemasterService.apk:fa6943b5e9731de8edaf27a36c4a9d670356900d1979c543e861579f6353e7ad" \
         "system/lib64/libRemasterEngine.camera.samsung.so:b3af22ab7fc8df72cd6a5822e912835a39519d7a3e59da7a50043d710bfc8025" \
         "system/lib64/libArtifactDetector_v1.camera.samsung.so:f65891c9439452893c70ba3dfc9d8229ea8c7bce68e5f0ef9d51c646a763dd03"; do
         file="$root/payload/${expected%%:*}"

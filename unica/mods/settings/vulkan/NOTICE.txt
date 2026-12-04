@@ -1,0 +1,59 @@
+UN1CA per-app Vulkan preferences
+
+The existing master switch, persistent property, init rule and reboot prompt are
+preserved. The row now opens a searchable app list. A checked app is eligible for
+the global HWUI renderer; an unchecked app requests Skia OpenGL. This does not
+change an application's own game, camera, media or WebView graphics engine.
+Samsung's existing compatibility policy remains in effect for checked apps.
+
+Only explicit exclusions are stored, in the per-user Settings.Secure key
+unica_vulkan_excluded_apps. New packages default to enabled. Package additions
+and complete removals clear stale exclusions; replacement updates preserve them.
+All installed user/system packages are listed except the Android framework
+resource package, which is not an independently restartable application.
+
+Renderer changes cannot safely replace an initialized graphics context. Once a
+choice is durably saved, Settings asks ActivityManager to close that package's
+existing processes. Reopening the app applies the new choice without rebooting
+the phone. The app is not placed into force-stop state. Shared processes restart
+together and cannot have independent HWUI renderers. Protected, isolated or
+unresponsive processes may need a later natural restart; the UI reports that
+the preference is saved rather than claiming that a Binder call proved success.
+
+Framework integration:
+- GraphicsStatsService validates the calling UID/package before reading the
+  caller's Android user's exclusion list, under cleared Binder identity.
+- ActivityThread requests the policy early in app binding, before HWUI preload.
+- HardwareRenderer keeps the original Samsung call and invokes a guarded native
+  helper for OpenGL requests. On this donor, Samsung's native GL selector is a
+  no-op in both ABIs; the Java policy path alone would not implement exclusions.
+
+The helper changes only the current process's HWUI pipeline cache from the
+uninitialized value (0x80) to OpenGL (0). It never writes over an initialized
+Vulkan cache. It never writes libhwui.so on disk or changes the global property.
+Runtime checks require the reviewed GNU build ID, code bytes and readable /
+writable load segments. Unknown layouts are refused. Build-time SHA-256 guards
+require review after a donor HWUI update. Both ARM and ARM64 payloads are staged
+for dm3q only. Other firmware cannot use the per-app list until reviewed.
+
+Rebuild generated patches and native payloads from the repo root:
+    source buildenv.sh dm3q
+    unica/mods/settings/vulkan/build.sh
+
+The build runs rule, per-user policy and native layout/initialization tests,
+compiles Java/DEX/smali and both native ABIs, and backs up changed generated
+patches/payloads. Patches are applied by the existing settings module machinery.
+Build-time native verification also runs during settings customization.
+
+Source/host tests do not establish device renderer selection, app stability or
+SELinux/linker success. After a rebuilt ROM is deployed, check both checkbox
+directions on a normal app, persistence across reboot, a fresh install and an
+ordinary app update, SystemUI, shared processes, and another Android user.
+Inspect actual gfxinfo pipeline output or GPUWatch, plus UnicaVulkan logs. A
+policy log that says GL or VK is not proof of the active graphics backend.
+
+Rollback: switch the global renderer off and use its existing reboot action.
+The exclusions remain saved but are inactive without debug.hwui.renderer=skiavk.
+To remove this source integration, restore the backed-up Settings resource and
+customize files, omit generated patches 0006/0021 and both helper payloads, then
+rebuild the ROM. No standalone Settings APK replaces the required framework.

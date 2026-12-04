@@ -12,6 +12,11 @@ public final class DashboardTest {
                 "commit from dirty version");
         check("9bdbf6e9".equals(Dash.commit("3.2.1-9bdbf6e9")), "commit from plain version");
         check(Dash.commit("3.2.1 (Paradigm)") == null, "no commit");
+        String v = "OneUI9.0_3.2.1_UnOfficial_by_Rezoss-fddab07d-dirty";
+        check("3.2.1".equals(StatusCardController.release(v)), "release number");
+        check("UnOfficial by Rezoss".equals(StatusCardController.edition(v)), "edition text");
+        check(StatusCardController.release("custom build") == null, "no release number");
+        check("custom build".equals(StatusCardController.edition("custom build")), "edition falls back to full version");
 
         String page = "<div class=\"flip-entry-title\">OTA_111026-181216_9bdbf6e9-d8f7e810_UN1CA_OneUI9_Rezoss.zip</div>"
                 + "<div class=\"flip-entry-title\">OTA_201126-090000_eb8635ef-11111111_UN1CA_OneUI9_Rezoss.zip</div>"

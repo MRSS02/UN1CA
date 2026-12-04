@@ -22,9 +22,13 @@ DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
 # Relax SDHMS uses the inspected dm3q persistent process, with no root shell,
 # kernel changes or cross-app data writes. Reject an unreviewed SDHMS ABI.
+# The check inspects the decoded policy contract, so firmware rebuilds that
+# keep the same SDHMS logic pass without re-pinning an APK hash.
 if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
+    DECODE_APK "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
+        || ABORT "Failed to decode SDHMS"
     python3 "$MODPATH/thermal/verify-input.py" \
-        "$WORK_DIR/system/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
+        "$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
         || ABORT "Relax SDHMS firmware compatibility check failed"
     APPLY_PATCH "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
         "$MODPATH/thermal/patches/0001-Add-protected-SDHMS-policy-switch.patch" \
@@ -256,6 +260,17 @@ if ! grep -q '"top_level_unica"' "$TOP_LEVEL_KEYS_COLLECTOR"; then
         'filled-new-array/range {v1 .. v36}, [Ljava/lang/String;' \
         '    const-string v37, "top_level_unica"\n\n    filled-new-array/range {v1 .. v37}, [Ljava/lang/String;' \
         > /dev/null
+fi
+
+# dm3q per-app HWUI helper is bound to the reviewed donor build, for both ABIs.
+# Stop on firmware drift rather than shipping a checkbox that cannot take effect.
+if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
+    python3 "$MODPATH/vulkan/verify-native-input.py" "$WORK_DIR" \
+        || ABORT "Per-app Vulkan requires review of the current libhwui binaries"
+    ADD_TO_WORK_DIR "$MODPATH/vulkan/payload" "system" "system/lib/libunica_vulkan.so" 0 0 644 "u:object_r:system_lib_file:s0" \
+        || ABORT "Failed to install 32-bit Vulkan helper"
+    ADD_TO_WORK_DIR "$MODPATH/vulkan/payload" "system" "system/lib64/libunica_vulkan.so" 0 0 644 "u:object_r:system_lib_file:s0" \
+        || ABORT "Failed to install 64-bit Vulkan helper"
 fi
 
 # Show Vulkan renderer toggle if required

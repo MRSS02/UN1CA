@@ -488,13 +488,18 @@ public final class M3 {
             boolean chosen = i == selected;
             TextView b = text(labels[i], 14, chosen ? onPrimary : onSc, true);
             b.setGravity(Gravity.CENTER);
+            // One line per segment: shrink uniformly (14 -> 10 sp) instead of wrapping.
+            b.setMaxLines(1);
+            b.setSingleLine(true);
+            b.setPadding(dp(8), 0, dp(8), 0);
+            b.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP);
             float left = chosen || i == 0 ? 24 : 6, right = chosen || i == labels.length - 1 ? 24 : 6;
             b.setBackground(ripple(shape(chosen ? primary : sc, left, right, right, left), shape(Color.WHITE, left, right, right, left), sc));
             if (chosen) {
-                Drawable d = icon("check", onPrimary, 16);
+                Drawable d = icon("check", onPrimary, 14);
                 if (d != null) {
                     b.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null);
-                    b.setCompoundDrawablePadding(dp(4));
+                    b.setCompoundDrawablePadding(dp(2));
                 }
             }
             b.setSelected(chosen);

@@ -139,7 +139,7 @@
     <local name="BACK_TELE_CAMERA_ZOOM_LEVEL" value="3.0"/>
     <local name="DIGITAL_ZOOM_SHORTCUT_LIST" value="10.0, 20.0"/>
     <local name="SUPPORT_BACK_SECOND_TELE_CAMERA" value="true"/>
-    <local name="BACK_SECOND_TELE_CAMERA_ZOOM_LEVEL" value="5.0"/>
+    <local name="BACK_SECOND_TELE_CAMERA_ZOOM_LEVEL" value="10.0"/>
     <local name="SUPPORT_FLASH_IN_WIDE_LENS" value="true" />
 
     <!-- Front dynamic FOV features -->

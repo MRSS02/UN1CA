@@ -86,3 +86,11 @@
             <meta-data android:name="com.android.settings.FRAGMENT_CLASS" android:value="io.mesalabs.unica.settings.ui.UISettingsFragment"/>
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY" android:value="@string/menu_key_unica_top_settings"/>
         </activity>
+        <activity android:name="io.mesalabs.unica.vulkan.ui.VulkanAppsActivity" android:exported="false" android:label="Vulkan apps" android:windowSoftInputMode="adjustResize"/>
+        <receiver android:name="io.mesalabs.unica.vulkan.ui.PackageReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED"/>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED"/>
+                <data android:scheme="package"/>
+            </intent-filter>
+        </receiver>

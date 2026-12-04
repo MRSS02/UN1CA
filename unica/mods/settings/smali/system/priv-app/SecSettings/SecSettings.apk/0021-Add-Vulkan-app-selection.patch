@@ -1,0 +1,3832 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@local>
+Subject: [PATCH] Add searchable Vulkan app selection and live app process restart
+
+Generated from settings/vulkan/java.
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/AppRestarter.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/AppRestarter.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/AppRestarter.smali
+@@ -0,0 +1,410 @@
++.class final Lio/mesalabs/unica/vulkan/ui/AppRestarter;
++.super Ljava/lang/Object;
++.source "AppRestarter.java"
++
++
++# direct methods
++.method constructor <init>()V
++    .registers 1
++
++    .line 17
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method static apply(Landroid/content/Context;Landroid/content/pm/ApplicationInfo;)Ljava/lang/String;
++    .registers 12
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 19
++    invoke-static {}, Landroid/os/Process;->myUid()I
++
++    move-result v0
++
++    const v1, 0x186a0
++
++    rem-int/2addr v0, v1
++
++    const/16 v1, 0x3e8
++
++    if-ne v0, v1, :cond_12f
++
++    .line 21
++    iget-object v0, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    const-string v1, "android"
++
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_19
++
++    .line 22
++    const-string p0, "Saved. Android system processes use this choice after their next restart."
++
++    return-object p0
++
++    .line 23
++    :cond_19
++    const-class v0, Landroid/app/ActivityManager;
++
++    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Landroid/app/ActivityManager;
++
++    .line 24
++    invoke-virtual {p0}, Landroid/app/ActivityManager;->getRunningAppProcesses()Ljava/util/List;
++
++    move-result-object v0
++
++    .line 25
++    if-eqz v0, :cond_127
++
++    .line 26
++    new-instance v2, Ljava/util/ArrayList;
++
++    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
++
++    .line 27
++    new-instance v3, Ljava/util/HashSet;
++
++    invoke-direct {v3}, Ljava/util/HashSet;-><init>()V
++
++    .line 28
++    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v0
++
++    :cond_35
++    :goto_35
++    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v4
++
++    const/4 v5, 0x1
++
++    const/4 v6, 0x0
++
++    if-eqz v4, :cond_92
++
++    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v4
++
++    check-cast v4, Landroid/app/ActivityManager$RunningAppProcessInfo;
++
++    .line 29
++    iget v7, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->uid:I
++
++    iget v8, p1, Landroid/content/pm/ApplicationInfo;->uid:I
++
++    if-ne v7, v8, :cond_35
++
++    iget v7, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->pid:I
++
++    if-le v7, v5, :cond_35
++
++    iget-object v5, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->pkgList:[Ljava/lang/String;
++
++    if-nez v5, :cond_52
++
++    goto :goto_35
++
++    .line 30
++    :cond_52
++    const-string v5, "system"
++
++    iget-object v7, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->processName:Ljava/lang/String;
++
++    invoke-virtual {v5, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-nez v5, :cond_35
++
++    const-string v5, "system_server"
++
++    iget-object v7, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->processName:Ljava/lang/String;
++
++    invoke-virtual {v5, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-nez v5, :cond_35
++
++    iget-object v5, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->processName:Ljava/lang/String;
++
++    .line 31
++    invoke-virtual {v1, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_6f
++
++    goto :goto_35
++
++    .line 32
++    :cond_6f
++    iget-object v5, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->pkgList:[Ljava/lang/String;
++
++    array-length v7, v5
++
++    :goto_72
++    if-ge v6, v7, :cond_91
++
++    aget-object v8, v5, v6
++
++    iget-object v9, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {v9, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v8
++
++    if-eqz v8, :cond_8e
++
++    .line 33
++    iget v5, v4, Landroid/app/ActivityManager$RunningAppProcessInfo;->pid:I
++
++    invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v3, v5}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_91
++
++    invoke-interface {v2, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    goto :goto_91
++
++    .line 32
++    :cond_8e
++    add-int/lit8 v6, v6, 0x1
++
++    goto :goto_72
++
++    .line 36
++    :cond_91
++    :goto_91
++    goto :goto_35
++
++    .line 37
++    :cond_92
++    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_9b
++
++    const-string p0, "Saved. This choice applies when the app next opens."
++
++    return-object p0
++
++    .line 38
++    :cond_9b
++    const-class p1, Landroid/app/ActivityManager;
++
++    const-string v0, "getService"
++
++    new-array v1, v6, [Ljava/lang/Class;
++
++    invoke-virtual {p1, v0, v1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object p1
++
++    const/4 v0, 0x0
++
++    new-array v1, v6, [Ljava/lang/Object;
++
++    invoke-virtual {p1, v0, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object p1
++
++    .line 39
++    const-string v0, "android.app.IActivityManager"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const/4 v1, 0x2
++
++    new-array v1, v1, [Ljava/lang/Class;
++
++    const-class v4, Ljava/lang/String;
++
++    aput-object v4, v1, v6
++
++    sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
++
++    aput-object v4, v1, v5
++
++    .line 40
++    const-string v4, "killApplicationProcess"
++
++    invoke-virtual {v0, v4, v1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    .line 41
++    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v1
++
++    :goto_c7
++    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_e3
++
++    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Landroid/app/ActivityManager$RunningAppProcessInfo;
++
++    .line 42
++    iget-object v4, v2, Landroid/app/ActivityManager$RunningAppProcessInfo;->processName:Ljava/lang/String;
++
++    iget v2, v2, Landroid/app/ActivityManager$RunningAppProcessInfo;->uid:I
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    filled-new-array {v4, v2}, [Ljava/lang/Object;
++
++    move-result-object v2
++
++    invoke-virtual {v0, p1, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    goto :goto_c7
++
++    .line 44
++    :cond_e3
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v0
++
++    const-wide/16 v7, 0xbb8
++
++    add-long/2addr v0, v7
++
++    .line 45
++    :goto_ea
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v7
++
++    cmp-long p1, v7, v0
++
++    if-gez p1, :cond_124
++
++    .line 46
++    const-wide/16 v7, 0x64
++
++    invoke-static {v7, v8}, Landroid/os/SystemClock;->sleep(J)V
++
++    .line 47
++    invoke-virtual {p0}, Landroid/app/ActivityManager;->getRunningAppProcesses()Ljava/util/List;
++
++    move-result-object p1
++
++    .line 48
++    if-nez p1, :cond_fe
++
++    goto :goto_124
++
++    .line 49
++    :cond_fe
++    nop
++
++    .line 50
++    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object p1
++
++    :cond_103
++    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_11d
++
++    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Landroid/app/ActivityManager$RunningAppProcessInfo;
++
++    .line 51
++    iget v2, v2, Landroid/app/ActivityManager$RunningAppProcessInfo;->pid:I
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-interface {v3, v2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_103
++
++    move p1, v5
++
++    goto :goto_11e
++
++    .line 50
++    :cond_11d
++    move p1, v6
++
++    .line 52
++    :goto_11e
++    if-nez p1, :cond_123
++
++    const-string p0, "Saved. Running app processes were closed; the next launch uses this choice."
++
++    return-object p0
++
++    .line 53
++    :cond_123
++    goto :goto_ea
++
++    .line 54
++    :cond_124
++    :goto_124
++    const-string p0, "Saved. The app has not closed yet; this choice applies after it restarts."
++
++    return-object p0
++
++    .line 25
++    :cond_127
++    new-instance p0, Ljava/lang/IllegalStateException;
++
++    const-string p1, "Running app processes are unavailable"
++
++    invoke-direct {p0, p1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++
++    .line 20
++    :cond_12f
++    new-instance p0, Ljava/lang/SecurityException;
++
++    const-string p1, "Settings does not have the system UID"
++
++    invoke-direct {p0, p1}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/PackageReceiver.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/PackageReceiver.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/PackageReceiver.smali
+@@ -0,0 +1,151 @@
++.class public final Lio/mesalabs/unica/vulkan/ui/PackageReceiver;
++.super Landroid/content/BroadcastReceiver;
++.source "PackageReceiver.java"
++
++
++# direct methods
++.method public constructor <init>()V
++    .registers 1
++
++    .line 13
++    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
++    .registers 6
++
++    .line 15
++    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 16
++    const-string v1, "android.intent.action.PACKAGE_ADDED"
++
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_14
++
++    const-string v1, "android.intent.action.PACKAGE_FULLY_REMOVED"
++
++    .line 17
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_5d
++
++    :cond_14
++    const-string v0, "android.intent.extra.REPLACING"
++
++    .line 18
++    const/4 v1, 0x0
++
++    invoke-virtual {p2, v0, v1}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-nez v0, :cond_5d
++
++    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
++
++    move-result-object v0
++
++    if-nez v0, :cond_24
++
++    goto :goto_5d
++
++    .line 19
++    :cond_24
++    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
++
++    move-result-object p2
++
++    invoke-virtual {p2}, Landroid/net/Uri;->getSchemeSpecificPart()Ljava/lang/String;
++
++    move-result-object p2
++
++    .line 20
++    invoke-static {p2}, Lio/mesalabs/unica/vulkan/VulkanRules;->validPackage(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_33
++
++    return-void
++
++    .line 21
++    :cond_33
++    const-class v0, Lio/mesalabs/unica/vulkan/VulkanRules;
++
++    monitor-enter v0
++
++    .line 22
++    nop
++
++    .line 23
++    :try_start_37
++    invoke-virtual {p1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v1
++
++    const-string v2, "unica_vulkan_excluded_apps"
++
++    .line 22
++    invoke-static {v1, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/VulkanRules;->parse(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    .line 24
++    invoke-interface {v1, p2}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    move-result p2
++
++    if-eqz p2, :cond_58
++
++    invoke-virtual {p1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p1
++
++    const-string p2, "unica_vulkan_excluded_apps"
++
++    .line 25
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/VulkanRules;->encode(Ljava/util/Set;)Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 24
++    invoke-static {p1, p2, v1}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
++
++    .line 26
++    :cond_58
++    monitor-exit v0
++
++    .line 27
++    return-void
++
++    .line 26
++    :catchall_5a
++    move-exception p1
++
++    monitor-exit v0
++    :try_end_5c
++    .catchall {:try_start_37 .. :try_end_5c} :catchall_5a
++
++    throw p1
++
++    .line 18
++    :cond_5d
++    :goto_5d
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/util/Comparator;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$loadApps$2"
++    proto = "(Ljava/text/Collator;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)I"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Ljava/text/Collator;
++
++
++# direct methods
++.method public synthetic constructor <init>(Ljava/text/Collator;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0;->f$0:Ljava/text/Collator;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final compare(Ljava/lang/Object;Ljava/lang/Object;)I
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0;->f$0:Ljava/text/Collator;
++
++    check-cast p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    check-cast p2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    invoke-static {v0, p1, p2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$loadApps$2(Ljava/text/Collator;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)I
++
++    move-result p1
++
++    return p1
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1.smali
+@@ -0,0 +1,55 @@
++.class Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;
++.super Landroid/database/ContentObserver;
++.source "VulkanAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Landroid/os/Handler;)V
++    .registers 3
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010,
++            0x0
++        }
++        names = {
++            null,
++            null
++        }
++    .end annotation
++
++    .line 34
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p0, p2}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onChange(Z)V
++    .registers 2
++
++    .line 35
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++    invoke-static {p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$000(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2.smali
+@@ -0,0 +1,53 @@
++.class Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2;
++.super Landroid/content/BroadcastReceiver;
++.source "VulkanAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 37
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
++    .registers 3
++
++    .line 38
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadApps()V
++    invoke-static {p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$100(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3.smali
+@@ -0,0 +1,70 @@
++.class Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3;
++.super Ljava/lang/Object;
++.source "VulkanAppsActivity.java"
++
++# interfaces
++.implements Landroid/text/TextWatcher;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->onCreate(Landroid/os/Bundle;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 87
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public afterTextChanged(Landroid/text/Editable;)V
++    .registers 2
++
++    .line 90
++    return-void
++.end method
++
++.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
++    .registers 5
++
++    .line 88
++    return-void
++.end method
++
++.method public onTextChanged(Ljava/lang/CharSequence;III)V
++    .registers 5
++
++    .line 89
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->filter()V
++    invoke-static {p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$300(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4.smali
+@@ -0,0 +1,62 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$loadApps$3"
++    proto = "(ILjava/lang/String;Ljava/util/List;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++.field public final synthetic f$1:I
++
++.field public final synthetic f$2:Ljava/lang/String;
++
++.field public final synthetic f$3:Ljava/util/List;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;ILjava/lang/String;Ljava/util/List;)V
++    .registers 5
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iput p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$1:I
++
++    iput-object p3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$2:Ljava/lang/String;
++
++    iput-object p4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$3:Ljava/util/List;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 5
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iget v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$1:I
++
++    iget-object v2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$2:Ljava/lang/String;
++
++    iget-object v3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;->f$3:Ljava/util/List;
++
++    invoke-virtual {v0, v1, v2, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$loadApps$3$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(ILjava/lang/String;Ljava/util/List;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$choose$6"
++    proto = "(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++.field public final synthetic f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iput-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    invoke-virtual {v0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$choose$6$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$loadApps$4"
++    proto = "(I)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++.field public final synthetic f$1:I
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iput p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;->f$1:I
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iget v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;->f$1:I
++
++    invoke-virtual {v0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$loadApps$4$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(I)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7.smali
+@@ -0,0 +1,46 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnApplyWindowInsetsListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$onCreate$0"
++    proto = "(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onApplyWindowInsets(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-virtual {v0, p1, p2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$onCreate$0$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++
++    move-result-object p1
++
++    return-object p1
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnClickListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$onCreate$1"
++    proto = "(Landroid/view/View;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onClick(Landroid/view/View;)V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-virtual {v0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$onCreate$1$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Landroid/view/View;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9.smali
+@@ -0,0 +1,56 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;"
++    method = "lambda$choose$5"
++    proto = "(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Ljava/lang/String;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++.field public final synthetic f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++.field public final synthetic f$2:Ljava/lang/String;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Ljava/lang/String;)V
++    .registers 4
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iput-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    iput-object p3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$2:Ljava/lang/String;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    iget-object v2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;->f$2:Ljava/lang/String;
++
++    invoke-virtual {v0, v1, v2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->lambda$choose$5$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Ljava/lang/String;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App.smali
+@@ -0,0 +1,72 @@
++.class final Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++.super Ljava/lang/Object;
++.source "VulkanAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "App"
++.end annotation
++
++
++# instance fields
++.field final info:Landroid/content/pm/ApplicationInfo;
++
++.field final label:Ljava/lang/String;
++
++.field final query:Ljava/lang/String;
++
++
++# direct methods
++.method constructor <init>(Landroid/content/pm/ApplicationInfo;Ljava/lang/String;)V
++    .registers 4
++
++    .line 43
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    .line 44
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iput-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->label:Ljava/lang/String;
++
++    .line 45
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    const-string v0, " "
++
++    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    sget-object p2, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
++
++    invoke-virtual {p1, p2}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
++
++    move-result-object p1
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->query:Ljava/lang/String;
++
++    .line 46
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;"
++    method = "lambda$getView$0"
++    proto = "(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Landroid/widget/CompoundButton;Z)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++.field public final synthetic f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    iput-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onCheckedChanged(Landroid/widget/CompoundButton;Z)V
++    .registers 5
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;->f$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;->f$1:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    invoke-virtual {v0, v1, p1, p2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->lambda$getView$0$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity$Rows(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Landroid/widget/CompoundButton;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnClickListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;"
++    method = "lambda$getView$1"
++    proto = "(Landroid/widget/CheckBox;Landroid/view/View;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Landroid/widget/CheckBox;
++
++
++# direct methods
++.method public synthetic constructor <init>(Landroid/widget/CheckBox;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1;->f$0:Landroid/widget/CheckBox;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onClick(Landroid/view/View;)V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1;->f$0:Landroid/widget/CheckBox;
++
++    invoke-static {v0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->lambda$getView$1(Landroid/widget/CheckBox;Landroid/view/View;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows.smali
+@@ -0,0 +1,616 @@
++.class final Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++.super Landroid/widget/BaseAdapter;
++.source "VulkanAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x12
++    name = "Rows"
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++
++# direct methods
++.method private constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x1010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 188
++    iput-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p0}, Landroid/widget/BaseAdapter;-><init>()V
++
++    return-void
++.end method
++
++.method synthetic constructor <init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;)V
++    .registers 3
++
++    .line 188
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    return-void
++.end method
++
++.method static synthetic lambda$getView$1(Landroid/widget/CheckBox;Landroid/view/View;)V
++    .registers 2
++
++    .line 213
++    invoke-virtual {p0}, Landroid/widget/CheckBox;->isEnabled()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_9
++
++    invoke-virtual {p0}, Landroid/widget/CheckBox;->performClick()Z
++
++    :cond_9
++    return-void
++.end method
++
++
++# virtual methods
++.method public getCount()I
++    .registers 2
++
++    .line 189
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++    invoke-static {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$400(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Ljava/util/List;->size()I
++
++    move-result v0
++
++    return v0
++.end method
++
++.method public getItem(I)Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++    .registers 3
++
++    .line 190
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++    invoke-static {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$400(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-interface {v0, p1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object p1
++
++    check-cast p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    return-object p1
++.end method
++
++.method public bridge synthetic getItem(I)Ljava/lang/Object;
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x1000
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 188
++    invoke-virtual {p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->getItem(I)Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    move-result-object p1
++
++    return-object p1
++.end method
++
++.method public getItemId(I)J
++    .registers 4
++
++    .line 191
++    int-to-long v0, p1
++
++    return-wide v0
++.end method
++
++.method public getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
++    .registers 10
++
++    .line 193
++    invoke-virtual {p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->getItem(I)Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    move-result-object p1
++
++    .line 194
++    new-instance p2, Landroid/widget/LinearLayout;
++
++    iget-object p3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p2, p3}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/16 p3, 0x10
++
++    invoke-virtual {p2, p3}, Landroid/widget/LinearLayout;->setGravity(I)V
++
++    .line 195
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/16 v1, 0x50
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v0
++
++    invoke-virtual {p2, v0}, Landroid/widget/LinearLayout;->setMinimumHeight(I)V
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v0, p3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result p3
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/16 v1, 0xc
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v0
++
++    iget-object v2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v2, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v2
++
++    iget-object v3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v3, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v1
++
++    invoke-virtual {p2, p3, v0, v2, v1}, Landroid/widget/LinearLayout;->setPaddingRelative(IIII)V
++
++    .line 196
++    iget-object p3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {p3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object p3
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v0
++
++    iget v0, v0, Lio/mesalabs/unica/m3e/M3;->row:I
++
++    const/high16 v1, 0x41a00000    # 20.0f
++
++    const/4 v2, 0x0
++
++    invoke-virtual {p3, v0, v1, v2}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object p3
++
++    invoke-virtual {p2, p3}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    .line 197
++    new-instance p3, Landroid/widget/ImageView;
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p3, v0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
++
++    .line 198
++    :try_start_57
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v0
++
++    iget-object v1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    invoke-virtual {v0, v1}, Landroid/content/pm/PackageManager;->getApplicationIcon(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    invoke-virtual {p3, v0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++    :try_end_66
++    .catch Ljava/lang/RuntimeException; {:try_start_57 .. :try_end_66} :catch_67
++
++    goto :goto_75
++
++    :catch_67
++    move-exception v0
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/content/pm/PackageManager;->getDefaultActivityIcon()Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    invoke-virtual {p3, v0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    .line 199
++    :goto_75
++    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/16 v3, 0x28
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v1, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v1
++
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v4, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v3
++
++    invoke-direct {v0, v1, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {p2, p3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 200
++    new-instance p3, Landroid/widget/LinearLayout;
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p3, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/4 v0, 0x1
++
++    invoke-virtual {p3, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
++
++    .line 201
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/16 v3, 0xe
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v1, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v1
++
++    iget-object v3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/4 v4, 0x6
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v3, v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v3
++
++    invoke-virtual {p3, v1, v2, v3, v2}, Landroid/widget/LinearLayout;->setPaddingRelative(IIII)V
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->label:Ljava/lang/String;
++
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v4
++
++    iget v4, v4, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const/high16 v5, 0x41880000    # 17.0f
++
++    invoke-virtual {v1, v3, v5, v4, v2}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v1
++
++    invoke-virtual {p3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 202
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v4
++
++    iget v4, v4, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const/high16 v5, 0x41400000    # 12.0f
++
++    invoke-virtual {v1, v3, v5, v4, v2}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v1
++
++    invoke-virtual {p3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 203
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget v3, v3, Landroid/content/pm/ApplicationInfo;->flags:I
++
++    and-int/2addr v3, v0
++
++    if-eqz v3, :cond_ec
++
++    const-string v3, "System app"
++
++    goto :goto_ee
++
++    :cond_ec
++    const-string v3, "User app"
++
++    :goto_ee
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v4
++
++    iget v4, v4, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    invoke-virtual {v1, v3, v5, v4, v2}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v1
++
++    invoke-virtual {p3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 204
++    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v3, -0x2
++
++    const/high16 v4, 0x3f800000    # 1.0f
++
++    invoke-direct {v1, v2, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {p2, p3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 205
++    new-instance p3, Landroid/widget/CheckBox;
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    invoke-direct {p3, v1}, Landroid/widget/CheckBox;-><init>(Landroid/content/Context;)V
++
++    .line 206
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v1
++
++    iget v1, v1, Lio/mesalabs/unica/m3e/M3;->primary:I
++
++    invoke-static {v1}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
++
++    move-result-object v1
++
++    invoke-virtual {p3, v1}, Landroid/widget/CheckBox;->setButtonTintList(Landroid/content/res/ColorStateList;)V
++
++    .line 207
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->excluded:Ljava/util/Set;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$700(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/Set;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v1, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    xor-int/2addr v1, v0
++
++    invoke-virtual {p3, v1}, Landroid/widget/CheckBox;->setChecked(Z)V
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$800(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/Set;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v1, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    xor-int/2addr v1, v0
++
++    invoke-virtual {p3, v1}, Landroid/widget/CheckBox;->setEnabled(Z)V
++
++    .line 208
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->supported:Z
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$900(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_15b
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++    invoke-static {v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$800(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/Set;
++
++    move-result-object v1
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v1, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_15b
++
++    move v2, v0
++
++    :cond_15b
++    invoke-virtual {p3, v2}, Landroid/widget/CheckBox;->setEnabled(Z)V
++
++    .line 209
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Allow Vulkan for "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    iget-object v1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->label:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {p3, v0}, Landroid/widget/CheckBox;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    .line 210
++    new-instance v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;
++
++    invoke-direct {v0, p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$0;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++
++    invoke-virtual {p3, v0}, Landroid/widget/CheckBox;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
++
++    .line 211
++    new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    const/16 v1, 0x30
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v0
++
++    iget-object v2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++    invoke-static {v2, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++
++    move-result v1
++
++    invoke-direct {p1, v0, v1}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {p2, p3, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 212
++    invoke-virtual {p3}, Landroid/widget/CheckBox;->isEnabled()Z
++
++    move-result p1
++
++    invoke-virtual {p2, p1}, Landroid/widget/LinearLayout;->setEnabled(Z)V
++
++    invoke-virtual {p3}, Landroid/widget/CheckBox;->isEnabled()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_1a2
++
++    goto :goto_1a4
++
++    :cond_1a2
++    const/high16 v4, 0x3f000000    # 0.5f
++
++    :goto_1a4
++    invoke-virtual {p2, v4}, Landroid/widget/LinearLayout;->setAlpha(F)V
++
++    .line 213
++    new-instance p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1;
++
++    invoke-direct {p1, p3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows$1;-><init>(Landroid/widget/CheckBox;)V
++
++    invoke-virtual {p2, p1}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
++
++    .line 214
++    return-object p2
++.end method
++
++.method synthetic lambda$getView$0$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity$Rows(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Landroid/widget/CompoundButton;Z)V
++    .registers 4
++
++    .line 210
++    iget-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->this$0:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->choose(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Z)V
++    invoke-static {p2, p1, p3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->access$1000(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity.smali b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/vulkan/ui/VulkanAppsActivity.smali
+@@ -0,0 +1,1845 @@
++.class public final Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;
++.super Landroid/app/Activity;
++.source "VulkanAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/MemberClasses;
++    value = {
++        Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;,
++        Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++    }
++.end annotation
++
++
++# instance fields
++.field private adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++.field private final apps:Ljava/util/List;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/List<",
++            "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final busy:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private count:Landroid/widget/TextView;
++
++.field private excluded:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private kit:Lio/mesalabs/unica/m3e/M3;
++
++.field private loadGeneration:I
++
++.field private final observer:Landroid/database/ContentObserver;
++
++.field private final packageChanges:Landroid/content/BroadcastReceiver;
++
++.field private registered:Z
++
++.field private search:Landroid/widget/EditText;
++
++.field private status:Landroid/widget/TextView;
++
++.field private supported:Z
++
++.field private final visible:Ljava/util/List;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/List<",
++            "Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final worker:Ljava/util/concurrent/ExecutorService;
++
++
++# direct methods
++.method public constructor <init>()V
++    .registers 4
++
++    .line 22
++    invoke-direct {p0}, Landroid/app/Activity;-><init>()V
++
++    .line 23
++    invoke-static {}, Ljava/util/concurrent/Executors;->newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;
++
++    move-result-object v0
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    .line 24
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->apps:Ljava/util/List;
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++
++    .line 25
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    .line 26
++    new-instance v0, Ljava/util/TreeSet;
++
++    invoke-direct {v0}, Ljava/util/TreeSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->excluded:Ljava/util/Set;
++
++    .line 34
++    new-instance v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;
++
++    new-instance v1, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v2
++
++    invoke-direct {v1, v2}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    invoke-direct {v0, p0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Landroid/os/Handler;)V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    .line 37
++    new-instance v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2;
++
++    invoke-direct {v0, p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$2;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    return-void
++.end method
++
++.method static synthetic access$000(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 1
++
++    .line 22
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    return-void
++.end method
++
++.method static synthetic access$100(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 1
++
++    .line 22
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadApps()V
++
++    return-void
++.end method
++
++.method static synthetic access$1000(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Z)V
++    .registers 3
++
++    .line 22
++    invoke-direct {p0, p1, p2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->choose(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Z)V
++
++    return-void
++.end method
++
++.method static synthetic access$300(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++    .registers 1
++
++    .line 22
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->filter()V
++
++    return-void
++.end method
++
++.method static synthetic access$400(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/List;
++    .registers 1
++
++    .line 22
++    iget-object p0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++
++    return-object p0
++.end method
++
++.method static synthetic access$500(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)I
++    .registers 2
++
++    .line 22
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result p0
++
++    return p0
++.end method
++
++.method static synthetic access$600(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++    .registers 1
++
++    .line 22
++    iget-object p0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    return-object p0
++.end method
++
++.method static synthetic access$700(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/Set;
++    .registers 1
++
++    .line 22
++    iget-object p0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->excluded:Ljava/util/Set;
++
++    return-object p0
++.end method
++
++.method static synthetic access$800(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Ljava/util/Set;
++    .registers 1
++
++    .line 22
++    iget-object p0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    return-object p0
++.end method
++
++.method static synthetic access$900(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)Z
++    .registers 1
++
++    .line 22
++    iget-boolean p0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->supported:Z
++
++    return p0
++.end method
++
++.method private choose(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Z)V
++    .registers 8
++
++    .line 159
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    iget-object v1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v1, v1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v0, v1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_d
++
++    return-void
++
++    .line 161
++    :cond_d
++    const/4 v0, 0x1
++
++    :try_start_e
++    const-class v1, Lio/mesalabs/unica/vulkan/VulkanRules;
++
++    monitor-enter v1
++    :try_end_11
++    .catch Ljava/lang/RuntimeException; {:try_start_e .. :try_end_11} :catch_99
++
++    .line 162
++    :try_start_11
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    const-string v3, "unica_vulkan_excluded_apps"
++
++    invoke-static {v2, v3}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v2}, Lio/mesalabs/unica/vulkan/VulkanRules;->parse(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v2
++
++    .line 163
++    if-eqz p2, :cond_29
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v2, v3}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    goto :goto_30
++
++    :cond_29
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v2, v3}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    .line 164
++    :goto_30
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v3
++
++    const-string v4, "unica_vulkan_excluded_apps"
++
++    invoke-static {v2}, Lio/mesalabs/unica/vulkan/VulkanRules;->encode(Ljava/util/Set;)Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v3, v4, v2}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_8e
++
++    .line 165
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    const-string v3, "unica_vulkan_excluded_apps"
++
++    invoke-static {v2, v3}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    iget-object v3, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-static {v2, v3}, Lio/mesalabs/unica/vulkan/VulkanRules;->enabled(Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-ne v2, p2, :cond_8e
++
++    .line 167
++    monitor-exit v1
++    :try_end_55
++    .catchall {:try_start_11 .. :try_end_55} :catchall_96
++
++    .line 171
++    nop
++
++    .line 172
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    .line 173
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->vulkanActive()Z
++
++    move-result p2
++
++    if-nez p2, :cond_6c
++
++    iget-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    iget-object p1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {p2, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    return-void
++
++    .line 174
++    :cond_6c
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getPackageName()Ljava/lang/String;
++
++    move-result-object p2
++
++    iget-object v1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v1, v1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p2
++
++    if-eqz p2, :cond_83
++
++    .line 175
++    const-string p2, "Saved. Settings will close to apply this choice."
++
++    invoke-static {p0, p2, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p2
++
++    invoke-virtual {p2}, Landroid/widget/Toast;->show()V
++
++    .line 176
++    :cond_83
++    iget-object p2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    new-instance v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;
++
++    invoke-direct {v0, p0, p1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$5;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++
++    invoke-interface {p2, v0}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
++
++    .line 187
++    return-void
++
++    .line 166
++    :cond_8e
++    :try_start_8e
++    new-instance p2, Ljava/lang/IllegalStateException;
++
++    const-string v2, "The app choice could not be saved"
++
++    invoke-direct {p2, v2}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p2
++
++    .line 167
++    :catchall_96
++    move-exception p2
++
++    monitor-exit v1
++    :try_end_98
++    .catchall {:try_start_8e .. :try_end_98} :catchall_96
++
++    :try_start_98
++    throw p2
++    :try_end_99
++    .catch Ljava/lang/RuntimeException; {:try_start_98 .. :try_end_99} :catch_99
++
++    .line 168
++    :catch_99
++    move-exception p2
++
++    .line 169
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    iget-object p1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v1, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    .line 170
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Could not save: "
++
++    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p2}, Ljava/lang/RuntimeException;->getMessage()Ljava/lang/String;
++
++    move-result-object p2
++
++    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
++
++    return-void
++.end method
++
++.method private dp(I)I
++    .registers 3
++
++    .line 48
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    int-to-float p1, p1
++
++    invoke-virtual {v0, p1}, Lio/mesalabs/unica/m3e/M3;->dp(F)I
++
++    move-result p1
++
++    return p1
++.end method
++
++.method private filter()V
++    .registers 7
++
++    .line 148
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    if-nez v0, :cond_5
++
++    return-void
++
++    .line 149
++    :cond_5
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/text/Editable;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v0
++
++    sget-object v1, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 150
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v1}, Ljava/util/List;->clear()V
++
++    .line 151
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    :goto_25
++    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_4d
++
++    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    .line 152
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->excluded:Ljava/util/Set;
++
++    iget-object v5, v3, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v5, v5, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v4, v5}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_3f
++
++    add-int/lit8 v2, v2, 0x1
++
++    .line 153
++    :cond_3f
++    iget-object v4, v3, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->query:Ljava/lang/String;
++
++    invoke-virtual {v4, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_4c
++
++    iget-object v4, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v4, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    .line 154
++    :cond_4c
++    goto :goto_25
++
++    .line 155
++    :cond_4d
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->count:Landroid/widget/TextView;
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    iget-object v3, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v3}, Ljava/util/List;->size()I
++
++    move-result v3
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v3, " shown \u00b7 "
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " of "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    iget-object v2, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {v2}, Ljava/util/List;->size()I
++
++    move-result v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " enabled"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    .line 156
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;->notifyDataSetChanged()V
++
++    .line 157
++    return-void
++.end method
++
++.method static synthetic lambda$loadApps$2(Ljava/text/Collator;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)I
++    .registers 5
++
++    .line 122
++    iget-object v0, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->label:Ljava/lang/String;
++
++    iget-object v1, p2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->label:Ljava/lang/String;
++
++    invoke-virtual {p0, v0, v1}, Ljava/text/Collator;->compare(Ljava/lang/String;Ljava/lang/String;)I
++
++    move-result p0
++
++    if-eqz p0, :cond_b
++
++    goto :goto_17
++
++    :cond_b
++    iget-object p0, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p0, p0, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    iget-object p1, p2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p0, p1}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
++
++    move-result p0
++
++    :goto_17
++    return p0
++.end method
++
++.method private loadApps()V
++    .registers 4
++
++    .line 107
++    iget v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadGeneration:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    iput v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadGeneration:I
++
++    .line 108
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    new-instance v2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;
++
++    invoke-direct {v2, p0, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$6;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;I)V
++
++    invoke-interface {v1, v2}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
++
++    .line 131
++    return-void
++.end method
++
++.method private refresh()V
++    .registers 4
++
++    .line 137
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-nez v0, :cond_4f
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    if-nez v0, :cond_b
++
++    goto :goto_4f
++
++    .line 138
++    :cond_b
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_vulkan_excluded_apps"
++
++    invoke-static {v0, v1}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lio/mesalabs/unica/vulkan/VulkanRules;->parse(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v0
++
++    iput-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->excluded:Ljava/util/Set;
++
++    .line 139
++    iget-boolean v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->supported:Z
++
++    .line 143
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->status:Landroid/widget/TextView;
++
++    .line 139
++    if-nez v0, :cond_2a
++
++    .line 140
++    const-string v0, "Per-app Vulkan control is unavailable for this firmware. Your saved choices are kept. The global Vulkan switch still works."
++
++    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    .line 141
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->filter()V
++
++    return-void
++
++    .line 143
++    :cond_2a
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->vulkanActive()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_38
++
++    const-string v2, "Uncheck an app to use OpenGL for its Android interface."
++
++    goto :goto_3a
++
++    :cond_38
++    const-string v2, "Global Vulkan is off or awaiting restart. Your app choices are saved."
++
++    :goto_3a
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v2, " New apps are enabled by default. Changing a running app closes its processes; reopen it to apply. No phone reboot is needed. Apps sharing a process share its renderer. Apps may also use their own graphics engine or Samsung compatibility fallback."
++
++    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    .line 145
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->filter()V
++
++    .line 146
++    return-void
++
++    .line 137
++    :cond_4f
++    :goto_4f
++    return-void
++.end method
++
++.method private vulkanActive()Z
++    .registers 7
++
++    .line 133
++    const/4 v0, 0x0
++
++    :try_start_1
++    const-string v1, "skiavk"
++
++    const-string v2, "android.os.SystemProperties"
++
++    invoke-static {v2}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v2
++
++    const-string v3, "get"
++
++    const/4 v4, 0x1
++
++    new-array v4, v4, [Ljava/lang/Class;
++
++    const-class v5, Ljava/lang/String;
++
++    aput-object v5, v4, v0
++
++    invoke-virtual {v2, v3, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v2
++
++    const-string v3, "debug.hwui.renderer"
++
++    filled-new-array {v3}, [Ljava/lang/Object;
++
++    move-result-object v3
++
++    const/4 v4, 0x0
++
++    invoke-virtual {v2, v4, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++    :try_end_25
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_1 .. :try_end_25} :catch_26
++
++    return v0
++
++    .line 134
++    :catch_26
++    move-exception v1
++
++    return v0
++.end method
++
++
++# virtual methods
++.method synthetic lambda$choose$5$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Ljava/lang/String;)V
++    .registers 4
++
++    .line 182
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->busy:Ljava/util/Set;
++
++    iget-object p1, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    .line 183
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->isDestroyed()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_10
++
++    return-void
++
++    .line 184
++    :cond_10
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    const/4 p1, 0x1
++
++    invoke-static {p0, p2, p1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
++
++    .line 185
++    return-void
++.end method
++
++.method synthetic lambda$choose$6$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;)V
++    .registers 4
++
++    .line 178
++    :try_start_0
++    iget-object v0, p1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    invoke-static {p0, v0}, Lio/mesalabs/unica/vulkan/ui/AppRestarter;->apply(Landroid/content/Context;Landroid/content/pm/ApplicationInfo;)Ljava/lang/String;
++
++    move-result-object v0
++    :try_end_6
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_6} :catch_7
++
++    .line 179
++    goto :goto_a
++
++    :catch_7
++    move-exception v0
++
++    const-string v0, "Saved. Could not close the app; the choice applies after it restarts."
++
++    .line 180
++    :goto_a
++    nop
++
++    .line 181
++    new-instance v1, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;
++
++    invoke-direct {v1, p0, p1, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$9;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;Ljava/lang/String;)V
++
++    invoke-virtual {p0, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->runOnUiThread(Ljava/lang/Runnable;)V
++
++    .line 186
++    return-void
++.end method
++
++.method synthetic lambda$loadApps$3$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(ILjava/lang/String;Ljava/util/List;)V
++    .registers 5
++
++    .line 126
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-nez v0, :cond_21
++
++    iget v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadGeneration:I
++
++    if-eq p1, v0, :cond_b
++
++    goto :goto_21
++
++    .line 127
++    :cond_b
++    if-eqz p2, :cond_13
++
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-virtual {p1, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    return-void
++
++    .line 128
++    :cond_13
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {p1}, Ljava/util/List;->clear()V
++
++    iget-object p1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {p1, p3}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
++
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    .line 129
++    return-void
++
++    .line 126
++    :cond_21
++    :goto_21
++    return-void
++.end method
++
++.method synthetic lambda$loadApps$4$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(I)V
++    .registers 8
++
++    .line 109
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    .line 111
++    :try_start_5
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    .line 112
++    const/16 v2, 0x200
++
++    invoke-virtual {v1, v2}, Landroid/content/pm/PackageManager;->getInstalledApplications(I)Ljava/util/List;
++
++    move-result-object v2
++
++    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v2
++
++    :goto_13
++    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_47
++
++    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Landroid/content/pm/ApplicationInfo;
++
++    .line 113
++    iget v4, v3, Landroid/content/pm/ApplicationInfo;->flags:I
++
++    const/high16 v5, 0x800000
++
++    and-int/2addr v4, v5
++
++    if-nez v4, :cond_27
++
++    goto :goto_13
++
++    .line 116
++    :cond_27
++    const-string v4, "android"
++
++    iget-object v5, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v4
++    :try_end_2f
++    .catch Ljava/lang/RuntimeException; {:try_start_5 .. :try_end_2f} :catch_55
++
++    if-eqz v4, :cond_32
++
++    goto :goto_13
++
++    .line 118
++    :cond_32
++    :try_start_32
++    invoke-virtual {v1, v3}, Landroid/content/pm/PackageManager;->getApplicationLabel(Landroid/content/pm/ApplicationInfo;)Ljava/lang/CharSequence;
++
++    move-result-object v4
++
++    invoke-interface {v4}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
++
++    move-result-object v4
++    :try_end_3a
++    .catch Ljava/lang/RuntimeException; {:try_start_32 .. :try_end_3a} :catch_3b
++
++    goto :goto_3e
++
++    :catch_3b
++    move-exception v4
++
++    :try_start_3c
++    iget-object v4, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    .line 119
++    :goto_3e
++    new-instance v5, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;
++
++    invoke-direct {v5, v3, v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$App;-><init>(Landroid/content/pm/ApplicationInfo;Ljava/lang/String;)V
++
++    invoke-interface {v0, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    .line 120
++    goto :goto_13
++
++    .line 121
++    :cond_47
++    invoke-static {}, Ljava/text/Collator;->getInstance()Ljava/text/Collator;
++
++    move-result-object v1
++
++    .line 122
++    new-instance v2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0;
++
++    invoke-direct {v2, v1}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$0;-><init>(Ljava/text/Collator;)V
++
++    invoke-interface {v0, v2}, Ljava/util/List;->sort(Ljava/util/Comparator;)V
++    :try_end_53
++    .catch Ljava/lang/RuntimeException; {:try_start_3c .. :try_end_53} :catch_55
++
++    .line 123
++    const/4 v1, 0x0
++
++    goto :goto_6d
++
++    :catch_55
++    move-exception v1
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "Cannot load apps: "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v1}, Ljava/lang/RuntimeException;->getMessage()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 124
++    :goto_6d
++    nop
++
++    .line 125
++    new-instance v2, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;
++
++    invoke-direct {v2, p0, p1, v1, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$4;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;ILjava/lang/String;Ljava/util/List;)V
++
++    invoke-virtual {p0, v2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->runOnUiThread(Ljava/lang/Runnable;)V
++
++    .line 130
++    return-void
++.end method
++
++.method synthetic lambda$onCreate$0$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++    .registers 9
++
++    .line 59
++    invoke-static {}, Landroid/view/WindowInsets$Type;->systemBars()I
++
++    move-result v0
++
++    invoke-static {}, Landroid/view/WindowInsets$Type;->displayCutout()I
++
++    move-result v1
++
++    or-int/2addr v0, v1
++
++    invoke-virtual {p2, v0}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
++
++    move-result-object v0
++
++    .line 60
++    invoke-static {}, Landroid/view/WindowInsets$Type;->ime()I
++
++    move-result v1
++
++    invoke-virtual {p2, v1}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
++
++    move-result-object v1
++
++    .line 61
++    iget v2, v0, Landroid/graphics/Insets;->left:I
++
++    const/16 v3, 0xc
++
++    invoke-direct {p0, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v4
++
++    add-int/2addr v2, v4
++
++    iget v4, v0, Landroid/graphics/Insets;->top:I
++
++    iget v5, v0, Landroid/graphics/Insets;->right:I
++
++    invoke-direct {p0, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v3
++
++    add-int/2addr v5, v3
++
++    iget v0, v0, Landroid/graphics/Insets;->bottom:I
++
++    iget v1, v1, Landroid/graphics/Insets;->bottom:I
++
++    invoke-static {v0, v1}, Ljava/lang/Math;->max(II)I
++
++    move-result v0
++
++    invoke-virtual {p1, v2, v4, v5, v0}, Landroid/view/View;->setPadding(IIII)V
++
++    .line 62
++    return-object p2
++.end method
++
++.method synthetic lambda$onCreate$1$io-mesalabs-unica-vulkan-ui-VulkanAppsActivity(Landroid/view/View;)V
++    .registers 2
++
++    .line 68
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->finish()V
++
++    return-void
++.end method
++
++.method public onCreate(Landroid/os/Bundle;)V
++    .registers 18
++
++    .line 50
++    move-object/from16 v0, p0
++
++    move-object/from16 v1, p1
++
++    invoke-super/range {p0 .. p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
++
++    .line 51
++    new-instance v2, Lio/mesalabs/unica/m3e/M3;
++
++    invoke-direct {v2, v0}, Lio/mesalabs/unica/m3e/M3;-><init>(Landroid/app/Activity;)V
++
++    iput-object v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v2}, Lio/mesalabs/unica/m3e/M3;->applyWindow()V
++
++    .line 52
++    invoke-static {}, Lio/mesalabs/unica/vulkan/NativeVulkan;->isSupported()Z
++
++    move-result v2
++
++    iput-boolean v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->supported:Z
++
++    .line 53
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getActionBar()Landroid/app/ActionBar;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_26
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getActionBar()Landroid/app/ActionBar;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Landroid/app/ActionBar;->hide()V
++
++    .line 54
++    :cond_26
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getWindow()Landroid/view/Window;
++
++    move-result-object v2
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v2, v3}, Landroid/view/Window;->setDecorFitsSystemWindows(Z)V
++
++    .line 55
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getWindow()Landroid/view/Window;
++
++    move-result-object v2
++
++    const/16 v4, 0x10
++
++    invoke-virtual {v2, v4}, Landroid/view/Window;->setSoftInputMode(I)V
++
++    .line 56
++    new-instance v2, Landroid/widget/LinearLayout;
++
++    invoke-direct {v2, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/4 v5, 0x1
++
++    invoke-virtual {v2, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
++
++    .line 57
++    const/16 v6, 0xc
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v7
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v8
++
++    invoke-virtual {v2, v7, v3, v8, v3}, Landroid/widget/LinearLayout;->setPadding(IIII)V
++
++    invoke-virtual {v0, v2}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->setContentView(Landroid/view/View;)V
++
++    .line 58
++    new-instance v7, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7;
++
++    invoke-direct {v7, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$7;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->setOnApplyWindowInsetsListener(Landroid/view/View$OnApplyWindowInsetsListener;)V
++
++    .line 64
++    new-instance v7, Landroid/widget/LinearLayout;
++
++    invoke-direct {v7, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    invoke-virtual {v7, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
++
++    .line 65
++    const/16 v8, 0x40
++
++    invoke-direct {v0, v8}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v8
++
++    invoke-virtual {v7, v8}, Landroid/widget/LinearLayout;->setMinimumHeight(I)V
++
++    .line 66
++    iget-object v8, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v9
++
++    invoke-virtual {v9}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v9
++
++    invoke-virtual {v9}, Landroid/content/res/Configuration;->getLayoutDirection()I
++
++    move-result v9
++
++    if-ne v9, v5, :cond_7c
++
++    const-string v9, "\u203a"
++
++    goto :goto_7e
++
++    :cond_7c
++    const-string v9, "\u2039"
++
++    :goto_7e
++    iget-object v10, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v10, v10, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const/high16 v11, 0x42100000    # 36.0f
++
++    invoke-virtual {v8, v9, v11, v10, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v8
++
++    .line 67
++    const/16 v9, 0x11
++
++    invoke-virtual {v8, v9}, Landroid/widget/TextView;->setGravity(I)V
++
++    const-string v10, "Navigate up"
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    invoke-virtual {v8, v5}, Landroid/widget/TextView;->setFocusable(Z)V
++
++    .line 68
++    iget-object v10, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v11, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v11, v11, Lio/mesalabs/unica/m3e/M3;->page:I
++
++    const/high16 v12, 0x41c00000    # 24.0f
++
++    invoke-virtual {v10, v11, v12, v3}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v10
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    new-instance v10, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8;
++
++    invoke-direct {v10, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$8;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
++
++    .line 69
++    new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/16 v11, 0x30
++
++    invoke-direct {v0, v11}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v13
++
++    invoke-direct {v0, v11}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v11
++
++    invoke-direct {v10, v13, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v7, v8, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 70
++    iget-object v8, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v10, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v10, v10, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const-string v11, "Vulkan apps"
++
++    invoke-virtual {v8, v11, v12, v10, v5}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v8
++
++    invoke-virtual {v8, v5}, Landroid/widget/TextView;->setAccessibilityHeading(Z)V
++
++    .line 71
++    new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v11, -0x2
++
++    const/high16 v13, 0x3f800000    # 1.0f
++
++    invoke-direct {v10, v3, v11, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {v7, v8, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 72
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v8, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v8, v8, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v10, "Loading apps\u2026"
++
++    const/high16 v14, 0x41600000    # 14.0f
++
++    invoke-virtual {v7, v10, v14, v8, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v7
++
++    iput-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->status:Landroid/widget/TextView;
++
++    .line 73
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v8
++
++    const/4 v10, 0x4
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v14
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v15
++
++    const/16 v10, 0x8
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v9
++
++    invoke-virtual {v7, v8, v14, v15, v9}, Landroid/widget/TextView;->setPadding(IIII)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 74
++    new-instance v7, Landroid/widget/EditText;
++
++    invoke-direct {v7, v0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
++
++    iput-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v5}, Landroid/widget/EditText;->setSingleLine(Z)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    const/high16 v8, 0x41880000    # 17.0f
++
++    invoke-virtual {v7, v8}, Landroid/widget/EditText;->setTextSize(F)V
++
++    .line 75
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v9, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setTextColor(I)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v9, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setHintTextColor(I)V
++
++    .line 76
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    const-string v9, "Search apps or package names"
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    .line 77
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v5}, Landroid/widget/EditText;->setInputType(I)V
++
++    .line 78
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    const/4 v9, 0x6
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setImeOptions(I)V
++
++    .line 79
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    const/16 v9, 0x14
++
++    invoke-direct {v0, v9}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v14
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v15
++
++    invoke-direct {v0, v9}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v9
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v5
++
++    invoke-virtual {v7, v14, v15, v9, v5}, Landroid/widget/EditText;->setPaddingRelative(IIII)V
++
++    .line 80
++    iget-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v9, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->row:I
++
++    invoke-virtual {v7, v9, v12, v3}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v7
++
++    invoke-virtual {v5, v7}, Landroid/widget/EditText;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    iget-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v9, -0x1
++
++    invoke-direct {v7, v9, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v2, v5, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 81
++    iget-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v7, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v7, v7, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v11, ""
++
++    const/high16 v12, 0x41500000    # 13.0f
++
++    invoke-virtual {v5, v11, v12, v7, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v5
++
++    iput-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->count:Landroid/widget/TextView;
++
++    iget-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->count:Landroid/widget/TextView;
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v7
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v12
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v6
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v10
++
++    invoke-virtual {v5, v7, v12, v6, v10}, Landroid/widget/TextView;->setPadding(IIII)V
++
++    iget-object v5, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->count:Landroid/widget/TextView;
++
++    invoke-virtual {v2, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 82
++    new-instance v5, Landroid/widget/ListView;
++
++    invoke-direct {v5, v0}, Landroid/widget/ListView;-><init>(Landroid/content/Context;)V
++
++    new-instance v6, Landroid/graphics/drawable/ColorDrawable;
++
++    invoke-direct {v6, v3}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
++
++    invoke-virtual {v5, v6}, Landroid/widget/ListView;->setDivider(Landroid/graphics/drawable/Drawable;)V
++
++    .line 83
++    const/4 v6, 0x3
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v6
++
++    invoke-virtual {v5, v6}, Landroid/widget/ListView;->setDividerHeight(I)V
++
++    invoke-virtual {v5, v3}, Landroid/widget/ListView;->setClipToPadding(Z)V
++
++    invoke-direct {v0, v4}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->dp(I)I
++
++    move-result v4
++
++    invoke-virtual {v5, v3, v3, v3, v4}, Landroid/widget/ListView;->setPadding(IIII)V
++
++    .line 84
++    new-instance v4, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    const/4 v6, 0x0
++
++    invoke-direct {v4, v0, v6}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$1;)V
++
++    iput-object v4, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    iget-object v4, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->adapter:Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$Rows;
++
++    invoke-virtual {v5, v4}, Landroid/widget/ListView;->setAdapter(Landroid/widget/ListAdapter;)V
++
++    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
++
++    invoke-direct {v4, v9, v3, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {v2, v5, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 85
++    iget-object v4, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v6, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v6, v6, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v7, "No matching apps"
++
++    invoke-virtual {v4, v7, v8, v6, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v4
++
++    const/16 v6, 0x11
++
++    invoke-virtual {v4, v6}, Landroid/widget/TextView;->setGravity(I)V
++
++    .line 86
++    invoke-virtual {v2, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    invoke-virtual {v5, v4}, Landroid/widget/ListView;->setEmptyView(Landroid/view/View;)V
++
++    .line 87
++    iget-object v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    new-instance v4, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3;
++
++    invoke-direct {v4, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity$3;-><init>(Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;)V
++
++    invoke-virtual {v2, v4}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
++
++    .line 92
++    if-eqz v1, :cond_201
++
++    iget-object v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    const-string v4, "query"
++
++    invoke-virtual {v1, v4, v11}, Landroid/os/Bundle;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v2, v1}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
++
++    .line 93
++    :cond_201
++    invoke-virtual {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v1
++
++    const-string v2, "unica_vulkan_excluded_apps"
++
++    invoke-static {v2}, Landroid/provider/Settings$Secure;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++
++    move-result-object v2
++
++    iget-object v4, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    invoke-virtual {v1, v2, v3, v4}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
++
++    .line 94
++    new-instance v1, Landroid/content/IntentFilter;
++
++    const-string v2, "android.intent.action.PACKAGE_ADDED"
++
++    invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
++
++    .line 95
++    const-string v2, "android.intent.action.PACKAGE_REMOVED"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
++
++    const-string v2, "android.intent.action.PACKAGE_CHANGED"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
++
++    const-string v2, "package"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addDataScheme(Ljava/lang/String;)V
++
++    .line 96
++    iget-object v2, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    const/4 v3, 0x4
++
++    invoke-virtual {v0, v2, v1, v3}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;I)Landroid/content/Intent;
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, v0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->registered:Z
++
++    .line 97
++    invoke-direct {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    invoke-direct {v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->loadApps()V
++
++    .line 98
++    return-void
++.end method
++
++.method protected onDestroy()V
++    .registers 3
++
++    .line 102
++    invoke-virtual {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    invoke-virtual {v0, v1}, Landroid/content/ContentResolver;->unregisterContentObserver(Landroid/database/ContentObserver;)V
++
++    .line 103
++    iget-boolean v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->registered:Z
++
++    if-eqz v0, :cond_12
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    invoke-virtual {p0, v0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
++
++    .line 104
++    :cond_12
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    invoke-interface {v0}, Ljava/util/concurrent/ExecutorService;->shutdown()V
++
++    invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
++
++    .line 105
++    return-void
++.end method
++
++.method protected onResume()V
++    .registers 2
++
++    .line 99
++    invoke-super {p0}, Landroid/app/Activity;->onResume()V
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    if-eqz v0, :cond_f
++
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/m3e/M3;->applyWindow()V
++
++    invoke-direct {p0}, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->refresh()V
++
++    :cond_f
++    return-void
++.end method
++
++.method protected onSaveInstanceState(Landroid/os/Bundle;)V
++    .registers 4
++
++    .line 100
++    iget-object v0, p0, Lio/mesalabs/unica/vulkan/ui/VulkanAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/text/Editable;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "query"
++
++    invoke-virtual {p1, v1, v0}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-super {p0, p1}, Landroid/app/Activity;->onSaveInstanceState(Landroid/os/Bundle;)V
++
++    return-void
++.end method
+
