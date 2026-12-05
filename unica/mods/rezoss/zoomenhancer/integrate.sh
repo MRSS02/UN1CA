@@ -25,7 +25,7 @@ _REZOSS_INTEGRATE_ZOOM_ENHANCER()
 
     for expected in \
         "system/priv-app/PhotoRemasterService/PhotoRemasterService.apk:fa6943b5e9731de8edaf27a36c4a9d670356900d1979c543e861579f6353e7ad" \
-        "system/lib64/libRemasterEngine.camera.samsung.so:b3af22ab7fc8df72cd6a5822e912835a39519d7a3e59da7a50043d710bfc8025" \
+        "system/lib64/libRemasterEngine.camera.samsung.so:6e1e3bd581fbee04d0795de5187f5aa436151c713788393eee0c17f76eaf6234" \
         "system/lib64/libArtifactDetector_v1.camera.samsung.so:f65891c9439452893c70ba3dfc9d8229ea8c7bce68e5f0ef9d51c646a763dd03"; do
         file="$root/payload/${expected%%:*}"
         if [[ -f "$file" ]]; then
@@ -47,6 +47,8 @@ _REZOSS_INTEGRATE_ZOOM_ENHANCER()
     # PRS 9.5 routes Zoom enhancer (ZGSR) to Samsung cloud; same Samsung platform signature as 9.0.
     ADD_TO_WORK_DIR "$root/payload" system "system/priv-app/PhotoRemasterService/PhotoRemasterService.apk" 0 0 644 "u:object_r:system_file:s0" || return 1
     # 9.5 calls set/resetMidasConfig (missing in the 9.0 lib); S26U lib is a JNI superset.
+    # Patched: both midas_proc calls to SRIBMidas::SetParameter (vtable+0x58, vaddr 0x35564/0x35688,
+    # file 0x31564/0x31688) are NOP; the S23U libmidas_core vtable has no such slot (SIGSEGV).
     ADD_TO_WORK_DIR "$root/payload" system "system/lib64/libRemasterEngine.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
     # dm3q has no artifact-detector model; the stock lib aborts in cv::resize under PRS 9.5.
     ADD_TO_WORK_DIR "$root/payload" system "system/lib64/libArtifactDetector_v1.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1

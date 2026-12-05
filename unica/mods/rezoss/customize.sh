@@ -630,10 +630,8 @@ done
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocColorEnhance.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocColorEnhance_Auto.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocMagnetEngine.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
-if [ -e "$WORK_DIR/system/system/lib64/libDocObjectRemovalV2.camera.samsung.so" ] || \
-        [ -L "$WORK_DIR/system/system/lib64/libDocObjectRemovalV2.camera.samsung.so" ]; then
-    DELETE_FROM_WORK_DIR "system" "system/lib64/libDocObjectRemovalV2.camera.samsung.so"
-fi
+# libDocObjectRemovalV2 must stay: vexfwk_service SIGSEGVs (null NodeHandler) without it.
+# docscan/integrate.sh overrides these libs with the validated S26U 9.5 beta2 set.
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocScannerFilterV2.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocShadowRemoval.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libMoireFilterV2.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
@@ -1555,3 +1553,7 @@ source "$MODPATH/genvideo/integrate.sh" || return 1
 source "$MODPATH/zoomenhancer/integrate.sh" || return 1
 source "$MODPATH/videoeditor95/integrate.sh" || return 1
 source "$MODPATH/shorts/integrate.sh" || return 1
+# Gallery Scan menu: S26U 9.5 beta2 doc-scan stack + SM8550 ScannerFilter TFLite.
+source "$MODPATH/docscan/integrate.sh" || return 1
+# One UI 9.5 Video Player / Smart Capture / LiveEffect / Vision Intelligence drop-ins.
+source "$MODPATH/media95/integrate.sh" || return 1
