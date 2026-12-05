@@ -1557,3 +1557,5 @@ source "$MODPATH/shorts/integrate.sh" || return 1
 source "$MODPATH/docscan/integrate.sh" || return 1
 # One UI 9.5 Video Player / Smart Capture / LiveEffect / Vision Intelligence drop-ins.
 source "$MODPATH/media95/integrate.sh" || return 1
+# Scene/document text inpainting for vexfwk TEXT_QUALITY (MI-GAN-512 replaces the SM8850-only SDTR DLC).
+source "$MODPATH/sdtrinpaint/integrate.sh" || return 1

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# KonaBess Next root helper. On-demand only: nothing runs or is written at boot.
+service unica_konabess /system/bin/unica-konabess
+    user root
+    group system cache
+    capabilities
+    seclabel u:r:unica_konabess:s0
+    disabled
+    oneshot
+
+on post-fs-data
+    mkdir /data/misc/unica_konabess 0750 root system
+    restorecon /data/misc/unica_konabess
+    mkdir /data/misc/unica_konabess/requests 0770 system system
+    mkdir /data/misc/unica_konabess/responses 0750 root system
+    # Existing data may carry generic labels despite a cached sehash.
+    restorecon_recursive --force /data/misc/unica_konabess
+    mkdir /cache/unica-konabess 0750 root system
+    restorecon_recursive --force /cache/unica-konabess
+    restorecon /dev/block/sda28
+    restorecon /dev/block/sde20
+
+on property:sys.unica.konabess.request=*
+    start unica_konabess

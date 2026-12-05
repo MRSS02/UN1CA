@@ -77,5 +77,10 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow prophide prophide_exec (file (entrypoint read open execute getattr map)))
 EOF
 
+# konabess (applied earlier, alphabetically) gives vbmeta its own label; keep reading it.
+if grep -q "^(type unica_konabess_vbmeta)$" "$SEPOLICY"; then
+    echo "(allow prophide unica_konabess_vbmeta (blk_file (read open getattr ioctl)))" >> "$SEPOLICY"
+fi
+
 unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE SEPOLICY
 unset -f PUB_KEY_ADDR_EXTRACT

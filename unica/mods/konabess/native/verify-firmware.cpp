@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Read-only build preflight using the same compatibility rules as the worker.
-#include "native/image.h"
+// Read-only build preflight using the same rules as the KonaBess helper.
+#include "rebuild.h"
 #include <fstream>
 #include <iostream>
 using namespace gpu;
@@ -15,7 +15,7 @@ int main(int argc,char** argv){try{
  require(argc==3,"Usage: verify-firmware vendor_boot.img msm_kgsl.ko");
  auto image=load(argv[1],IMAGE_SIZE); // Build inputs may have their AVB footer stripped.
  image.resize(IMAGE_SIZE,0);table(image);
- require(stockTables(image),"Build vendor_boot must contain the stock GPU tables; do not ship a personal tuning profile");
+ require(isStock(image),"Build vendor_boot must contain the stock GPU tables; do not ship a personal tuning profile");
  verifyDriver(load(argv[2],8*1024*1024));
- std::cout<<"GPU compatibility PASS: Kalama v2 / Gen7-2-1 table-handling capabilities and stock baseline\n";return 0;
-}catch(const std::exception& e){std::cerr<<"GPU compatibility preflight: "<<e.what()<<'\n';return 1;}}
+ std::cout<<"KonaBess helper compatibility PASS: Kalama v2 DTB 0 / Gen7-2-1 tables, stock baseline\n";return 0;
+}catch(const std::exception& e){std::cerr<<"KonaBess helper preflight: "<<e.what()<<'\n';return 1;}}

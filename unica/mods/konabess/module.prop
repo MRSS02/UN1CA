@@ -1,0 +1,6 @@
+id=konabess
+name=KonaBess Next
+author=IRedDragonICY (Mohammad Farid Hendianto), libxzr
+version=git-baacd36
+versionCode=1788658452
+description=KonaBess Next GPU frequency/voltage table editor as a system app, backed by a ROM root helper (no su needed). Source: https://github.com/KonaBess-Next/KonaBess-Next (original KonaBess: https://github.com/libxzr/KonaBess)

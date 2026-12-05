@@ -1,0 +1,408 @@
+UN1CA: run KonaBess Next as a platform-signed system app backed by the
+ROM root helper (/system/bin/unica-konabess) instead of su.
+
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index dbc6ea1..c32541f 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -1,10 +1,14 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    android:sharedUserId="android.uid.system">
+     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+         android:maxSdkVersion="29" />
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+         android:maxSdkVersion="32" />
+-    <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.REBOOT" />
++    <!-- UN1CA: system-uid build, no network access (update check is off). -->
++    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+     <application
+         android:name=".KonaBessApplication"
+         android:allowBackup="true"
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/KonaBessApplication.kt b/app/src/main/java/com/ireddragonicy/konabessnext/KonaBessApplication.kt
+index 724e730..b1a6851 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/KonaBessApplication.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/KonaBessApplication.kt
+@@ -24,7 +24,8 @@ class KonaBessApplication : Application() {
+             // Configure Shell builder before creating the shell
+             Shell.enableVerboseLogging = false
+             Shell.setDefaultBuilder(Shell.Builder.create()
+-                .setFlags(@Suppress("DEPRECATION") Shell.FLAG_REDIRECT_STDERR)
++                .setFlags(@Suppress("DEPRECATION") Shell.FLAG_REDIRECT_STDERR or
++                    (if (com.ireddragonicy.konabessnext.utils.UnicaHelper.available) Shell.FLAG_NON_ROOT_SHELL else 0))
+                 .setTimeout(10))
+             
+             // Accessing the object instance to force initialization if needed
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/DeviceRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/DeviceRepository.kt
+index ed365ce..fc4145f 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/DeviceRepository.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/DeviceRepository.kt
+@@ -655,7 +655,8 @@ open class DeviceRepository @Inject constructor(
+             val writeSuccess = shellRepository.execAndCheck(command)
+             if (!writeSuccess) {
+                 return@withContext DomainResult.Failure(
+-                    AppError.ShellError("Failed to write repacked image to active slot.", command)
++                    AppError.ShellError("Failed to write repacked image to active slot." +
++                        (com.ireddragonicy.konabessnext.utils.UnicaHelper.lastError?.let { "\n$it" } ?: ""), command)
+                 )
+             }
+ 
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt
+index e37c1dc..7f275f2 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt
+@@ -47,7 +47,7 @@ class SettingsRepository @Inject constructor(
+     fun getUpdateChannel(): String = prefs.getString("update_channel", "stable") ?: "stable"
+     fun setUpdateChannel(channel: String) = prefs.edit().putString("update_channel", channel).apply()
+     
+-    fun isAutoCheckUpdate(): Boolean = prefs.getBoolean("auto_check_update", true)
++    fun isAutoCheckUpdate(): Boolean = prefs.getBoolean("auto_check_update", false)
+     fun setAutoCheckUpdate(enabled: Boolean) = prefs.edit().putBoolean("auto_check_update", enabled).apply()
+ 
+     /**
+@@ -56,7 +56,7 @@ class SettingsRepository @Inject constructor(
+      */
+     fun isRootMode(): Boolean {
+         if (!prefs.contains("is_root_mode")) {
+-            val hasRoot = try {
++            val hasRoot = com.ireddragonicy.konabessnext.utils.UnicaHelper.available || try {
+                 Shell.getShell().isRoot
+             } catch (_: Exception) {
+                 false
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
+index 3d9799b..0622439 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
+@@ -1,6 +1,9 @@
+ package com.ireddragonicy.konabessnext.repository
+ 
++import android.content.Context
+ import android.util.Log
++import com.ireddragonicy.konabessnext.utils.UnicaHelper
++import dagger.hilt.android.qualifiers.ApplicationContext
+ import com.topjohnwu.superuser.Shell
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+@@ -21,7 +24,8 @@ data class ShellResult(
+ 
+ @Singleton
+ class ShellRepository @Inject constructor(
+-    private val settingsRepository: SettingsRepository
++    private val settingsRepository: SettingsRepository,
++    @ApplicationContext private val context: Context
+ ) : ShellExecutor {
+ 
+     companion object {
+@@ -34,15 +38,32 @@ class ShellRepository @Inject constructor(
+     override val isRootMode: Boolean
+         get() = settingsRepository.isRootMode()
+ 
++    /** UN1CA: root mode served by the ROM helper instead of su. */
++    private val helperMode: Boolean
++        get() = isRootMode && UnicaHelper.available
++
++    private fun execHelper(vararg commands: String): ShellResult {
++        val out = mutableListOf<String>()
++        val err = mutableListOf<String>()
++        var success = true
++        for (cmd in commands) {
++            val r = UnicaHelper.translate(context, cmd) ?: execNonRoot(cmd)
++            out += r.out
++            err += r.err
++            if (!r.isSuccess) success = false
++        }
++        return ShellResult(out, err, success)
++    }
++
+     // ── Root-mode wrappers (existing behaviour) ──────────────────────
+ 
+     suspend fun exec(vararg commands: String): Shell.Result = withContext(Dispatchers.IO) {
+-        if (isRootMode) {
++        if (isRootMode && !helperMode) {
+             Shell.cmd(*commands).exec()
+         } else {
+             // Non-root: execute via ProcessBuilder then return a synthetic Shell.Result
+             // that reflects success/failure (callers only check isSuccess).
+-            val result = execNonRoot(*commands)
++            val result = if (helperMode) execHelper(*commands) else execNonRoot(*commands)
+             Shell.cmd(if (result.isSuccess) "true" else "false").exec()
+         }
+     }
+@@ -52,7 +73,9 @@ class ShellRepository @Inject constructor(
+      * This is the preferred method for callers that need command output.
+      */
+     suspend fun execAdaptive(vararg commands: String): ShellResult = withContext(Dispatchers.IO) {
+-        if (isRootMode) {
++        if (helperMode) {
++            execHelper(*commands)
++        } else if (isRootMode) {
+             val result = Shell.cmd(*commands).exec()
+             ShellResult(result.out, result.err, result.isSuccess)
+         } else {
+@@ -61,7 +84,9 @@ class ShellRepository @Inject constructor(
+     }
+ 
+     override suspend fun execAndCheck(vararg commands: String): Boolean = withContext(Dispatchers.IO) {
+-        if (isRootMode) {
++        if (helperMode) {
++            execHelper(*commands).isSuccess
++        } else if (isRootMode) {
+             Shell.cmd(*commands).exec().isSuccess
+         } else {
+             execNonRoot(*commands).isSuccess
+@@ -69,7 +94,9 @@ class ShellRepository @Inject constructor(
+     }
+ 
+     override suspend fun execForOutput(vararg commands: String): List<String> = withContext(Dispatchers.IO) {
+-        if (isRootMode) {
++        if (helperMode) {
++            execHelper(*commands).out
++        } else if (isRootMode) {
+             Shell.cmd(*commands).exec().out
+         } else {
+             execNonRoot(*commands).out
+@@ -158,6 +185,7 @@ class ShellRepository @Inject constructor(
+      * Checks both standard SU and KernelSU/APatch paths.
+      */
+     suspend fun isRootAvailable(): Boolean = withContext(Dispatchers.IO) {
++        if (UnicaHelper.available) return@withContext true
+         try {
+             val shell = Shell.getShell()
+             if (shell.isRoot) {
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt b/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt
+index c0752f2..ae4e226 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt
+@@ -16,7 +16,8 @@ object RootHelper {
+             @Suppress("DEPRECATION")
+             Shell.setDefaultBuilder(
+                 Shell.Builder.create()
+-                    .setFlags(Shell.FLAG_REDIRECT_STDERR)
++                    .setFlags(Shell.FLAG_REDIRECT_STDERR or
++                        (if (UnicaHelper.available) Shell.FLAG_NON_ROOT_SHELL else 0))
+                     .setTimeout(30)
+             )
+         } catch (e: IllegalStateException) {
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt b/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt
+new file mode 100644
+index 0000000..e5b99d0
+--- /dev/null
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt
+@@ -0,0 +1,184 @@
++package com.ireddragonicy.konabessnext.utils
++
++import android.content.Context
++import android.os.PowerManager
++import android.os.Process
++import android.os.SystemClock
++import android.util.Log
++import com.ireddragonicy.konabessnext.repository.ShellResult
++import org.json.JSONObject
++import java.io.File
++import java.io.IOException
++import java.util.UUID
++
++/**
++ * UN1CA: client for the ROM's on-demand root helper (/system/bin/unica-konabess,
++ * started by init through sys.unica.konabess.request). KonaBess Next runs as a
++ * platform-signed system app, so no su / KernelSU / Magisk grant is involved.
++ *
++ * The helper only knows a few operations: dump/apply/restore vendor_boot (GPU
++ * tables of DTB 0 only, with a stock backup and a recovery rollback ZIP),
++ * read whitelisted GPU/thermal sysfs nodes and set devfreq governor/min/max.
++ */
++object UnicaHelper {
++    private const val TAG = "UnicaHelper"
++    private const val BASE = "/data/misc/unica_konabess"
++    private const val PROPERTY = "sys.unica.konabess.request"
++    private val lock = Any()
++    private var attempt = 0L
++    private var info: JSONObject? = null
++
++    /** Last helper error, shown by the flash flow instead of a bare shell failure. */
++    @Volatile var lastError: String? = null
++    /** Last successful apply/restore summary, shown after flashing. */
++    @Volatile var lastNote: String? = null
++
++    val available: Boolean
++        get() = Process.myUid() == Process.SYSTEM_UID &&
++            File("/system/bin/unica-konabess").exists() && File("$BASE/requests").canWrite()
++
++    private fun setProperty(value: String) {
++        Class.forName("android.os.SystemProperties")
++            .getMethod("set", String::class.java, String::class.java)
++            .invoke(null, PROPERTY, value)
++    }
++
++    /** One request at a time; the helper itself also serializes with a lock file. */
++    fun call(op: String, args: List<String> = emptyList(), candidate: File? = null, timeoutMs: Long = 30_000): JSONObject = synchronized(lock) {
++        val requests = File(BASE, "requests")
++        val response = File(BASE, "responses/response.json")
++        if (candidate != null) {
++            val tmp = File(requests, "candidate.img.tmp")
++            candidate.inputStream().use { input -> tmp.outputStream().use { input.copyTo(it); it.fd.sync() } }
++            tmp.setReadable(true, false)
++            if (!tmp.renameTo(File(requests, "candidate.img"))) throw IOException("Cannot stage the candidate image")
++        }
++        val id = UUID.randomUUID().toString()
++        val tmp = File(requests, "request.tmp")
++        tmp.writeText((listOf(id, op) + args).joinToString(" ") + "\n")
++        // Owner system, group system (the helper's group): 0640 so the capability-less root helper can read it.
++        tmp.setReadable(true, false)
++        if (!tmp.renameTo(File(requests, "request"))) throw IOException("Cannot submit the helper request")
++        val deadline = SystemClock.elapsedRealtime() + timeoutMs
++        var nextTrigger = 0L
++        while (SystemClock.elapsedRealtime() < deadline) {
++            val now = SystemClock.elapsedRealtime()
++            if (now >= nextTrigger) {
++                // A new value each time: init starts the oneshot service again if the first trigger raced a running instance.
++                setProperty("$id.${attempt++}")
++                nextTrigger = now + 3_000
++            }
++            if (response.canRead()) {
++                val text = try { response.readText() } catch (_: IOException) { "" }
++                if (text.contains("\"id\":\"$id\"")) {
++                    val result = JSONObject(text).getJSONObject("result")
++                    if (result.has("error")) {
++                        lastError = result.getString("error")
++                        throw IOException(lastError)
++                    }
++                    return result
++                }
++            }
++            Thread.sleep(if (timeoutMs > 30_000) 200 else 20)
++        }
++        lastError = "The UN1CA KonaBess helper did not answer (op $op)"
++        throw IOException(lastError)
++    }
++
++    private fun info(): JSONObject = info ?: call("info").also { info = it }
++
++    private fun isVendorBoot(path: String) =
++        Regex("^/dev/block/(bootdevice/)?by-name/vendor_boot$").matches(path.trim('\'', '"'))
++
++    private fun ok(out: List<String> = emptyList()) = ShellResult(out, emptyList(), true)
++    private fun fail(message: String) = ShellResult(emptyList(), listOf(message), false)
++
++    private val CAT = Regex("""^cat\s+'?([^'\s|;&<>]+)'?(\s+2>\s*/dev/null)?$""")
++    private val ECHO = Regex("""^echo\s+'?([A-Za-z0-9_.-]+)'?\s*>\s*'?(/sys/\S+?)/(governor|min_freq|max_freq)'?$""")
++    private val DUMP = Regex("""^dd\s+if='?(/dev/block/\S+?)'?\s+of='?(/\S+?)'?\s*&&\s*chmod\s+644\s+'?(/\S+?)'?$""")
++    private val FLASH = Regex("""^dd\s+if='?(/\S+?)'?\s+of='?(/dev/block/\S+?)'?$""")
++    private val SIZE = Regex("""^blockdev\s+--getsize64\s+'?(/dev/block/\S+?)'?$""")
++    private val EXISTS = Regex("""^\[\s+-([de])\s+'?(/\S+?)'?\s+]$""")
++    private val LS = Regex("""^ls\s+-d\s+(/sys/\S+)(\s+2>\s*/dev/null)?$""")
++
++    /**
++     * Translate one of KonaBess' root shell commands into helper operations.
++     * Returns null for commands that need no privilege (they run as the app).
++     */
++    fun translate(context: Context, command: String): ShellResult? {
++        val cmd = command.trim().removeSuffix(";").trim()
++        if (cmd == "svc power reboot") {
++            context.getSystemService(PowerManager::class.java).reboot(null)
++            return ok()
++        }
++        if (cmd == "cat /proc/device-tree/model") return run { ok(listOf(info().getString("model"))) }
++        if (cmd.startsWith("cat /proc/device-tree/compatible")) return run {
++            val list = info().getJSONArray("compatible")
++            ok((0 until list.length()).map { list.getString(it) })
++        }
++        DUMP.matchEntire(cmd)?.let { m ->
++            if (!isVendorBoot(m.groupValues[1]) || m.groupValues[2] != m.groupValues[3]) return fail("Only vendor_boot can be read by the UN1CA helper")
++            return run {
++                val result = call("dump", timeoutMs = 180_000)
++                File(result.getString("dump")).inputStream().use { input -> File(m.groupValues[2]).outputStream().use { input.copyTo(it) } }
++                File(m.groupValues[2]).setReadable(true, false)
++                result.optString("backupNote").takeIf { it.isNotEmpty() }?.let { Log.w(TAG, "Backup: $it") }
++                ok()
++            }
++        }
++        FLASH.matchEntire(cmd)?.let { m ->
++            if (!isVendorBoot(m.groupValues[2])) return fail("Only vendor_boot can be written by the UN1CA helper")
++            return run {
++                val result = call("apply", candidate = File(m.groupValues[1]), timeoutMs = 300_000)
++                val ignored = result.optString("ignored")
++                lastNote = buildString {
++                    append(if (result.optString("mode") == "restore") "Stock GPU tables restored (original signed vendor_boot)." else "GPU tables written to vendor_boot (${result.optString("mode")}).")
++                    if (ignored.isNotEmpty()) append(" Changes outside DTB 0 GPU tables were not written (first: $ignored).")
++                    append(" Reboot to apply. Rollback ZIP: ${result.optString("rollbackZip")}")
++                }
++                ok()
++            }
++        }
++        SIZE.matchEntire(cmd)?.let { m ->
++            if (!isVendorBoot(m.groupValues[1])) return fail("Unsupported partition")
++            return run { ok(listOf(info().getLong("partitionSize").toString())) }
++        }
++        EXISTS.matchEntire(cmd)?.let { m ->
++            val path = m.groupValues[2]
++            if (path.startsWith("/dev/block/")) return if (m.groupValues[1] == "e" && isVendorBoot(path)) ok() else fail("")
++            if (path.startsWith("/sys/")) return if (m.groupValues[1] == "d" && path == "/sys/class/kgsl/kgsl-3d0/devfreq") ok() else fail("")
++            return null
++        }
++        if (LS.matches(cmd)) return fail("")
++        ECHO.matchEntire(cmd)?.let { m ->
++            return run { call("set", listOf(m.groupValues[3], m.groupValues[1])); ok() }
++        }
++        // Single reads and the stability sampler's "cat a; cat b; echo 0; cat c" batch.
++        val parts = cmd.split(';').map { it.trim() }.filter { it.isNotEmpty() }
++        if (parts.isNotEmpty() && parts.all { it == "echo 0" || CAT.matchEntire(it)?.groupValues?.get(1)?.startsWith("/sys/") == true }) {
++            val paths = parts.filter { it != "echo 0" }.map { CAT.matchEntire(it)!!.groupValues[1] }
++            if (paths.any { it.contains('*') } && paths.size == 1) return fail("")
++            return run {
++                val values = if (paths.isEmpty()) null else call("read", paths.map { if (it.contains('*')) "/nonexistent" else it }).getJSONArray("values")
++                var i = 0
++                val out = mutableListOf<String>()
++                for (part in parts) {
++                    if (part == "echo 0") { out += "0"; continue }
++                    val v = values!!.opt(i++)
++                    if (v is String) out += v.lines()
++                }
++                if (parts.size == 1 && out.isEmpty()) fail("") else ok(out)
++            }
++        }
++        // Never hand a block device to the unprivileged shell fallback.
++        if (cmd.contains("/dev/block/")) return fail("Unsupported block-device command for the UN1CA helper: $cmd")
++        return null
++    }
++
++    private inline fun run(block: () -> ShellResult): ShellResult = try {
++        block()
++    } catch (e: Exception) {
++        Log.w(TAG, "helper: ${e.message}")
++        fail(e.message ?: "UN1CA KonaBess helper failed")
++    }
++}
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
+index c5fade7..51ec772 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
+@@ -719,7 +719,11 @@ class DeviceViewModel @Inject constructor(
+                     return@launch
+                 }
+                 is DomainResult.Success -> {
+-                    _repackState.value = UiState.Success(UiText.StringResource(R.string.repack_flash_success))
++                    val note = com.ireddragonicy.konabessnext.utils.UnicaHelper.lastNote
++                    com.ireddragonicy.konabessnext.utils.UnicaHelper.lastNote = null
++                    _repackState.value = UiState.Success(
++                        if (note != null) UiText.DynamicString(note) else UiText.StringResource(R.string.repack_flash_success)
++                    )
+                 }
+             }
+         }
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt
+index 88a7dd2..8afa020 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt
+@@ -28,7 +28,7 @@ data class SettingsUiState(
+     val isDynamicColor: Boolean = true,
+     val isAmoledMode: Boolean = false,
+     val updateChannel: String = "stable",
+-    val isAutoCheckUpdate: Boolean = true,
++    val isAutoCheckUpdate: Boolean = false,
+     val isDimBrightnessDuringStress: Boolean = true,
+     val updateStatus: UpdateStatus = UpdateStatus.Idle,
+     val isRootMode: Boolean = true,

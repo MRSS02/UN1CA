@@ -1,0 +1,13 @@
+system 0 0 755 capabilities=0x0
+system/app 0 0 755 capabilities=0x0
+system/app/KonaBessNext 0 0 755 capabilities=0x0
+system/app/KonaBessNext/KonaBessNext.apk 0 0 644 capabilities=0x0
+system/bin 0 2000 751 capabilities=0x0
+system/bin/unica-konabess 0 0 755 capabilities=0x0
+system/etc 0 0 755 capabilities=0x0
+system/etc/init 0 0 755 capabilities=0x0
+system/etc/init/unica_konabess.rc 0 0 644 capabilities=0x0
+system/etc/unica 0 0 755 capabilities=0x0
+system/etc/unica/konabess 0 0 755 capabilities=0x0
+system/etc/unica/konabess/restore 0 0 755 capabilities=0x0
+system/etc/unica/konabess/NOTICE.txt 0 0 644 capabilities=0x0

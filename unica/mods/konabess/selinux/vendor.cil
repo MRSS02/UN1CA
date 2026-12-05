@@ -1,0 +1,8 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Vendor-labelled Adreno nodes: read the stability-test counters, write only
+; devfreq governor/min_freq/max_freq (the helper validates the values).
+(allow unica_konabess vendor_sysfs_kgsl (dir (search read open getattr)))
+(allow unica_konabess vendor_sysfs_kgsl (lnk_file (read getattr)))
+(allow unica_konabess vendor_sysfs_kgsl (file (read write open getattr)))
+(allow unica_konabess vendor_sysfs_kgsl_gpuclk (file (read open getattr)))
+(allow unica_konabess vendor_sysfs_kgsl_gpubusy (file (read open getattr)))

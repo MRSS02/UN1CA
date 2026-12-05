@@ -1,0 +1,35 @@
+KonaBess Next
+Repository: https://github.com/KonaBess-Next/KonaBess-Next
+Commit: baacd362548d5a6aaf02128ff2c8739a79b28b5e
+Authors: IRedDragonICY (Mohammad Farid Hendianto) and KonaBess Next contributors
+Original KonaBess: libxzr, https://github.com/libxzr/KonaBess
+License: GPL-3.0, see LICENSE.
+
+Built by build.sh from source (arm64-v8a release split) with
+app-patches/0001-UN1CA-system-app-root-helper.patch and signed with the
+platform key (security/aosp_platform). Package name is unchanged
+(com.ireddragonicy.konabessnext); upstream release APKs use a different key
+and a different uid, so they cannot update this preload in place.
+
+Root: no su, KernelSU or Magisk. The patched app declares
+android:sharedUserId="android.uid.system" (SELinux domain system_app) and
+sends its privileged shell commands to the ROM root helper:
+  /system/bin/unica-konabess   (native/worker.cpp, static, no capabilities)
+  /system/etc/init/unica_konabess.rc   (on-demand: sys.unica.konabess.request)
+  selinux/ + install-policy.py  (domain unica_konabess, sda28/sde20 labels)
+IPC: /data/misc/unica_konabess/{requests,responses}.
+The helper only:
+  - dumps vendor_boot, and writes it back with the GPU tables of DTB 0
+    (Kalama v2, the running device tree). Only the decoded tables are taken
+    from the app's repacked image; everything else in vendor_boot is kept
+    byte-for-byte from the live partition, and the AVB hash footer is rebuilt.
+    Stock tables restore the exact original image.
+  - keeps a stock backup and a recovery rollback ZIP in /cache/unica-konabess
+    (rollback.zip, uses /system/etc/unica/konabess/restore).
+  - reads whitelisted kgsl/thermal sysfs nodes and sets the kgsl devfreq
+    governor/min_freq/max_freq to values the driver offers (stability test).
+boot/dtbo flashing and inactive-slot installs are refused.
+
+Native tools (libdtc.so, libmagiskboot.so) are read from nativeLibraryDir, so
+customize.sh stages them under system/app/KonaBessNext/lib/arm64 (system_file).
+Tests: tests/run.sh (host; set SECILC to an Android secilc).

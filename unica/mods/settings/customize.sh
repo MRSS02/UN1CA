@@ -99,6 +99,11 @@ python3 "$SRC_DIR/unica/mods/rezoss/scheduled-power-on/install-settings-menu.py"
     "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/xml" \
     "$TARGET_CODENAME" || ABORT "Failed to configure Power schedule menu"
 
+# GPU Tuning opens the standalone KonaBess Next app; hide it if that mod is disabled.
+python3 "$SRC_DIR/unica/mods/konabess/install-settings-menu.py" \
+    "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/xml" \
+    || ABORT "Failed to configure GPU Tuning (Konabess-Next) menu"
+
 # Expose UN1CA-selected SamsungSans source-bank fonts through Samsung's normal
 # Display > Font list and apply path.
 LOG "- Patching Samsung font list integration in /system/system/priv-app/SecSettings.apk"
@@ -294,17 +299,8 @@ else
     DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_movecert.rc"
 fi
 
-# dm3q-only GPU image editor and recovery backup policy. Other targets keep no
-# partition access or service; the shared Settings page reports unsupported.
-if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
-    "$MODPATH/gpu/verify-firmware.sh" "$WORK_DIR/kernel/vendor_boot.img" \
-        "$WORK_DIR/vendor_dlkm/lib/modules/msm_kgsl.ko" || ABORT "GPU capability check failed; review the changed table/driver contract before shipping"
-    python3 "$MODPATH/gpu/install-policy.py" "$WORK_DIR" || ABORT "Failed to install GPU tuning service policy"
-else
-    DELETE_FROM_WORK_DIR "system" "system/bin/unica-gpu"
-    DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_gpu.rc"
-    DELETE_FROM_WORK_DIR "system" "system/etc/unica/gpu"
-fi
+# GPU frequency/voltage tuning moved to the standalone KonaBess Next app
+# (unica/mods/konabess); Settings no longer ships a GPU worker or service.
 
 # User-triggered Troubleshooting worker; no automatic boot-time module changes.
 # Compile verified compatibility rules for this source tree; no network access.
