@@ -770,6 +770,27 @@ index c5fade7..51ec772 100644
                  }
              }
          }
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
+index ee8da64..74412bc 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
+@@ -489,6 +489,16 @@ class ImportExportViewModel @Inject constructor(
+                     return@launch
+                 }
+ 
++                // UN1CA: a shared profile saved as a .txt file is the same text the
++                // clipboard import takes ("konabess://<base64 gzip>"). The Base64
++                // decoder below rejects the scheme's ':', so hand such text to the
++                // clipboard path, which strips the prefix and surrounding whitespace.
++                val sharedText = String(bytes, Charsets.UTF_8).trim().removePrefix("\uFEFF").trim()
++                if (sharedText.startsWith("konabess://")) {
++                    importConfig(sharedText)
++                    return@launch
++                }
++
+                 val decompressed = GzipUtils.uncompress(bytes)
+                 if (decompressed != null) {
+                     importConfig(decompressed)
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt
 index 88a7dd2..8afa020 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SettingsViewModel.kt
