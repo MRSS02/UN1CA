@@ -17,6 +17,9 @@ on post-fs-data
     restorecon_recursive --force /data/misc/unica_konabess
     mkdir /cache/unica-konabess 0750 root system
     restorecon_recursive --force /cache/unica-konabess
+    # Leftover backup of the removed Settings GPU Tuning: the helper deletes it
+    # on its next backup refresh. Logs a harmless error once it is gone.
+    restorecon_recursive --force /cache/unica-gpu
     restorecon /dev/block/sda28
     restorecon /dev/block/sde20
 

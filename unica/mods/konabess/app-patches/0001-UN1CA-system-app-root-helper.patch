@@ -73,7 +73,7 @@ index e37c1dc..7f275f2 100644
              } catch (_: Exception) {
                  false
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
-index 3d9799b..0622439 100644
+index 3d9799b..5064d62 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
 +++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
 @@ -1,6 +1,9 @@
@@ -164,7 +164,33 @@ index 3d9799b..0622439 100644
              Shell.cmd(*commands).exec().out
          } else {
              execNonRoot(*commands).out
-@@ -158,6 +185,7 @@ class ShellRepository @Inject constructor(
+@@ -89,21 +116,13 @@ class ShellRepository @Inject constructor(
+         val allErr = mutableListOf<String>()
+         var allSuccess = true
+ 
+-        val cdPattern = Regex("""^cd\s+(\S+)\s*&&\s*(.+)$""")
+-
+         for (cmd in commands) {
+             try {
+-                // Extract working directory from "cd /path && command" patterns
+-                val match = cdPattern.find(cmd)
+-                val (workDir, actualCmd) = if (match != null) {
+-                    File(match.groupValues[1]) to match.groupValues[2].trim()
+-                } else {
+-                    null to cmd
+-                }
+-
+-                val pb = ProcessBuilder("sh", "-c", actualCmd)
++                // UN1CA: let sh run the whole "cd <dir> && command" itself. Splitting
++                // the cd out here kept the quotes of `cd "<dir>"`, so the directory
++                // was silently dropped and dtc ran from / ("Couldn't open 0.dtb").
++                val pb = ProcessBuilder("sh", "-c", cmd)
+                     .redirectErrorStream(false)
+-                if (workDir != null && workDir.isDirectory) pb.directory(workDir)
+ 
+                 val process = pb.start()
+                 val stdout = BufferedReader(InputStreamReader(process.inputStream)).readLines()
+@@ -158,6 +177,7 @@ class ShellRepository @Inject constructor(
       * Checks both standard SU and KernelSU/APatch paths.
       */
      suspend fun isRootAvailable(): Boolean = withContext(Dispatchers.IO) {

@@ -173,6 +173,8 @@ def main():
     custom = os.environ.get('UNICA_CHANGELOG_FILE', '').strip()
     if custom and a.output:
         src = Path(os.path.expanduser(custom))
+        if not src.is_absolute() and not src.is_file():
+            src = ROOT / src  # relative to the repo root, wherever the build step runs
         if not src.is_file() or src.stat().st_size == 0:
             sys.exit(f'UNICA_CHANGELOG_FILE not found or empty: {src}')
         Path(a.output).parent.mkdir(parents=True, exist_ok=True)

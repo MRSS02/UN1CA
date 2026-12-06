@@ -26,10 +26,12 @@ extern "C" void* avb_memcpy(void* a,const void* b,size_t n){return memcpy(a,b,n)
 extern "C" void* avb_memset(void* a,int v,size_t n){return memset(a,v,n);}
 namespace {
 #ifdef KONABESS_TEST
-std::string BASE,IPC,PARTITION;
+std::string BASE,IPC,PARTITION,LEGACY;
 int failWrites=0;
 #else
 const std::string BASE="/cache/unica-konabess/",IPC="/data/misc/unica_konabess/";
+// Backup tree of the removed Settings "GPU Tuning" (relabelled for this helper by the rc).
+const std::string LEGACY="/cache/unica-gpu";
 #endif
 const char* const BLOCK="/dev/block/sda28";
 const std::string DEVFREQ="/sys/class/kgsl/kgsl-3d0/devfreq/";
@@ -165,7 +167,31 @@ bool hasBackup(){return exists(BASE+"original.img")&&exists(BASE+"original.sha25
 Bytes original(){auto b=read(BASE+"original.img",IMAGE_SIZE);require(text(BASE+"original.sha256",64)==sha(b),"Original backup checksum mismatch; keep /cache/unica-konabess for recovery");require(isStock(b),"Original backup lost its stock GPU tables");return b;}
 bool rollbackReady(){if(!exists(BASE+"rollback.zip")||!exists(BASE+"rollback.sha256"))return false;auto h=text(BASE+"rollback.sha256",64);return hashString(h)&&sha(read(BASE+"rollback.zip",IMAGE_SIZE+10*1024*1024))==h;}
 std::string appliedHash(){return exists(BASE+"applied.sha256")?text(BASE+"applied.sha256",64):"";}
+// Remove a directory tree without following symlinks (best effort, bounded depth).
+void purge(int parent,const char* name,int depth){
+ int fd=openat(parent,name,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+ if(fd>=0){
+  std::vector<std::string> names;
+  if(DIR* d=fdopendir(fd)){while(auto e=readdir(d))if(strcmp(e->d_name,".")&&strcmp(e->d_name,".."))names.push_back(e->d_name);
+   for(auto& n:names){struct stat s;if(fstatat(fd,n.c_str(),&s,AT_SYMLINK_NOFOLLOW)!=0)continue;
+    if(S_ISDIR(s.st_mode)){if(depth<8)purge(fd,n.c_str(),depth+1);}else unlinkat(fd,n.c_str(),0);}
+   closedir(d);}
+  else close(fd);
+ }
+ unlinkat(parent,name,AT_REMOVEDIR);
+}
+// A new backup replaces the old one: the previous backup set and the legacy GPU
+// Tuning tree are not kept. Only reached with a stock live vendor_boot and no
+// pending write, so the partition itself stays a valid baseline throughout.
+void flushBackups(){
+ require(!exists(BASE+"writing"),"An interrupted vendor_boot write is pending. Restore before continuing");
+ for(auto n:{"original.img","original.sha256","rollback.zip","rollback.sha256","applied.sha256","candidate.img"}){
+  removefile(BASE+n);removefile(BASE+n+".tmp");
+ }
+ if(exists(LEGACY))purge(AT_FDCWD,LEGACY.c_str(),0);
+}
 void writeBackup(const Bytes& image){
+ flushBackups();
  require(available(BASE)>3*uint64_t(IMAGE_SIZE)+64*1024*1024,"Insufficient /cache space for the vendor_boot backup, rollback ZIP and a transaction");
  atomic(BASE+"original.img",image);atomic(BASE+"original.sha256",sha(image));removefile(BASE+"applied.sha256");rollbackZip(image);
  require(sha(read(BASE+"original.img",IMAGE_SIZE))==sha(image),"Backup readback failed");
@@ -307,8 +333,12 @@ int main(int argc,char** argv){try{
  put(IPC+"requests/candidate.img",load("add"));r=call("apply",1);has(r,"changed outside KonaBess");require(read(PARTITION,IMAGE_SIZE)==tuned,"refused write");
  r=call("restore");has(r,"\"original\":true");require(read(PARTITION,IMAGE_SIZE)==stock,"restore of same-firmware tuned image");std::cout<<"PASS unknown tuned image refused for apply, restorable on same firmware\n";
  // ROM update: new stock image (different ramdisk byte) becomes the backup.
+ LEGACY=work+"/legacy";for(auto d:{LEGACY,LEGACY+"/pending",LEGACY+"/pending/abc"})require(mkdir(d.c_str(),0700)==0,"mkdir legacy");
+ put(LEGACY+"/original.img",stock);put(LEGACY+"/pending/abc/x",bytes("x"));require(symlink(PARTITION.c_str(),(LEGACY+"/link").c_str())==0,"symlink");
+ put(BASE+"rollback.zip.tmp",bytes("stale"));put(BASE+"lock",Bytes{});
  auto update=stock;update[5000]^=1;put(PARTITION,update);r=call("dump");has(r,"\"original\":true");require(read(BASE+"original.img",IMAGE_SIZE)==update,"backup refreshed");
- std::cout<<"PASS firmware update refreshes the stock backup\n";
+ require(!exists(LEGACY)&&!exists(BASE+"rollback.zip.tmp")&&exists(BASE+"lock")&&exists(PARTITION),"flush removes old backups, keeps lock and symlink targets");
+ std::cout<<"PASS firmware update flushes old backups and refreshes the stock backup\n";
  r=call("read /sys/class/kgsl/kgsl-3d0/devfreq/../../../../etc/passwd /sys/class/thermal/thermal_zone1x/temp");has(r,"\"values\":[null,null]");call("set governor",1);
  std::cout<<"PASS sysfs whitelist and malformed devfreq request\n";
  std::cout<<"ALL WORKER PASS\n";return 0;
