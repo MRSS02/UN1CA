@@ -73,7 +73,7 @@ index e37c1dc..7f275f2 100644
              } catch (_: Exception) {
                  false
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
-index 3d9799b..5064d62 100644
+index 3d9799b..c1c56ed 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
 +++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/ShellRepository.kt
 @@ -1,6 +1,9 @@
@@ -96,7 +96,7 @@ index 3d9799b..5064d62 100644
  ) : ShellExecutor {
  
      companion object {
-@@ -34,15 +38,32 @@ class ShellRepository @Inject constructor(
+@@ -34,15 +38,35 @@ class ShellRepository @Inject constructor(
      override val isRootMode: Boolean
          get() = settingsRepository.isRootMode()
  
@@ -112,7 +112,10 @@ index 3d9799b..5064d62 100644
 +            val r = UnicaHelper.translate(context, cmd) ?: execNonRoot(cmd)
 +            out += r.out
 +            err += r.err
-+            if (!r.isSuccess) success = false
++            // Same rule as a libsu job: the batch status is the last command's.
++            // The stability test sends "governor=performance; min; max" and the
++            // Adreno driver only offers msm-adreno-tz, which su also ignores.
++            success = r.isSuccess
 +        }
 +        return ShellResult(out, err, success)
 +    }
@@ -131,7 +134,7 @@ index 3d9799b..5064d62 100644
              Shell.cmd(if (result.isSuccess) "true" else "false").exec()
          }
      }
-@@ -52,7 +73,9 @@ class ShellRepository @Inject constructor(
+@@ -52,7 +76,9 @@ class ShellRepository @Inject constructor(
       * This is the preferred method for callers that need command output.
       */
      suspend fun execAdaptive(vararg commands: String): ShellResult = withContext(Dispatchers.IO) {
@@ -142,7 +145,7 @@ index 3d9799b..5064d62 100644
              val result = Shell.cmd(*commands).exec()
              ShellResult(result.out, result.err, result.isSuccess)
          } else {
-@@ -61,7 +84,9 @@ class ShellRepository @Inject constructor(
+@@ -61,7 +87,9 @@ class ShellRepository @Inject constructor(
      }
  
      override suspend fun execAndCheck(vararg commands: String): Boolean = withContext(Dispatchers.IO) {
@@ -153,7 +156,7 @@ index 3d9799b..5064d62 100644
              Shell.cmd(*commands).exec().isSuccess
          } else {
              execNonRoot(*commands).isSuccess
-@@ -69,7 +94,9 @@ class ShellRepository @Inject constructor(
+@@ -69,7 +97,9 @@ class ShellRepository @Inject constructor(
      }
  
      override suspend fun execForOutput(vararg commands: String): List<String> = withContext(Dispatchers.IO) {
@@ -164,7 +167,7 @@ index 3d9799b..5064d62 100644
              Shell.cmd(*commands).exec().out
          } else {
              execNonRoot(*commands).out
-@@ -89,21 +116,13 @@ class ShellRepository @Inject constructor(
+@@ -89,21 +119,13 @@ class ShellRepository @Inject constructor(
          val allErr = mutableListOf<String>()
          var allSuccess = true
  
@@ -190,7 +193,7 @@ index 3d9799b..5064d62 100644
  
                  val process = pb.start()
                  val stdout = BufferedReader(InputStreamReader(process.inputStream)).readLines()
-@@ -158,6 +177,7 @@ class ShellRepository @Inject constructor(
+@@ -158,6 +180,7 @@ class ShellRepository @Inject constructor(
       * Checks both standard SU and KernelSU/APatch paths.
       */
      suspend fun isRootAvailable(): Boolean = withContext(Dispatchers.IO) {
@@ -198,6 +201,354 @@ index 3d9799b..5064d62 100644
          try {
              val shell = Shell.getShell()
              if (shell.isRoot) {
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/CurveEditorScreen.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/CurveEditorScreen.kt
+index 79bcc35..889d533 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/CurveEditorScreen.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/CurveEditorScreen.kt
+@@ -1,4 +1,5 @@
+-package com.ireddragonicy.konabessnext.ui.compose
++package com.ireddragonicy.konabessnext.ui.compose
++
+ 
+ import com.ireddragonicy.konabessnext.viewmodel.common.Event
+ 
+@@ -315,13 +316,17 @@ fun CurveEditorScreen(
+                     }
+                     
+                     // Axis Lock Controls
+-                    Row(
++                    // UN1CA: FlowRow, single-line chips. In a Row the third chip was squeezed
++                    // to ~0 width, its label wrapped one letter per line and the chip grew
++                    // taller than the screen, pushing the chart out of view.
++                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
++                    androidx.compose.foundation.layout.FlowRow(
+                         modifier = Modifier
+                             .fillMaxWidth()
+                             .padding(horizontal = 16.dp, vertical = 0.dp)
+                             .padding(bottom = 8.dp),
+                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+-                        verticalAlignment = Alignment.CenterVertically
++                        itemVerticalAlignment = Alignment.CenterVertically
+                     ) {
+                         Text(stringResource(R.string.lock_axis), style = MaterialTheme.typography.labelMedium)
+                         AxisLockMode.values().forEach { mode ->
+@@ -333,7 +338,9 @@ fun CurveEditorScreen(
+                                         AxisLockMode.FREE -> stringResource(R.string.axis_free)
+                                         AxisLockMode.VERTICAL -> stringResource(R.string.axis_vertical_freq)
+                                         AxisLockMode.HORIZONTAL -> stringResource(R.string.axis_horizontal_volt)
+-                                    }
++                                    },
++                                    maxLines = 1,
++                                    softWrap = false
+                                 ) }
+                             )
+                         }
+@@ -598,4 +605,4 @@ fun CurveEditorScreen(
+         }
+     }
+     }
+-}
+\ No newline at end of file
++}
+\ No newline at end of file
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt
+index 370e528..6cea35e 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt
+@@ -198,7 +198,10 @@ fun GpuEditorToolbar(
+                             colors = SegmentedButtonDefaults.colors(
+                                 activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                 activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+-                            )
++                            ),
++                            // UN1CA: no checkmark. In this narrow row it pushed the selected
++                            // label against the divider; the filled container marks selection.
++                            icon = {}
+                         ) {
+                             Text(
+                                 text = when (mode) {
+@@ -206,7 +209,9 @@ fun GpuEditorToolbar(
+                                     SharedDtsViewModel.ViewMode.TEXT_ADVANCED -> androidx.compose.ui.res.stringResource(R.string.view_mode_text)
+                                     SharedDtsViewModel.ViewMode.VISUAL_TREE -> androidx.compose.ui.res.stringResource(R.string.view_mode_tree)
+                                 },
+-                                style = MaterialTheme.typography.labelMedium
++                                style = MaterialTheme.typography.labelMedium,
++                                maxLines = 1,
++                                softWrap = false
+                             )
+                         }
+                     }
+@@ -393,7 +398,9 @@ fun SearchAndToolsBar(
+                 .fillMaxWidth()
+                 .padding(8.dp),
+             verticalAlignment = Alignment.CenterVertically,
+-            horizontalArrangement = Arrangement.spacedBy(8.dp)
++            // UN1CA: tighter tool buttons; with all six shown the search field was
++            // ~88dp wide and its placeholder disappeared.
++            horizontalArrangement = Arrangement.spacedBy(4.dp)
+         ) {
+             // Search Field
+             OutlinedTextField(
+@@ -428,21 +435,21 @@ fun SearchAndToolsBar(
+             )
+ 
+             // Navigation
+-            IconButton(onClick = onPrev, enabled = matchCount > 0) {
++            IconButton(onClick = onPrev, enabled = matchCount > 0, modifier = Modifier.size(40.dp)) {
+                 Icon(painter = painterResource(R.drawable.ic_arrow_upward), contentDescription = stringResource(R.string.search_previous))
+             }
+-            IconButton(onClick = onNext, enabled = matchCount > 0) {
++            IconButton(onClick = onNext, enabled = matchCount > 0, modifier = Modifier.size(40.dp)) {
+                 Icon(painter = painterResource(R.drawable.ic_arrow_downward), contentDescription = stringResource(R.string.search_next))
+             }
+ 
+             // Copy All
+-            IconButton(onClick = onCopyAll) {
++            IconButton(onClick = onCopyAll, modifier = Modifier.size(40.dp)) {
+                 Icon(painter = painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_all))
+             }
+ 
+             // Word Wrap Toggle
+             if (onToggleWordWrap != null) {
+-                IconButton(onClick = onToggleWordWrap) {
++                IconButton(onClick = onToggleWordWrap, modifier = Modifier.size(40.dp)) {
+                     Icon(
+                         imageVector = if (isWordWrapEnabled) Icons.Default.WrapText else Icons.Default.FormatAlignLeft,
+                         contentDescription = if (isWordWrapEnabled) "Disable word wrap" else "Enable word wrap",
+@@ -453,7 +460,7 @@ fun SearchAndToolsBar(
+ 
+             // Reformat Code
+             if (onReformat != null) {
+-                IconButton(onClick = onReformat) {
++                IconButton(onClick = onReformat, modifier = Modifier.size(40.dp)) {
+                     Icon(
+                         imageVector = Icons.Default.Build,
+                         contentDescription = stringResource(R.string.reformat_code),
+@@ -477,7 +484,7 @@ fun SearchAndToolsBar(
+                         }
+                     }
+                 ) {
+-                    IconButton(onClick = { showLintSheet = true }) {
++                    IconButton(onClick = { showLintSheet = true }, modifier = Modifier.size(40.dp)) {
+                         Icon(
+                             imageVector = Icons.Rounded.ErrorOutline,
+                             contentDescription = stringResource(R.string.lint_issues),
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuLevelList.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuLevelList.kt
+index ee711fe..a7a3f78 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuLevelList.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuLevelList.kt
+@@ -16,6 +16,8 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.ExperimentalLayoutApi
++import androidx.compose.foundation.layout.FlowRow
+ import androidx.compose.foundation.layout.PaddingValues
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.Spacer
+@@ -691,9 +693,12 @@ fun LevelCard(
+ 
+                 if (uiModel.busMin.isNotEmpty() || uiModel.busMax.isNotEmpty() || uiModel.busFreq.isNotEmpty()) {
+                     Spacer(Modifier.height(8.dp))
+-                    Row(
++                    // UN1CA: wrap whole chips to the next line. In a Row the last chip was
++                    // squeezed to one character per line ("F/r/e/q/:/9") at larger font scales.
++                    @OptIn(ExperimentalLayoutApi::class)
++                    FlowRow(
+                         horizontalArrangement = Arrangement.spacedBy(12.dp),
+-                        verticalAlignment = Alignment.CenterVertically
++                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                     ) {
+                         if (uiModel.busMin.isNotEmpty()) ColorIconText(res.iconMin, uiModel.busMin, colorMin)
+                         if (uiModel.busMax.isNotEmpty()) ColorIconText(res.iconMax, uiModel.busMax, colorMax)
+@@ -733,7 +738,9 @@ fun ColorIconText(icon: Painter, text: String, color: Color) {
+             text,
+             style = MaterialTheme.typography.bodySmall,
+             fontWeight = FontWeight.SemiBold,
+-            color = MaterialTheme.colorScheme.onSurface
++            color = MaterialTheme.colorScheme.onSurface,
++            maxLines = 1,
++            softWrap = false
+         )
+     }
+ }
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuParamEditor.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuParamEditor.kt
+index 2b1f57b..62683e0 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuParamEditor.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuParamEditor.kt
+@@ -753,7 +753,9 @@ fun HeaderParamBox(
+     
+     Card(
+         onClick = onClick,
+-        modifier = modifier.height(90.dp),
++        // UN1CA: minimum, not fixed. At larger font scales the content needs
++        // ~97dp and the "Bus Min/Max/Freq" label was cut off at the bottom.
++        modifier = modifier.heightIn(min = 90.dp),
+         colors = CardDefaults.cardColors(
+             containerColor = MaterialTheme.colorScheme.surfaceContainer
+         ),
+@@ -761,7 +763,8 @@ fun HeaderParamBox(
+     ) {
+         Column(
+             modifier = Modifier
+-                .fillMaxSize()
++                .fillMaxWidth()
++                .heightIn(min = 90.dp)
+                 .padding(12.dp),
+             verticalArrangement = Arrangement.Center,
+             horizontalAlignment = Alignment.CenterHorizontally
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/MainNavigationBar.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/MainNavigationBar.kt
+index 51e0703..00cbe12 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/MainNavigationBar.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/MainNavigationBar.kt
+@@ -12,6 +12,10 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
++import androidx.compose.foundation.text.TextAutoSize
++import androidx.compose.material3.LocalTextStyle
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.sp
+ import com.ireddragonicy.konabessnext.R
+ 
+ @Composable
+@@ -25,27 +29,40 @@ fun MainNavigationBar(
+     ) {
+         NavigationBarItem(
+             icon = { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.nav_dashboard)) },
+-            label = { Text(stringResource(R.string.nav_dashboard)) },
++            label = { NavLabel(stringResource(R.string.nav_dashboard)) },
+             selected = selectedItem == 0,
+             onClick = { onItemSelected(0) }
+         )
+         NavigationBarItem(
+             icon = { Icon(Icons.Rounded.Science, contentDescription = stringResource(R.string.nav_stability)) },
+-            label = { Text(stringResource(R.string.nav_stability)) },
++            label = { NavLabel(stringResource(R.string.nav_stability)) },
+             selected = selectedItem == 1,
+             onClick = { onItemSelected(1) }
+         )
+         NavigationBarItem(
+             icon = { Icon(painterResource(R.drawable.ic_import_export), contentDescription = stringResource(R.string.import_export)) },
+-            label = { Text(stringResource(R.string.import_export)) },
++            label = { NavLabel(stringResource(R.string.import_export)) },
+             selected = selectedItem == 2,
+             onClick = { onItemSelected(2) }
+         )
+         NavigationBarItem(
+             icon = { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings)) },
+-            label = { Text(stringResource(R.string.settings)) },
++            label = { NavLabel(stringResource(R.string.settings)) },
+             selected = selectedItem == 3,
+             onClick = { onItemSelected(3) }
+         )
+     }
+ }
++
++// UN1CA: one line per tab label. With a larger system font scale "Import/Export"
++// wrapped to two lines, which pushed its icon above the other tabs' icons.
++@Composable
++private fun NavLabel(text: String) {
++    Text(
++        text = text,
++        maxLines = 1,
++        softWrap = false,
++        overflow = TextOverflow.Ellipsis,
++        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = LocalTextStyle.current.fontSize)
++    )
++}
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/SettingsScreen.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/SettingsScreen.kt
+index 7f0f872..a83efd3 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/SettingsScreen.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/SettingsScreen.kt
+@@ -412,10 +412,12 @@ fun SettingsClickableItem(
+                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+             }
+             if (currentValue.isNotEmpty()) {
++                // UN1CA: centred like the switches; it sat on the title line.
+                 Text(
+                     text = currentValue,
+                     style = MaterialTheme.typography.bodyMedium,
+-                    color = MaterialTheme.colorScheme.primary
++                    color = MaterialTheme.colorScheme.primary,
++                    modifier = Modifier.align(Alignment.CenterVertically)
+                 )
+             }
+         }
+@@ -455,7 +457,8 @@ fun SettingsToggleItem(
+             }
+             Switch(
+                 checked = isChecked,
+-                onCheckedChange = { onToggle() }
++                onCheckedChange = { onToggle() },
++                modifier = Modifier.align(Alignment.CenterVertically)
+             )
+         }
+     }
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/gpu/GpuStabilityScreen.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/gpu/GpuStabilityScreen.kt
+index 5209f5a..700a396 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/gpu/GpuStabilityScreen.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/gpu/GpuStabilityScreen.kt
+@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.heightIn
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.layout.statusBarsPadding
++import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.lazy.LazyColumn
+ import androidx.compose.foundation.lazy.items
+@@ -110,7 +112,9 @@ fun GpuStabilityScreen(
+     Column(
+         modifier = Modifier
+             .fillMaxSize()
+-            .background(MaterialTheme.colorScheme.background),
++            .background(MaterialTheme.colorScheme.background)
++            // UN1CA: the other tabs keep clear of the status bar; this one drew under it.
++            .statusBarsPadding(),
+     ) {
+         // 1. Header — pinned at the top.
+         HeaderCard(
+@@ -800,21 +804,28 @@ private fun Stepper(
+     max: Int,
+     suffix: String = "",
+ ) {
++    // UN1CA: compact square buttons and a centred value. The default button
++    // minimum width made the stepper ~240dp, wrapping the label, and the
++    // left-aligned value sat against "-" with a gap before "+".
+     Row(verticalAlignment = Alignment.CenterVertically) {
+         OutlinedButton(
+             onClick = { onChange((value - step).coerceAtLeast(min)) },
+             shape = RoundedCornerShape(12.dp),
++            contentPadding = PaddingValues(0.dp),
++            modifier = Modifier.size(48.dp),
+         ) { Text("-") }
+         Text(
+             text = "$value$suffix",
+-            modifier = Modifier
+-                .padding(horizontal = 12.dp)
+-                .width(72.dp),
++            modifier = Modifier.width(64.dp),
++            textAlign = TextAlign.Center,
++            maxLines = 1,
+             style = MaterialTheme.typography.bodyLarge,
+         )
+         OutlinedButton(
+             onClick = { onChange((value + step).coerceAtMost(max)) },
+             shape = RoundedCornerShape(12.dp),
++            contentPadding = PaddingValues(0.dp),
++            modifier = Modifier.size(48.dp),
+         ) { Text("+") }
+     }
+ }
+@@ -837,4 +848,4 @@ private fun FailureReason.localized(): String = when (this) {
+     FailureReason.NoFrequencies -> stringResource(R.string.stability_failure_no_frequencies)
+     FailureReason.DevfreqNodeMissing -> stringResource(R.string.stability_failure_devfreq_node_missing)
+     FailureReason.Unknown -> stringResource(R.string.stability_failure_unknown)
+-}
+\ No newline at end of file
++}
+\ No newline at end of file
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt b/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt
 index c0752f2..ae4e226 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/utils/RootHelper.kt
@@ -432,3 +783,69 @@ index 88a7dd2..8afa020 100644
      val isDimBrightnessDuringStress: Boolean = true,
      val updateStatus: UpdateStatus = UpdateStatus.Idle,
      val isRootMode: Boolean = true,
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SharedDtsViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SharedDtsViewModel.kt
+index 457818a..efda7e5 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SharedDtsViewModel.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/SharedDtsViewModel.kt
+@@ -74,12 +74,21 @@ class SharedDtsViewModel @Inject constructor(
+ 
+     val gpuModelName: StateFlow<String> = repository.dtsLines
+         .map { lines ->
+-            repository.extractGpuModelNameFast(lines)
++            // UN1CA: Samsung's device tree has neither qcom,gpu-model nor
++            // qcom,chipid; fall back to the name the kgsl driver reports.
++            repository.extractGpuModelNameFast(lines).ifEmpty { kernelGpuModel() }
+         }
+         .distinctUntilChanged()
+         .flowOn(Dispatchers.Default)
+         .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+ 
++    private fun kernelGpuModel(): String = try {
++        java.io.File("/sys/class/kgsl/kgsl-3d0/gpu_model").readText().trim()
++            .replace(Regex("^Adreno(?=\\d)"), "Adreno ")
++    } catch (_: Exception) {
++        ""
++    }
++
+     fun updateGpuModelName(newName: String) {
+         repository.updateGpuModelName(newName)
+     }
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/editor/VisualTreeViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/editor/VisualTreeViewModel.kt
+index 73d0c46..221f26f 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/editor/VisualTreeViewModel.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/editor/VisualTreeViewModel.kt
+@@ -54,6 +54,12 @@ class VisualTreeViewModel @Inject constructor(
+         resetTreeState()
+     }
+ 
++    // UN1CA: declared before parsedTree. Its stateIn(Eagerly) starts on
++    // Main.immediate inside the constructor, so with a tree already loaded the
++    // map below ran before this field existed (NPE on reopening the editor).
++    private val _expandedNodePaths = MutableStateFlow<Set<String>>(setOf("root"))
++    val expandedNodePaths: StateFlow<Set<String>> = _expandedNodePaths.asStateFlow()
++
+     // --- Parsed Tree (SSOT from active partition's repository) ---
+     @OptIn(ExperimentalCoroutinesApi::class)
+     val parsedTree: StateFlow<DtsNode?> = _activePartition
+@@ -125,8 +131,6 @@ class VisualTreeViewModel @Inject constructor(
+     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+ 
+     // --- Expansion State ---
+-    private val _expandedNodePaths = MutableStateFlow<Set<String>>(setOf("root"))
+-    val expandedNodePaths: StateFlow<Set<String>> = _expandedNodePaths.asStateFlow()
+ 
+     // --- Actions ---
+ 
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 7a47bf4..66222d9 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -402,7 +402,7 @@
+     <string name="settings_dim_brightness_during_stress">Dim screen brightness during stress tests</string>
+     <string name="settings_dim_brightness_during_stress_desc">Prevents screen burn-in during long tests</string>
+     <string name="settings_root_mode">Root Mode</string>
+-    <string name="settings_root_mode_desc_on">Using root (su) for boot image extraction &amp; flashing</string>
++    <string name="settings_root_mode_desc_on">Using the UN1CA ROM helper (no su) for boot image extraction &amp; flashing</string>
+     <string name="settings_root_mode_desc_off">Non-root: import/export files manually via SAF</string>
+     <string name="settings_help_about">Help &amp; About</string>
+     <string name="settings_version_format">Version %1$s</string>

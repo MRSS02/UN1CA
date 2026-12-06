@@ -69,3 +69,6 @@ target/t2s/patches/variants/vendor/** binary
 
 # Preserve upstream bytes recorded in the TEE Simulator source manifest.
 unica/mods/tee-simulator/source/gradlew.bat binary
+
+# Patch hunks target CRLF upstream sources; keep CR bytes as-is.
+unica/mods/konabess/app-patches/0001-UN1CA-system-app-root-helper.patch -text
