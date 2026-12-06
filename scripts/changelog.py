@@ -14,9 +14,12 @@ writes a text + JSON changelog.
   python3 scripts/changelog.py --mark-released NAME   # after publishing: NAME becomes the baseline
 
 make_rom -c runs it automatically and ships the text as unica/changelog.txt in the ZIP.
+Overrides for make_rom -c (environment):
+  UNICA_CHANGELOG_SINCE=fddab07d unica make_rom -f -r -c     # generate from this baseline
+  UNICA_CHANGELOG_FILE=~/my.txt  unica make_rom -f -r -c     # ship this file as-is
 Read-only on the ROM tree except --mark-released (one line) and the output files.
 """
-import argparse, datetime, json, re, subprocess, sys
+import argparse, datetime, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,7 +170,17 @@ def main():
         LAST.write_text(a.mark_released.strip() + '\n')
         print(f'Last public release set to {a.mark_released.strip()}')
         return
-    since = a.since or (LAST.read_text().strip() if LAST.exists() else None)
+    custom = os.environ.get('UNICA_CHANGELOG_FILE', '').strip()
+    if custom and a.output:
+        src = Path(os.path.expanduser(custom))
+        if not src.is_file() or src.stat().st_size == 0:
+            sys.exit(f'UNICA_CHANGELOG_FILE not found or empty: {src}')
+        Path(a.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.output).write_text(src.read_text())
+        print(f'Using custom changelog {src}')
+        return
+    since = (a.since or os.environ.get('UNICA_CHANGELOG_SINCE', '').strip()
+             or (LAST.read_text().strip() if LAST.exists() else None))
     if not since:
         sys.exit('No baseline: pass --since or create unica/changelog-last-release.txt')
     c = build(since, commit_of(since), Path(a.notes))
