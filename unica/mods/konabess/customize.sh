@@ -43,10 +43,14 @@ LOG "- Staging KonaBess Next ARM64 native libraries"
 for _KONABESS_DIR in KonaBessNext KonaBessNext/lib KonaBessNext/lib/arm64; do
     SET_METADATA "system" "system/app/$_KONABESS_DIR" 0 0 755 "u:object_r:system_file:s0" || return 1
 done
+# libdtc.so/libmagiskboot.so are executables, not libraries: KonaBess only uses
+# them from nativeLibraryDir when canExecute() is true; otherwise it looks in
+# its files dir, which it never fills when the libs exist ("magiskboot binary
+# not found"). PackageManager gives extracted libs 0755, so match that here.
 for _KONABESS_LIB in "$_KONABESS_STAGE/system/system/app/KonaBessNext/lib/arm64/"*.so; do
     ADD_TO_WORK_DIR "$_KONABESS_STAGE" "system" \
         "system/app/KonaBessNext/lib/arm64/${_KONABESS_LIB##*/}" \
-        0 0 644 "u:object_r:system_file:s0" || return 1
+        0 0 755 "u:object_r:system_file:s0" || return 1
 done
 
 # Samsung filters preinstalled packages through this allowlist.

@@ -6,3 +6,7 @@
 (allow unica_konabess vendor_sysfs_kgsl (file (read write open getattr)))
 (allow unica_konabess vendor_sysfs_kgsl_gpuclk (file (read open getattr)))
 (allow unica_konabess vendor_sysfs_kgsl_gpubusy (file (read open getattr)))
+; Kernel socinfo (/sys/devices/soc0/soc_id, revision): which DTB is running.
+(allow unica_konabess vendor_sysfs_soc (dir (search getattr)))
+(allow unica_konabess vendor_sysfs_soc (file (read open getattr)))
+(allow unica_konabess vendor_sysfs_public (file (read open getattr)))

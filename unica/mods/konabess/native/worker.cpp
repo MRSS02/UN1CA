@@ -102,6 +102,13 @@ Bytes runningDt(const std::string& name,size_t max){
  return read("/sys/firmware/devicetree/base/"+name,max);
 #endif
 }
+std::string socinfo(const std::string& name){
+#ifdef KONABESS_TEST
+ return name=="soc_id"?"519":"2.0";
+#else
+ auto s=text("/sys/devices/soc0/"+name,64);while(!s.empty()&&(s.back()=='\n'||s.back()==' '))s.pop_back();return s;
+#endif
+}
 void verifyEnvironment(const Bytes& live){
  require(prop("ro.product.vendor.device")=="dm3q","KonaBess helper supports dm3q only");
 #ifndef KONABESS_TEST
@@ -110,8 +117,14 @@ void verifyEnvironment(const Bytes& live){
  require(std::memcmp(header.data(),"AVB0",4)==0&&(be(header,120)&2),"Raw vbmeta verification must already be disabled; this helper never changes it");
  verifyDriver(read("/vendor_dlkm/lib/modules/msm_kgsl.ko",8*1024*1024));
 #endif
+ // The running tree's qcom,msm-id lists every variant (Samsung's overlay merges
+ // them) and its model is the board's, so use the kernel socinfo instead:
+ // soc_id/revision must be DTB 0's single <id version> (Kalama 0x207, v2.0).
  auto base=inspect(live).base;auto id=::gpu::prop(base.root,"qcom,msm-id");
- require(id&&runningDt("qcom,msm-id",64)==*id,"Running device tree is not DTB 0 (Kalama v2); refusing to edit a device tree this phone does not boot");
+ require(id&&id->size()==8,"DTB 0 has no single qcom,msm-id entry");
+ auto soc=socinfo("soc_id"),rev=socinfo("revision");auto dot=rev.find('.');
+ require(soc==std::to_string(be(*id,0))&&dot!=std::string::npos&&rev.substr(0,dot)==std::to_string(be(*id,4)>>16)&&rev.substr(dot+1)==std::to_string(be(*id,4)>>8&255),
+  "Running SoC ("+soc+" rev "+rev+") is not DTB 0's; refusing to edit a device tree this phone does not boot");
 }
 // Standard ZIP32, STORE entries. Recovery unzip verifies each CRC before use.
 void zip16(Bytes& b,uint16_t v){b.push_back(v&255);b.push_back(v>>8);}

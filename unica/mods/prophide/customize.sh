@@ -37,12 +37,15 @@ sed -i \
 
 SEPOLICY="$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
 
+# Only touch the first (AOSP) typeattributeset of each attribute: mods applied
+# earlier (e.g. konabess) append their own "(typeattributeset domain (x))" lines,
+# and a global "s/))/.../" would glue our type onto theirs ("xprophide").
 sed -i \
     -e "/^(allow init init_exec\b/ s/)))/ execute_no_trans)))/" \
-    -e "/^(typeattributeset exec_type\b/ s/))/prophide_exec ))/" \
-    -e "/^(typeattributeset file_type\b/ s/))/prophide_exec ))/" \
-    -e "/^(typeattributeset system_file_type\b/ s/))/prophide_exec ))/" \
-    -e "/^(typeattributeset domain\b/ s/))/prophide ))/" \
+    -e "0,/^(typeattributeset exec_type\b/ s/^\((typeattributeset exec_type\b.*\)))$/\1 prophide_exec ))/" \
+    -e "0,/^(typeattributeset file_type\b/ s/^\((typeattributeset file_type\b.*\)))$/\1 prophide_exec ))/" \
+    -e "0,/^(typeattributeset system_file_type\b/ s/^\((typeattributeset system_file_type\b.*\)))$/\1 prophide_exec ))/" \
+    -e "0,/^(typeattributeset domain\b/ s/^\((typeattributeset domain\b.*\)))$/\1 prophide ))/" \
     "$SEPOLICY"
 
 # process (init) -> /system/bin/prophide.sh (prophide_exec) -> process (prophide)  |
