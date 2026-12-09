@@ -114,6 +114,14 @@ APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0014-Allow-Now-Brief-recall-calendar-reminder-fallback.patch"
 # Keep Samsung's native brief-type selection and Now Bar policy; patches 0015
 # and 0031 are retained for reference but deliberately not applied.
+# 0032 only changes the clock fallback used when the sleep pattern is not
+# trusted: Morning 06-10, Afternoon 12-15, Evening 17-19, Night 21-23.
+# 0033 (needs 0032) stops Now Bar exposure counting down while the screen is off.
+# Do not combine 0032 with 0015/0031: they edit the same fallback/policy paths.
+APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0032-Add-Now-Brief-clock-fallback-schedule-windows.patch"
+APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0033-Pause-Now-Bar-exposure-while-screen-is-off.patch"
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0016-Allow-more-Now-Nudge-messenger-packages.patch"
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
