@@ -89,6 +89,14 @@ _REZOSS_INTEGRATE_SHORTS()
         APPLY_PATCH system "$gallery" "$patch" || return 1
     done
 
+    # SecMP 9.5 cmh/scene query = scene_map JOIN scene_tag (label column tag_name); the
+    # SmartManagerCN 18.0 privacy-image scan selects scene_name and crashes (device 2026-12-09).
+    if [[ -f "$WORK_DIR/system/system/priv-app/SmartManagerCN/SmartManagerCN.apk" ]]; then
+        for patch in "$root/SmartManagerCN.apk/"*.patch; do
+            APPLY_PATCH system "system/priv-app/SmartManagerCN/SmartManagerCN.apk" "$patch" || return 1
+        done
+    fi
+
     # io.mesalabs.unica.StoryShortsHooks: active only in com.samsung.storyservice 12.5.42.
     # Runtime switch: persist.sys.unica.story_shorts=false (then reboot).
     APPLY_PATCH "system" "system/framework/framework.jar" \

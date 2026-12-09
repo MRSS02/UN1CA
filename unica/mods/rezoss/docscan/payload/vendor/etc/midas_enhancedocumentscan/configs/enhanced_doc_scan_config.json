@@ -566,28 +566,37 @@
                     "version": "610",
                     "input_node": [
                         "input_layer",
-                        "input_layer"
+                        "input_layer",
+                        "input"
                     ],
                     "output_node": [
                         "output_layer",
-                        "output_layer"
+                        "output_layer",
+                        "output"
                     ],
                     "compatible_models": [
                         {
                             "id": "2.3.1",
                             "model_file": [
                                 "SRIBEnhScan_aiOBJECTSEGMENT_V610_FP16_SM8550_snpe231.dlc",
-                                "SRIBEnhScan_aiOBJECTINPAINT_V300_FP16_SM8550_snpe231.dlc"
+                                "SRIBEnhScan_aiOBJECTINPAINT_V300_FP16_SM8550_snpe231.dlc",
+                                "DocDogEar_v100_FP32_SM8550.tflite"
                             ]
                         }
                     ],
                     "compute_unit": [
-                        "DSP"
+                        "DSP",
+                        "DSP",
+                        "GPU"
                     ],
                     "model_format": [
-                        "SNPE"
+                        "SNPE",
+                        "SNPE",
+                        "TENSORFLOWLITE"
                     ],
                     "exec_type": [
+                        "FLOAT16",
+                        "FLOAT16",
                         "FLOAT16"
                     ]
                 },
