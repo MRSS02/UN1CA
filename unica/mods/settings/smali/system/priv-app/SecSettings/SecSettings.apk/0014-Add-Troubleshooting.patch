@@ -8652,10 +8652,10 @@ new file mode 100644
 +.method constructor <init>()V
 +    .registers 2
 +
-+    .line 28
++    .line 31
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
-+    .line 29
++    .line 32
 +    new-instance v0, Ljava/util/ArrayList;
 +
 +    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
@@ -8676,7 +8676,7 @@ new file mode 100644
 +.method coverage()Ljava/lang/String;
 +    .registers 3
 +
-+    .line 30
++    .line 33
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -8754,7 +8754,7 @@ diff --git a/smali_classes4/io/mesalabs/unica/troubleshooting/LogTools.smali b/s
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes4/io/mesalabs/unica/troubleshooting/LogTools.smali
-@@ -0,0 +1,904 @@
+@@ -0,0 +1,1021 @@
 +.class final Lio/mesalabs/unica/troubleshooting/LogTools;
 +.super Ljava/lang/Object;
 +.source "LogTools.java"
@@ -8769,14 +8769,75 @@ new file mode 100644
 +
 +
 +# static fields
++.field private static final ANR:Ljava/util/regex/Pattern;
++
++.field private static final APP_CRASH:Ljava/util/regex/Pattern;
++
 +.field static final CHUNK:I = 0x578
 +
 +.field static final MAX_CHUNKS:I = 0x8
 +
 +.field static final MAX_IMPORT:I = 0x800000
 +
++.field private static final NATIVE_CRASH:Ljava/util/regex/Pattern;
++
++.field private static final START_FAIL:Ljava/util/regex/Pattern;
++
++.field private static final SYSTEM_CRASH:Ljava/util/regex/Pattern;
++
 +
 +# direct methods
++.method static constructor <clinit>()V
++    .registers 1
++
++    .line 44
++    const-string v0, "kernel panic|panic - not syncing|internal error: oops|watchdog killing system process|fatal exception in system process|fatal exception.*system_server|system_server.*(?:fatal|crash|watchdog)|system_server_crash|system_server_watchdog"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->SYSTEM_CRASH:Ljava/util/regex/Pattern;
++
++    .line 45
++    const-string v0, "fatal exception\\s*:|am_crash\\s*:|force finishing activity"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->APP_CRASH:Ljava/util/regex/Pattern;
++
++    .line 46
++    const-string v0, "fatal signal\\s+\\d+|signal\\s+\\d+\\s*\\(sig(?:segv|abrt|bus|ill|fpe|trap)\\)|>>>.*<<<|abort message:"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->NATIVE_CRASH:Ljava/util/regex/Pattern;
++
++    .line 47
++    const-string v0, "anr in\\s+|am_anr\\s*:|input dispatching timed out|application.*not responding"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->ANR:Ljava/util/regex/Pattern;
++
++    .line 48
++    const-string v0, "unable to (?:start|instantiate|resume|launch) (?:activity|application)|activitynotfoundexception"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->START_FAIL:Ljava/util/regex/Pattern;
++
++    return-void
++.end method
++
 +.method constructor <init>()V
 +    .registers 1
 +
@@ -8789,84 +8850,104 @@ new file mode 100644
 +.method static failureTitle(Ljava/lang/String;)Ljava/lang/String;
 +    .registers 2
 +
-+    .line 42
++    .line 51
 +    sget-object v0, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
 +
 +    invoke-virtual {p0, v0}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
-+    .line 43
-+    const-string v0, ".*(?:kernel panic|panic - not syncing|internal error: oops|watchdog killing system process|fatal exception in system process|fatal exception.*system_server|system_server.*(?:fatal|crash|watchdog)|system_server_crash|system_server_watchdog).*"
++    .line 52
++    sget-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->SYSTEM_CRASH:Ljava/util/regex/Pattern;
 +
-+    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_11
++    if-eqz v0, :cond_15
 +
 +    const-string p0, "System crash"
 +
 +    return-object p0
 +
-+    .line 44
-+    :cond_11
-+    const-string v0, ".*(?:fatal exception\\s*:|am_crash\\s*:|force finishing activity).*"
++    .line 53
++    :cond_15
++    sget-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->APP_CRASH:Ljava/util/regex/Pattern;
 +
-+    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_1c
++    if-eqz v0, :cond_24
 +
 +    const-string p0, "App crash"
 +
 +    return-object p0
 +
-+    .line 45
-+    :cond_1c
-+    const-string v0, ".*(?:fatal signal\\s+\\d+|signal\\s+\\d+\\s*\\(sig(?:segv|abrt|bus|ill|fpe|trap)\\)|>>>.*<<<|abort message:).*"
++    .line 54
++    :cond_24
++    sget-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->NATIVE_CRASH:Ljava/util/regex/Pattern;
 +
-+    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_27
++    if-eqz v0, :cond_33
 +
 +    const-string p0, "Native crash"
 +
 +    return-object p0
 +
-+    .line 46
-+    :cond_27
-+    const-string v0, ".*(?:anr in\\s+|am_anr\\s*:|input dispatching timed out|application.*not responding).*"
++    .line 55
++    :cond_33
++    sget-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->ANR:Ljava/util/regex/Pattern;
 +
-+    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_32
++    if-eqz v0, :cond_42
 +
 +    const-string p0, "App not responding"
 +
 +    return-object p0
 +
-+    .line 47
-+    :cond_32
-+    const-string v0, ".*(?:unable to (?:start|instantiate|resume|launch) (?:activity|application)|activitynotfoundexception).*"
++    .line 56
++    :cond_42
++    sget-object v0, Lio/mesalabs/unica/troubleshooting/LogTools;->START_FAIL:Ljava/util/regex/Pattern;
 +
-+    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/util/regex/Matcher;->find()Z
 +
 +    move-result p0
 +
-+    if-eqz p0, :cond_3d
++    if-eqz p0, :cond_51
 +
 +    const-string p0, "App could not open"
 +
 +    return-object p0
 +
-+    .line 48
-+    :cond_3d
++    .line 57
++    :cond_51
 +    const/4 p0, 0x0
 +
 +    return-object p0
@@ -8969,7 +9050,7 @@ new file mode 100644
 +.end method
 +
 +.method static redact(Ljava/lang/String;)Ljava/lang/String;
-+    .registers 7
++    .registers 6
 +
 +    .line 13
 +    new-instance v0, Ljava/util/ArrayList;
@@ -8998,9 +9079,7 @@ new file mode 100644
 +
 +    move-result v2
 +
-+    const-string v3, "END"
-+
-+    const-string v4, "UNICALOGPREFIX"
++    const/4 v3, 0x1
 +
 +    if-eqz v2, :cond_44
 +
@@ -9014,6 +9093,8 @@ new file mode 100644
 +
 +    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 +
++    const-string v4, "UNICALOGPREFIX"
++
 +    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object v2
@@ -9022,11 +9103,13 @@ new file mode 100644
 +
 +    move-result v4
 +
-+    add-int/lit8 v4, v4, -0x1
++    sub-int/2addr v4, v3
 +
 +    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
 +    move-result-object v2
++
++    const-string v3, "END"
 +
 +    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
@@ -9117,52 +9200,86 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 25
-+    const/4 v1, 0x0
++    .line 26
++    const-string v1, "UNICALOGPREFIX(\\d+)END"
 +
-+    :goto_8a
++    invoke-static {v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v1
++
++    invoke-virtual {v1, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v1
++
++    new-instance v2, Ljava/lang/StringBuffer;
++
++    invoke-virtual {p0}, Ljava/lang/String;->length()I
++
++    move-result p0
++
 +    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
 +
-+    move-result v2
++    move-result v4
 +
-+    if-ge v1, v2, :cond_b2
++    mul-int/lit8 v4, v4, 0x20
 +
-+    new-instance v2, Ljava/lang/StringBuilder;
++    add-int/2addr p0, v4
 +
-+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v2, p0}, Ljava/lang/StringBuffer;-><init>(I)V
 +
-+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    .line 27
++    :goto_a3
++    invoke-virtual {v1}, Ljava/util/regex/Matcher;->find()Z
 +
-+    move-result-object v2
++    move-result p0
 +
-+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    if-eqz p0, :cond_ca
 +
-+    move-result-object v2
-+
-+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+
-+    move-result-object v2
-+
-+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-+
-+    move-result-object v2
-+
-+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-+
-+    move-result-object v5
-+
-+    check-cast v5, Ljava/lang/CharSequence;
-+
-+    invoke-virtual {p0, v2, v5}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
++    invoke-virtual {v1, v3}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
 +
 +    move-result-object p0
 +
-+    add-int/lit8 v1, v1, 0x1
++    invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 +
-+    goto :goto_8a
++    move-result p0
 +
-+    .line 26
-+    :cond_b2
++    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
++
++    move-result v4
++
++    if-ge p0, v4, :cond_be
++
++    invoke-virtual {v0, p0}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Ljava/lang/String;
++
++    goto :goto_c2
++
++    :cond_be
++    invoke-virtual {v1}, Ljava/util/regex/Matcher;->group()Ljava/lang/String;
++
++    move-result-object p0
++
++    :goto_c2
++    invoke-static {p0}, Ljava/util/regex/Matcher;->quoteReplacement(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-virtual {v1, v2, p0}, Ljava/util/regex/Matcher;->appendReplacement(Ljava/lang/StringBuffer;Ljava/lang/String;)Ljava/util/regex/Matcher;
++
++    goto :goto_a3
++
++    .line 28
++    :cond_ca
++    invoke-virtual {v1, v2}, Ljava/util/regex/Matcher;->appendTail(Ljava/lang/StringBuffer;)Ljava/lang/StringBuffer;
++
++    invoke-virtual {v2}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    .line 29
 +    const-string v0, "[\\p{Cntrl}&&[^\\n\\r\\t]]"
 +
 +    const-string v1, "?"
@@ -9177,7 +9294,7 @@ new file mode 100644
 +.method static reviewed(Ljava/lang/String;Lio/mesalabs/unica/troubleshooting/LogTools$Selection;)Lio/mesalabs/unica/troubleshooting/LogTools$Selection;
 +    .registers 7
 +
-+    .line 33
++    .line 36
 +    new-instance v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;
 +
 +    invoke-direct {v0}, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;-><init>()V
@@ -9194,7 +9311,7 @@ new file mode 100644
 +
 +    iput-boolean p1, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->truncated:Z
 +
-+    .line 34
++    .line 37
 +    const/4 p1, 0x0
 +
 +    :goto_12
@@ -9214,7 +9331,7 @@ new file mode 100644
 +
 +    if-ge v1, v2, :cond_5b
 +
-+    .line 35
++    .line 38
 +    invoke-virtual {p0}, Ljava/lang/String;->length()I
 +
 +    move-result v1
@@ -9225,7 +9342,7 @@ new file mode 100644
 +
 +    move-result v1
 +
-+    .line 36
++    .line 39
 +    invoke-virtual {p0}, Ljava/lang/String;->length()I
 +
 +    move-result v3
@@ -9246,7 +9363,7 @@ new file mode 100644
 +
 +    move v1, v3
 +
-+    .line 37
++    .line 40
 +    :cond_3f
 +    iget-object v3, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->chunks:Ljava/util/ArrayList;
 +
@@ -9274,13 +9391,13 @@ new file mode 100644
 +
 +    iput-boolean p1, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->truncated:Z
 +
-+    .line 38
++    .line 41
 +    :cond_59
 +    move p1, v1
 +
 +    goto :goto_12
 +
-+    .line 39
++    .line 42
 +    :cond_5b
 +    return-object v0
 +.end method
@@ -9288,7 +9405,7 @@ new file mode 100644
 +.method static select(Ljava/lang/String;)Lio/mesalabs/unica/troubleshooting/LogTools$Selection;
 +    .registers 15
 +
-+    .line 51
++    .line 60
 +    const-string v0, "\\r?\\n"
 +
 +    const/4 v1, -0x1
@@ -9305,7 +9422,7 @@ new file mode 100644
 +
 +    iput v1, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->totalLines:I
 +
-+    .line 52
++    .line 61
 +    new-instance v1, Ljava/util/ArrayList;
 +
 +    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
@@ -9314,7 +9431,7 @@ new file mode 100644
 +
 +    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 +
-+    .line 53
++    .line 62
 +    const/4 v3, 0x0
 +
 +    move v4, v3
@@ -9326,7 +9443,7 @@ new file mode 100644
 +
 +    if-ge v4, v5, :cond_77
 +
-+    .line 54
++    .line 63
 +    aget-object v5, p0, v4
 +
 +    invoke-static {v5}, Lio/mesalabs/unica/troubleshooting/LogTools;->failureTitle(Ljava/lang/String;)Ljava/lang/String;
@@ -9337,7 +9454,7 @@ new file mode 100644
 +
 +    goto :goto_74
 +
-+    .line 55
++    .line 64
 +    :cond_28
 +    add-int/lit8 v7, v4, -0x3
 +
@@ -9355,7 +9472,7 @@ new file mode 100644
 +
 +    move-result v8
 +
-+    .line 56
++    .line 65
 +    invoke-virtual {v1}, Ljava/util/ArrayList;->isEmpty()Z
 +
 +    move-result v9
@@ -9412,7 +9529,7 @@ new file mode 100644
 +
 +    goto :goto_74
 +
-+    .line 57
++    .line 66
 +    :cond_6a
 +    filled-new-array {v7, v8}, [I
 +
@@ -9422,13 +9539,13 @@ new file mode 100644
 +
 +    invoke-virtual {v2, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 +
-+    .line 53
++    .line 62
 +    :goto_74
 +    add-int/lit8 v4, v4, 0x1
 +
 +    goto :goto_1b
 +
-+    .line 60
++    .line 69
 +    :cond_77
 +    invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
 +
@@ -9439,7 +9556,7 @@ new file mode 100644
 +    :goto_7c
 +    if-ltz v4, :cond_143
 +
-+    .line 61
++    .line 70
 +    invoke-virtual {v1, v4}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 +
 +    move-result-object v5
@@ -9450,7 +9567,7 @@ new file mode 100644
 +
 +    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
 +
-+    .line 62
++    .line 71
 +    aget v8, v5, v3
 +
 +    :goto_8b
@@ -9460,7 +9577,7 @@ new file mode 100644
 +
 +    if-gt v8, v9, :cond_114
 +
-+    .line 63
++    .line 72
 +    new-instance v9, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
@@ -9493,7 +9610,7 @@ new file mode 100644
 +
 +    move-result-object v8
 +
-+    .line 64
++    .line 73
 +    invoke-virtual {v8}, Ljava/lang/String;->length()I
 +
 +    move-result v9
@@ -9528,7 +9645,7 @@ new file mode 100644
 +
 +    iput-boolean v6, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->truncated:Z
 +
-+    .line 65
++    .line 74
 +    :cond_d5
 +    invoke-virtual {v7}, Ljava/lang/StringBuilder;->length()I
 +
@@ -9564,7 +9681,7 @@ new file mode 100644
 +
 +    invoke-virtual {v7, v3}, Ljava/lang/StringBuilder;->setLength(I)V
 +
-+    .line 66
++    .line 75
 +    :cond_f8
 +    iget-object v9, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->chunks:Ljava/util/ArrayList;
 +
@@ -9578,7 +9695,7 @@ new file mode 100644
 +
 +    return-object v0
 +
-+    .line 67
++    .line 76
 +    :cond_103
 +    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
@@ -9594,12 +9711,12 @@ new file mode 100644
 +
 +    iput v8, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->selectedLines:I
 +
-+    .line 62
++    .line 71
 +    move v8, v11
 +
 +    goto/16 :goto_8b
 +
-+    .line 69
++    .line 78
 +    :cond_114
 +    invoke-virtual {v7}, Ljava/lang/StringBuilder;->length()I
 +
@@ -9625,7 +9742,7 @@ new file mode 100644
 +
 +    invoke-virtual {v5, v7}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 +
-+    .line 70
++    .line 79
 +    :cond_12e
 +    iget-object v5, v0, Lio/mesalabs/unica/troubleshooting/LogTools$Selection;->chunks:Ljava/util/ArrayList;
 +
@@ -9648,13 +9765,13 @@ new file mode 100644
 +
 +    goto :goto_143
 +
-+    .line 60
++    .line 69
 +    :cond_13f
 +    add-int/lit8 v4, v4, -0x1
 +
 +    goto/16 :goto_7c
 +
-+    .line 72
++    .line 81
 +    :cond_143
 +    :goto_143
 +    return-object v0

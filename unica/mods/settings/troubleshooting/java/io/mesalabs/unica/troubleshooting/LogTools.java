@@ -22,7 +22,10 @@ final class LogTools {
         s=s.replaceAll("(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b","[REDACTED MAC]");
         s=s.replaceAll("\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b","[REDACTED IP]");
         s=s.replaceAll("(?<![A-Za-z0-9])\\+?\\d[\\d ()-]{8,}\\d(?![A-Za-z0-9])","[REDACTED NUMBER]");
-        for(int i=0;i<prefixes.size();i++)s=s.replace("UNICALOGPREFIX"+i+"END",prefixes.get(i));
+        // Single linear pass; per-prefix String.replace was O(lines x size) and hung on a 20k-line logcat.
+        Matcher restore=Pattern.compile("UNICALOGPREFIX(\\d+)END").matcher(s);StringBuffer restored=new StringBuffer(s.length()+prefixes.size()*32);
+        while(restore.find()){int n=Integer.parseInt(restore.group(1));restore.appendReplacement(restored,Matcher.quoteReplacement(n<prefixes.size()?prefixes.get(n):restore.group()));}
+        restore.appendTail(restored);s=restored.toString();
         return s.replaceAll("[\\p{Cntrl}&&[^\\n\\r\\t]]","?");
     }
     static final class Selection {
@@ -38,13 +41,19 @@ final class LogTools {
         }
         return result;
     }
+    private static final Pattern SYSTEM_CRASH=Pattern.compile("kernel panic|panic - not syncing|internal error: oops|watchdog killing system process|fatal exception in system process|fatal exception.*system_server|system_server.*(?:fatal|crash|watchdog)|system_server_crash|system_server_watchdog");
+    private static final Pattern APP_CRASH=Pattern.compile("fatal exception\\s*:|am_crash\\s*:|force finishing activity");
+    private static final Pattern NATIVE_CRASH=Pattern.compile("fatal signal\\s+\\d+|signal\\s+\\d+\\s*\\(sig(?:segv|abrt|bus|ill|fpe|trap)\\)|>>>.*<<<|abort message:");
+    private static final Pattern ANR=Pattern.compile("anr in\\s+|am_anr\\s*:|input dispatching timed out|application.*not responding");
+    private static final Pattern START_FAIL=Pattern.compile("unable to (?:start|instantiate|resume|launch) (?:activity|application)|activitynotfoundexception");
+    /** Precompiled find() instead of String.matches(".*(...).*"): no per-line compile, no leading .* backtracking. */
     static String failureTitle(String line){
         String text=line.toLowerCase(java.util.Locale.ROOT);
-        if(text.matches(".*(?:kernel panic|panic - not syncing|internal error: oops|watchdog killing system process|fatal exception in system process|fatal exception.*system_server|system_server.*(?:fatal|crash|watchdog)|system_server_crash|system_server_watchdog).*") )return "System crash";
-        if(text.matches(".*(?:fatal exception\\s*:|am_crash\\s*:|force finishing activity).*") )return "App crash";
-        if(text.matches(".*(?:fatal signal\\s+\\d+|signal\\s+\\d+\\s*\\(sig(?:segv|abrt|bus|ill|fpe|trap)\\)|>>>.*<<<|abort message:).*") )return "Native crash";
-        if(text.matches(".*(?:anr in\\s+|am_anr\\s*:|input dispatching timed out|application.*not responding).*") )return "App not responding";
-        if(text.matches(".*(?:unable to (?:start|instantiate|resume|launch) (?:activity|application)|activitynotfoundexception).*") )return "App could not open";
+        if(SYSTEM_CRASH.matcher(text).find())return "System crash";
+        if(APP_CRASH.matcher(text).find())return "App crash";
+        if(NATIVE_CRASH.matcher(text).find())return "Native crash";
+        if(ANR.matcher(text).find())return "App not responding";
+        if(START_FAIL.matcher(text).find())return "App could not open";
         return null;
     }
     static Selection select(String text) {

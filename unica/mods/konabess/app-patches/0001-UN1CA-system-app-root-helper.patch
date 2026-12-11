@@ -50,6 +50,30 @@ index ed365ce..fc4145f 100644
                  )
              }
  
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/GpuRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/GpuRepository.kt
+index 5eae9c6..ab534da 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/GpuRepository.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/repository/GpuRepository.kt
+@@ -658,7 +658,9 @@ open class GpuRepository @Inject constructor(
+         }
+     }
+     
+-    fun importTable(lines: List<String>) {
++    // UN1CA: the history entry carries the imported profile's name ("Imported: <desc>"),
++    // which the Build flow reads back to label what gets flashed.
++    fun importTable(lines: List<String>, profileName: String? = null) {
+         repoScope.launch {
+             val root = getTreeCopy() ?: return@launch
+             val importedTree = parseExternalLinesToTree(lines) ?: return@launch
+@@ -684,7 +686,7 @@ open class GpuRepository @Inject constructor(
+                 binNode.parent = insertParent
+             }
+ 
+-            commitTreeChanges("Imported Frequency Table", root)
++            commitTreeChanges(profileName?.let { "${com.ireddragonicy.konabessnext.utils.UnicaHelper.IMPORTED_PROFILE_PREFIX}$it" } ?: "Imported Frequency Table", root)
+         }
+     }
+ 
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt b/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt
 index e37c1dc..7f275f2 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/repository/SettingsRepository.kt
@@ -251,6 +275,39 @@ index 79bcc35..889d533 100644
 \ No newline at end of file
 +}
 \ No newline at end of file
+diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuDashboard.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuDashboard.kt
+index 2c160cf..26513c6 100644
+--- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuDashboard.kt
++++ b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuDashboard.kt
+@@ -40,6 +40,8 @@ fun GpuDashboard(
+     onNavigateToRpmhRegulators: () -> Unit = {}
+ ) {
+     val gpuModelName by sharedViewModel.gpuModelName.collectAsState()
++    // UN1CA: which profile vendor_boot holds (see UnicaHelper.flashedProfile).
++    val flashedProfile by com.ireddragonicy.konabessnext.utils.UnicaHelper.flashedProfile.collectAsState()
+     val currentChip by sharedViewModel.currentChip.collectAsState()
+     val workbenchState by sharedViewModel.workbenchState.collectAsState()
+     val isGpuModelLoading = workbenchState is SharedDtsViewModel.WorkbenchState.Loading && gpuModelName.isBlank()
+@@ -145,6 +147,19 @@ fun GpuDashboard(
+                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                                 )
+                             }
++                            flashedProfile?.let { profile ->
++                                Spacer(modifier = Modifier.height(12.dp))
++                                Text(
++                                    text = stringResource(R.string.flashed_gpu_profile),
++                                    style = MaterialTheme.typography.labelMedium,
++                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
++                                )
++                                Spacer(modifier = Modifier.height(4.dp))
++                                Text(
++                                    text = profile,
++                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
++                                )
++                            }
+                         }
+                         IconButton(onClick = { showRenameDialog = true }) {
+                             Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename_gpu))
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt b/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt
 index 370e528..6cea35e 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/ui/compose/GpuEditorToolbar.kt
@@ -565,10 +622,10 @@ index c0752f2..ae4e226 100644
          } catch (e: IllegalStateException) {
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt b/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt
 new file mode 100644
-index 0000000..e5b99d0
+index 0000000..ccc421a
 --- /dev/null
 +++ b/app/src/main/java/com/ireddragonicy/konabessnext/utils/UnicaHelper.kt
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,229 @@
 +package com.ireddragonicy.konabessnext.utils
 +
 +import android.content.Context
@@ -581,6 +638,9 @@ index 0000000..e5b99d0
 +import java.io.File
 +import java.io.IOException
 +import java.util.UUID
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.asStateFlow
 +
 +/**
 + * UN1CA: client for the ROM's on-demand root helper (/system/bin/unica-konabess,
@@ -603,6 +663,45 @@ index 0000000..e5b99d0
 +    @Volatile var lastError: String? = null
 +    /** Last successful apply/restore summary, shown after flashing. */
 +    @Volatile var lastNote: String? = null
++
++    // ── Flashed GPU profile ──────────────────────────────────────────
++    // The DTB holds no profile name, so the app remembers it: after a successful
++    // apply it stores (vendor_boot hash -> name). Every dump/apply reply carries the
++    // live image hash and whether its GPU tables are stock, which is enough to tell
++    // "Stock", the remembered name, or a custom table this app did not flash.
++
++    /** History entry prefix written by the profile import (GpuRepository.importTable). */
++    const val IMPORTED_PROFILE_PREFIX = "Imported: "
++    const val PROFILE_STOCK = "Stock"
++    const val PROFILE_CUSTOM = "Custom"
++    private const val PROFILE_UNKNOWN = "Custom (not flashed by KonaBess)"
++    private const val PROFILE_PREFS = "unica_gpu_profile"
++
++    /** Name for the next apply, set by the Build flow; null keeps "Custom". */
++    @Volatile var pendingProfile: String? = null
++
++    private val _flashedProfile = MutableStateFlow<String?>(null)
++    /** Profile in vendor_boot; null until the helper has been asked (or without the helper). */
++    val flashedProfile: StateFlow<String?> = _flashedProfile.asStateFlow()
++
++    /** Last profile name known from the live image, used to keep the name on an unchanged rebuild. */
++    val knownProfile: String? get() = _flashedProfile.value?.removeSuffix(REBOOT_SUFFIX)
++    private const val REBOOT_SUFFIX = " (reboot to apply)"
++
++    private fun trackProfile(context: Context, result: JSONObject, flashed: Boolean) {
++        val hash = result.optString("currentHash")
++        if (hash.isEmpty()) return
++        val prefs = context.applicationContext.getSharedPreferences(PROFILE_PREFS, Context.MODE_PRIVATE)
++        val name = when {
++            result.optBoolean("stock") -> PROFILE_STOCK
++            flashed -> (pendingProfile ?: PROFILE_CUSTOM).also {
++                prefs.edit().putString("hash", hash).putString("name", it).apply()
++            }
++            prefs.getString("hash", null) == hash -> prefs.getString("name", null) ?: PROFILE_CUSTOM
++            else -> PROFILE_UNKNOWN
++        }
++        _flashedProfile.value = if (flashed) name + REBOOT_SUFFIX else name
++    }
 +
 +    val available: Boolean
 +        get() = Process.myUid() == Process.SYSTEM_UID &&
@@ -691,6 +790,7 @@ index 0000000..e5b99d0
 +            if (!isVendorBoot(m.groupValues[1]) || m.groupValues[2] != m.groupValues[3]) return fail("Only vendor_boot can be read by the UN1CA helper")
 +            return run {
 +                val result = call("dump", timeoutMs = 180_000)
++                trackProfile(context, result, flashed = false)
 +                File(result.getString("dump")).inputStream().use { input -> File(m.groupValues[2]).outputStream().use { input.copyTo(it) } }
 +                File(m.groupValues[2]).setReadable(true, false)
 +                result.optString("backupNote").takeIf { it.isNotEmpty() }?.let { Log.w(TAG, "Backup: $it") }
@@ -701,6 +801,8 @@ index 0000000..e5b99d0
 +            if (!isVendorBoot(m.groupValues[2])) return fail("Only vendor_boot can be written by the UN1CA helper")
 +            return run {
 +                val result = call("apply", candidate = File(m.groupValues[1]), timeoutMs = 300_000)
++                trackProfile(context, result, flashed = true)
++                pendingProfile = null
 +                val ignored = result.optString("ignored")
 +                lastNote = buildString {
 +                    append(if (result.optString("mode") == "restore") "Stock GPU tables restored (original signed vendor_boot)." else "GPU tables written to vendor_boot (${result.optString("mode")}).")
@@ -754,10 +856,56 @@ index 0000000..e5b99d0
 +    }
 +}
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
-index c5fade7..51ec772 100644
+index c5fade7..509ab23 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
 +++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/DeviceViewModel.kt
-@@ -719,7 +719,11 @@ class DeviceViewModel @Inject constructor(
+@@ -38,9 +38,28 @@ import javax.inject.Inject
+ class DeviceViewModel @Inject constructor(
+     private val repository: DeviceRepository,
+     private val chipRepository: com.ireddragonicy.konabessnext.repository.ChipRepository,
+-    private val settingsRepository: com.ireddragonicy.konabessnext.repository.SettingsRepository
++    private val settingsRepository: com.ireddragonicy.konabessnext.repository.SettingsRepository,
++    private val gpuRepository: com.ireddragonicy.konabessnext.repository.GpuRepository
+ ) : ViewModel() {
+ 
++    /**
++     * UN1CA: name for the table Build is about to flash, from the editor history
++     * (newest entry first). An import names it; later edits mark it "(edited)";
++     * no history means an unchanged rebuild, which keeps the flashed name.
++     */
++    private fun profileForBuild(): String? {
++        val helper = com.ireddragonicy.konabessnext.utils.UnicaHelper
++        val known = helper.knownProfile
++            ?.takeUnless { it == helper.PROFILE_STOCK || it.startsWith(helper.PROFILE_CUSTOM) }
++            ?.removeSuffix(EDITED_SUFFIX)
++        val history = gpuRepository.history.value
++        if (history.isEmpty()) return known
++        val imported = history.indexOfFirst { it.startsWith(helper.IMPORTED_PROFILE_PREFIX) }
++        if (imported < 0) return known?.let { it + EDITED_SUFFIX }
++        val name = history[imported].removePrefix(helper.IMPORTED_PROFILE_PREFIX)
++        return if (imported == 0) name else name + EDITED_SUFFIX
++    }
++
+     private val _detectionState = MutableStateFlow<UiState<List<Dtb>>?>(null)
+     val detectionState: StateFlow<UiState<List<Dtb>>?> = _detectionState.asStateFlow()
+ 
+@@ -82,6 +101,7 @@ class DeviceViewModel @Inject constructor(
+ 
+     companion object {
+         private const val TAG = "KonaBessVM"
++        private const val EDITED_SUFFIX = " (edited)"
+         // FDT (Flattened Device Tree) magic number
+         private val DTB_MAGIC = byteArrayOf(0xD0.toByte(), 0x0D.toByte(), 0xFE.toByte(), 0xED.toByte())
+         private const val DTBO_TABLE_MAGIC = 0xD7B7AB1E.toInt()
+@@ -711,6 +731,7 @@ class DeviceViewModel @Inject constructor(
+             val flashResult = if (_selectedPartition.value == TargetPartition.DTBO) {
+                 repository.flashDtboImage()
+             } else {
++                com.ireddragonicy.konabessnext.utils.UnicaHelper.pendingProfile = profileForBuild()
+                 repository.writeBootImage()
+             }
+             when (flashResult) {
+@@ -719,7 +740,11 @@ class DeviceViewModel @Inject constructor(
                      return@launch
                  }
                  is DomainResult.Success -> {
@@ -771,9 +919,18 @@ index c5fade7..51ec772 100644
              }
          }
 diff --git a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
-index ee8da64..74412bc 100644
+index ee8da64..d61be80 100644
 --- a/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
 +++ b/app/src/main/java/com/ireddragonicy/konabessnext/viewmodel/ImportExportViewModel.kt
+@@ -464,7 +464,7 @@ class ImportExportViewModel @Inject constructor(
+         viewModelScope.launch {
+             try {
+                 val json = JSONObject(preview.rawJsonString)
+-                if (json.has("freq")) gpuRepository.importTable(json.getString("freq").split("\n"))
++                if (json.has("freq")) gpuRepository.importTable(json.getString("freq").split("\n"), preview.description)
+                 if (json.has("volt")) gpuRepository.importVoltTable(json.getString("volt").split("\n"))
+                 _messageEvent.emit("Successfully imported: ${preview.description}")
+                 _importPreview.value = null
 @@ -489,6 +489,16 @@ class ImportExportViewModel @Inject constructor(
                      return@launch
                  }
@@ -858,7 +1015,7 @@ index 73d0c46..221f26f 100644
      // --- Actions ---
  
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 7a47bf4..66222d9 100644
+index 7a47bf4..5e7d349 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
 @@ -402,7 +402,7 @@
@@ -870,3 +1027,11 @@ index 7a47bf4..66222d9 100644
      <string name="settings_root_mode_desc_off">Non-root: import/export files manually via SAF</string>
      <string name="settings_help_about">Help &amp; About</string>
      <string name="settings_version_format">Version %1$s</string>
+@@ -517,6 +517,7 @@
+     <string name="global_offset_desc">Apply offset to all levels</string>
+     <string name="gpu_label">GPU</string>
+     <string name="gpu_model">GPU Model</string>
++    <string name="flashed_gpu_profile">Flashed GPU profile</string>
+     <string name="gpu_model_name">GPU model name</string>
+     <string name="gpu_node">GPU Node</string>
+     <string name="gpu_opp_table_example">Example: gpu_opp_table</string>
