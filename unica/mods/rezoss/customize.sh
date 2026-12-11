@@ -961,9 +961,37 @@ if grep -q -F 'DepthEffectController;->attach' "$REZOSS_DEPTH_SYSTEMUI_DIR/$REZO
 fi
 unset REZOSS_DEPTH_SYSTEMUI_DIR REZOSS_DEPTH_SYSTEMUI_HOOK
 
+# TEST ONLY (default off): SmartSuggestions 7.4.01.35 publishes Now Brief cards
+# through GenUIHostProvider (com.samsung.android.smartsuggestions.genui); the
+# Galaxy Store AOD 8.9.67.3 still binds the removed genui.BIND service, so the
+# brief never reaches the lockscreen Now Bar. UNICA_AOD_S26U_TEST=true ships the
+# S26U beta2 AOD 8.9.81.83 instead (local archive only) and skips the UN1CA AOD
+# font patches and the Dressroom-Advanced AOD stage, which do not apply to it.
+# The APK is decoded unpatched so make_rom re-signs it with the platform key
+# (sharedUserId android.uid.systemui must match SystemUI).
+UNICA_AOD_S26U_TEST="${UNICA_AOD_S26U_TEST:-false}"
+REZOSS_AOD_S26U_APK="$SRC_DIR/out/archived/s26u95/beta2/filesystems/system/system/priv-app/AODService_v80/AODService_v80.apk"
+if [[ "$UNICA_AOD_S26U_TEST" == "true" ]]; then
+    LOGW "UNICA_AOD_S26U_TEST: using S26U beta2 AODService 8.9.81.83; UN1CA AOD font and Dressroom AOD patches are skipped"
+    if [ ! -f "$REZOSS_AOD_S26U_APK" ]; then
+        ABORT "File not found: ${REZOSS_AOD_S26U_APK//$SRC_DIR\//}"
+        return 1
+    fi
+    EVAL "cp -a \"$REZOSS_AOD_S26U_APK\" \"$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk\"" || return 1
+    REZOSS_AOD_PRIVAPP="$WORK_DIR/system/system/etc/permissions/privapp-permissions-com.samsung.android.app.aodservice.xml"
+    # SCPM is not platform-signed on this ROM, so its permission needs the privileged allowlist.
+    for REZOSS_AOD_PERM in com.samsung.android.permission.SCPM_CLEAR_DATA \
+            com.samsung.android.smartsuggestions.permission.ACCESS_GENUI; do
+        if [[ -f "$REZOSS_AOD_PRIVAPP" ]] && ! grep -q -F "\"$REZOSS_AOD_PERM\"" "$REZOSS_AOD_PRIVAPP"; then
+            EVAL "sed -i 's#^    </privapp-permissions>#       <permission name=\"$REZOSS_AOD_PERM\"/>\n    </privapp-permissions>#' \"$REZOSS_AOD_PRIVAPP\"" || return 1
+        fi
+    done
+    unset REZOSS_AOD_PRIVAPP REZOSS_AOD_PERM
+else
 LOG "- Downloading latest Samsung Always On Display app"
 DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.samsung.android.app.aodservice")" \
     "$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk" || return 1
+fi
 
 # The Galaxy Store APK may change obfuscated class names. Preserve any cached
 # decode (including partial failed applies) and decode the downloaded APK fresh.
@@ -976,6 +1004,7 @@ if [[ -d "$REZOSS_AOD_DECODE" ]]; then
     mv "$REZOSS_AOD_DECODE" "$REZOSS_AOD_TEMP/previous-decode" || return 1
 fi
 DECODE_APK "system" "system/priv-app/AODService_v80/AODService_v80.apk" || return 1
+if [[ "$UNICA_AOD_S26U_TEST" != "true" ]]; then
 LOG "- Resolve AOD font integration and preflight the selected patch stack"
 REZOSS_AOD_PROFILE_ARGS=()
 if "$REZOSS_DRESSROOM_NATIVE_FULL"; then
@@ -1026,10 +1055,20 @@ APPLY_PATCH "system" "system/priv-app/AODService_v80/AODService_v80.apk" \
 fi
 # The port replaces old normalization and widget overrides with one native owner.
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" aod || return 1
+
+# Store AOD (GenUI lib 2.1.x) only binds the legacy genui.BIND service, which
+# SmartSuggestions 7.4+ removed in favour of the GenUIHostProvider. Bridge the
+# client to the provider so Now Brief reaches the lockscreen Now Bar.
+# Source: aodservice/genui-bridge/source (rebuild with tools/gen_patch.py).
+LOG "- Patch AODService GenUI client to use SmartSuggestions host provider"
+APPLY_PATCH "system" "system/priv-app/AODService_v80/AODService_v80.apk" \
+    "$MODPATH/aodservice/genui-bridge/0001-Bridge-GenUI-client-to-SmartSuggestions-host-provider.patch" || return 1
+fi
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" systemui || return 1
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" wallpaper || return 1
 
 unset REZOSS_AOD_TEMP REZOSS_AOD_DECODE REZOSS_AOD_PATCH_DIR REZOSS_AOD_PROFILE_ARGS REZOSS_DRESSROOM_NATIVE_FULL
+unset UNICA_AOD_S26U_TEST REZOSS_AOD_S26U_APK
 
 LOG "- Patch VisualCloudCore Galaxy Store model check"
 APPLY_PATCH "system" "system/app/VisualCloudCore/VisualCloudCore.apk" \

@@ -45,9 +45,12 @@
     <string name="unica_dash_pif_none">No profile</string>
     <string name="unica_dash_pif_off">PIF off</string>
     <string name="unica_dash_pif_loaded">Fingerprint loaded</string>
+    <string name="unica_dash_pif_patch_short">Patch %1$s</string>
     <string name="unica_dash_pif_hint">Update fingerprint</string>
     <string name="unica_dash_keybox_none">No keybox</string>
     <string name="unica_dash_keybox_valid">Not revoked</string>
+    <string name="unica_dash_keybox_valid_until">Valid until %1$s</string>
+    <string name="unica_dash_keybox_expired">Expired %1$s</string>
     <string name="unica_dash_keybox_revoked">Revoked by Google</string>
     <string name="unica_dash_keybox_unchecked">Not checked yet</string>
     <string name="unica_dash_keybox_valid_long">Signed by Google · not revoked</string>

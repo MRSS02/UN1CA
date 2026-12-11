@@ -3846,7 +3846,7 @@ new file mode 100644
 +# annotations
 +.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
 +    holder = "Lio/mesalabs/unica/dashboard/QuickTogglesController;"
-+    method = "lambda$replace$7"
++    method = "lambda$replace$0"
 +    proto = "(Ljava/util/List;ILandroid/content/DialogInterface;I)V"
 +.end annotation
 +
@@ -3887,7 +3887,7 @@ new file mode 100644
 +
 +    iget v2, p0, Lio/mesalabs/unica/dashboard/QuickTogglesController$0;->f$2:I
 +
-+    invoke-virtual {v0, v1, v2, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$replace$7$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;ILandroid/content/DialogInterface;I)V
++    invoke-virtual {v0, v1, v2, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$replace$0$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;ILandroid/content/DialogInterface;I)V
 +
 +    return-void
 +.end method
@@ -3908,7 +3908,7 @@ new file mode 100644
 +# annotations
 +.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
 +    holder = "Lio/mesalabs/unica/dashboard/QuickTogglesController;"
-+    method = "lambda$edit$3"
++    method = "lambda$edit$0"
 +    proto = "(Landroid/content/DialogInterface;I)V"
 +.end annotation
 +
@@ -3937,7 +3937,7 @@ new file mode 100644
 +    .line 0
 +    iget-object v0, p0, Lio/mesalabs/unica/dashboard/QuickTogglesController$1;->f$0:Lio/mesalabs/unica/dashboard/QuickTogglesController;
 +
-+    invoke-virtual {v0, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$3$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/content/DialogInterface;I)V
++    invoke-virtual {v0, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$0$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/content/DialogInterface;I)V
 +
 +    return-void
 +.end method
@@ -3958,7 +3958,7 @@ new file mode 100644
 +# annotations
 +.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
 +    holder = "Lio/mesalabs/unica/dashboard/QuickTogglesController;"
-+    method = "lambda$edit$4"
++    method = "lambda$edit$1"
 +    proto = "(Ljava/util/List;Landroid/content/DialogInterface;I)V"
 +.end annotation
 +
@@ -3993,7 +3993,7 @@ new file mode 100644
 +
 +    iget-object v1, p0, Lio/mesalabs/unica/dashboard/QuickTogglesController$2;->f$1:Ljava/util/List;
 +
-+    invoke-virtual {v0, v1, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$4$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/content/DialogInterface;I)V
++    invoke-virtual {v0, v1, p1, p2}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$1$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/content/DialogInterface;I)V
 +
 +    return-void
 +.end method
@@ -4014,7 +4014,7 @@ new file mode 100644
 +# annotations
 +.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
 +    holder = "Lio/mesalabs/unica/dashboard/QuickTogglesController;"
-+    method = "lambda$edit$6"
++    method = "lambda$edit$2"
 +    proto = "(Landroid/app/AlertDialog;Ljava/util/List;Ljava/util/List;Landroid/content/DialogInterface;)V"
 +.end annotation
 +
@@ -4061,7 +4061,7 @@ new file mode 100644
 +
 +    iget-object v3, p0, Lio/mesalabs/unica/dashboard/QuickTogglesController$3;->f$3:Ljava/util/List;
 +
-+    invoke-virtual {v0, v1, v2, v3, p1}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$6$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/app/AlertDialog;Ljava/util/List;Ljava/util/List;Landroid/content/DialogInterface;)V
++    invoke-virtual {v0, v1, v2, v3, p1}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$2$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/app/AlertDialog;Ljava/util/List;Ljava/util/List;Landroid/content/DialogInterface;)V
 +
 +    return-void
 +.end method
@@ -4082,7 +4082,7 @@ new file mode 100644
 +# annotations
 +.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
 +    holder = "Lio/mesalabs/unica/dashboard/QuickTogglesController;"
-+    method = "lambda$edit$5"
++    method = "lambda$edit$3"
 +    proto = "(Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
 +.end annotation
 +
@@ -4137,7 +4137,7 @@ new file mode 100644
 +
 +    move-wide v7, p4
 +
-+    invoke-virtual/range {v0 .. v8}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$5$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;Landroid/widget/AdapterView;Landroid/view/View;IJ)V
++    invoke-virtual/range {v0 .. v8}, Lio/mesalabs/unica/dashboard/QuickTogglesController;->lambda$edit$3$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;Landroid/widget/AdapterView;Landroid/view/View;IJ)V
 +
 +    return-void
 +.end method
@@ -6308,7 +6308,7 @@ new file mode 100644
 +    return-void
 +.end method
 +
-+.method synthetic lambda$edit$3$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/content/DialogInterface;I)V
++.method synthetic lambda$edit$0$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/content/DialogInterface;I)V
 +    .registers 4
 +
 +    .line 135
@@ -6340,7 +6340,7 @@ new file mode 100644
 +    return-void
 +.end method
 +
-+.method synthetic lambda$edit$4$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/content/DialogInterface;I)V
++.method synthetic lambda$edit$1$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/content/DialogInterface;I)V
 +    .registers 4
 +
 +    .line 140
@@ -6378,7 +6378,26 @@ new file mode 100644
 +    return-void
 +.end method
 +
-+.method synthetic lambda$edit$5$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;Landroid/widget/AdapterView;Landroid/view/View;IJ)V
++.method synthetic lambda$edit$2$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/app/AlertDialog;Ljava/util/List;Ljava/util/List;Landroid/content/DialogInterface;)V
++    .registers 5
++
++    .line 150
++    invoke-virtual {p1}, Landroid/app/AlertDialog;->getListView()Landroid/widget/ListView;
++
++    move-result-object p1
++
++    .line 151
++    new-instance p4, Lio/mesalabs/unica/dashboard/QuickTogglesController$4;
++
++    invoke-direct {p4, p0, p2, p1, p3}, Lio/mesalabs/unica/dashboard/QuickTogglesController$4;-><init>(Lio/mesalabs/unica/dashboard/QuickTogglesController;Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;)V
++
++    invoke-virtual {p1, p4}, Landroid/widget/ListView;->setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;)V
++
++    .line 164
++    return-void
++.end method
++
++.method synthetic lambda$edit$3$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;Landroid/widget/AdapterView;Landroid/view/View;IJ)V
 +    .registers 9
 +
 +    .line 152
@@ -6443,26 +6462,7 @@ new file mode 100644
 +    return-void
 +.end method
 +
-+.method synthetic lambda$edit$6$io-mesalabs-unica-dashboard-QuickTogglesController(Landroid/app/AlertDialog;Ljava/util/List;Ljava/util/List;Landroid/content/DialogInterface;)V
-+    .registers 5
-+
-+    .line 150
-+    invoke-virtual {p1}, Landroid/app/AlertDialog;->getListView()Landroid/widget/ListView;
-+
-+    move-result-object p1
-+
-+    .line 151
-+    new-instance p4, Lio/mesalabs/unica/dashboard/QuickTogglesController$4;
-+
-+    invoke-direct {p4, p0, p2, p1, p3}, Lio/mesalabs/unica/dashboard/QuickTogglesController$4;-><init>(Lio/mesalabs/unica/dashboard/QuickTogglesController;Ljava/util/List;Landroid/widget/ListView;Ljava/util/List;)V
-+
-+    invoke-virtual {p1, p4}, Landroid/widget/ListView;->setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;)V
-+
-+    .line 164
-+    return-void
-+.end method
-+
-+.method synthetic lambda$replace$7$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;ILandroid/content/DialogInterface;I)V
++.method synthetic lambda$replace$0$io-mesalabs-unica-dashboard-QuickTogglesController(Ljava/util/List;ILandroid/content/DialogInterface;I)V
 +    .registers 7
 +
 +    .line 187
@@ -6933,7 +6933,7 @@ diff --git a/smali_classes4/io/mesalabs/unica/dashboard/Status.smali b/smali_cla
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes4/io/mesalabs/unica/dashboard/Status.smali
-@@ -0,0 +1,1011 @@
+@@ -0,0 +1,1120 @@
 +.class final Lio/mesalabs/unica/dashboard/Status;
 +.super Ljava/lang/Object;
 +.source "Status.java"
@@ -6987,14 +6987,14 @@ new file mode 100644
 +.end method
 +
 +.method static keybox(Landroid/content/Context;Z)[Ljava/lang/String;
-+    .registers 11
++    .registers 12
 +
-+    .line 49
++    .line 51
 +    invoke-static {p0}, Lio/mesalabs/unica/keybox/DashboardKeybox;->active(Landroid/content/Context;)[Ljava/lang/String;
 +
 +    move-result-object v0
 +
-+    .line 50
++    .line 52
 +    const-string v1, "unica_dash_st_bad"
 +
 +    const-string v2, ""
@@ -7019,7 +7019,7 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 51
++    .line 53
 +    :cond_1a
 +    invoke-static {}, Lio/mesalabs/unica/dashboard/Status;->keyboxSpoofEnabled()Z
 +
@@ -7029,7 +7029,7 @@ new file mode 100644
 +
 +    if-nez v4, :cond_33
 +
-+    .line 52
++    .line 54
 +    aget-object p1, v0, v3
 +
 +    const-string v0, "Spoofing off"
@@ -7048,13 +7048,13 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 53
++    .line 55
 +    :cond_33
 +    sget-boolean v4, Lio/mesalabs/unica/dashboard/Checks;->keyboxChecking:Z
 +
 +    if-eqz v4, :cond_48
 +
-+    .line 54
++    .line 56
 +    aget-object p1, v0, v3
 +
 +    const-string v0, "Checking\u2026"
@@ -7073,110 +7073,200 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 55
++    .line 57
 +    :cond_48
 +    invoke-static {p0}, Lio/mesalabs/unica/dashboard/Dash;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 +
 +    move-result-object v4
 +
-+    .line 56
++    .line 58
 +    const/4 v6, 0x1
 +
-+    aget-object v6, v0, v6
++    aget-object v7, v0, v6
 +
-+    invoke-static {v6}, Lio/mesalabs/unica/keybox/DashboardKeybox;->sha(Ljava/lang/String;)Ljava/lang/String;
++    invoke-static {v7}, Lio/mesalabs/unica/keybox/DashboardKeybox;->sha(Ljava/lang/String;)Ljava/lang/String;
 +
-+    move-result-object v6
++    move-result-object v7
 +
-+    .line 57
-+    const/4 v7, 0x0
++    .line 59
++    const/4 v8, 0x0
 +
-+    if-eqz v6, :cond_68
++    if-eqz v7, :cond_68
 +
-+    const-string v8, "kb_sha"
++    const-string v9, "kb_sha"
 +
-+    invoke-interface {v4, v8, v7}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v4, v9, v8}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
-+    move-result-object v8
++    move-result-object v9
 +
-+    invoke-virtual {v6, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v7, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
-+    move-result v8
++    move-result v9
 +
-+    if-eqz v8, :cond_68
++    if-eqz v9, :cond_68
 +
-+    const-string v8, "kb_state"
++    const-string v9, "kb_state"
 +
-+    invoke-interface {v4, v8, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v4, v9, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v2
 +
-+    .line 58
-+    :cond_68
-+    const-string v8, "valid"
-+
-+    invoke-virtual {v8, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-+
-+    move-result v8
-+
-+    if-eqz v8, :cond_90
-+
-+    .line 59
-+    aget-object v0, v0, v3
-+
-+    if-eqz p1, :cond_7f
-+
 +    .line 60
-+    const-string p1, "Signed by Google \u00b7 not revoked"
++    :cond_68
++    const-string v9, "valid"
 +
-+    new-array v1, v3, [Ljava/lang/Object;
++    invoke-virtual {v9, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
-+    const-string v2, "unica_dash_keybox_valid_long"
++    move-result v9
 +
-+    invoke-static {p0, v2, p1, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
-+
-+    move-result-object p0
-+
-+    goto :goto_89
++    if-eqz v9, :cond_e2
 +
 +    .line 61
-+    :cond_7f
-+    const-string p1, "Not revoked"
++    const-string v2, "unica_dash_st_ok"
++
++    if-eqz p1, :cond_85
++
++    .line 62
++    aget-object p1, v0, v3
++
++    new-array v0, v3, [Ljava/lang/Object;
++
++    .line 63
++    const-string v1, "unica_dash_keybox_valid_long"
++
++    const-string v3, "Signed by Google \u00b7 not revoked"
++
++    invoke-static {p0, v1, v3, v0}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object p0
++
++    filled-new-array {p1, p0, v2}, [Ljava/lang/String;
++
++    move-result-object p0
++
++    .line 62
++    return-object p0
++
++    .line 66
++    :cond_85
++    aget-object p1, v0, v6
++
++    invoke-static {p1}, Lio/mesalabs/unica/keybox/DashboardKeybox;->expiry(Ljava/lang/String;)J
++
++    move-result-wide v4
++
++    .line 67
++    const-wide/16 v6, 0x0
++
++    cmp-long p1, v4, v6
++
++    if-gtz p1, :cond_a2
++
++    .line 68
++    aget-object p1, v0, v3
++
++    const-string v0, "Not revoked"
 +
 +    new-array v1, v3, [Ljava/lang/Object;
 +
-+    const-string v2, "unica_dash_keybox_valid"
++    const-string v3, "unica_dash_keybox_valid"
 +
-+    invoke-static {p0, v2, p1, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
-+
-+    move-result-object p0
-+
-+    :goto_89
-+    const-string p1, "unica_dash_st_ok"
-+
-+    filled-new-array {v0, p0, p1}, [Ljava/lang/String;
++    invoke-static {p0, v3, v0, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
-+    .line 59
++    filled-new-array {p1, p0, v2}, [Ljava/lang/String;
++
++    move-result-object p0
++
 +    return-object p0
 +
-+    .line 62
-+    :cond_90
-+    const-string v8, "revoked"
++    .line 69
++    :cond_a2
++    new-instance p1, Ljava/text/SimpleDateFormat;
 +
-+    invoke-virtual {v8, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    const-string v6, "dd-MM-yyyy"
++
++    sget-object v7, Ljava/util/Locale;->US:Ljava/util/Locale;
++
++    invoke-direct {p1, v6, v7}, Ljava/text/SimpleDateFormat;-><init>(Ljava/lang/String;Ljava/util/Locale;)V
++
++    new-instance v6, Ljava/util/Date;
++
++    invoke-direct {v6, v4, v5}, Ljava/util/Date;-><init>(J)V
++
++    invoke-virtual {p1, v6}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 70
++    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
++
++    move-result-wide v6
++
++    cmp-long v4, v4, v6
++
++    if-gez v4, :cond_cf
++
++    .line 71
++    aget-object v0, v0, v3
++
++    const-string v2, "Expired %1$s"
++
++    filled-new-array {p1}, [Ljava/lang/Object;
++
++    move-result-object p1
++
++    const-string v3, "unica_dash_keybox_expired"
++
++    invoke-static {p0, v3, v2, p1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object p0
++
++    filled-new-array {v0, p0, v1}, [Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    .line 72
++    :cond_cf
++    aget-object v0, v0, v3
++
++    const-string v1, "Valid until %1$s"
++
++    filled-new-array {p1}, [Ljava/lang/Object;
++
++    move-result-object p1
++
++    const-string v3, "unica_dash_keybox_valid_until"
++
++    invoke-static {p0, v3, v1, p1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object p0
++
++    filled-new-array {v0, p0, v2}, [Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    .line 74
++    :cond_e2
++    const-string v6, "revoked"
++
++    invoke-virtual {v6, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result v2
 +
-+    if-eqz v2, :cond_b6
++    if-eqz v2, :cond_108
 +
-+    .line 63
++    .line 75
 +    aget-object v0, v0, v3
 +
-+    if-eqz p1, :cond_a7
++    if-eqz p1, :cond_f9
 +
-+    .line 64
++    .line 76
 +    const-string p1, "Revoked by Google \u00b7 Play Integrity rejects it"
 +
 +    new-array v2, v3, [Ljava/lang/Object;
@@ -7187,10 +7277,10 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    goto :goto_b1
++    goto :goto_103
 +
-+    .line 65
-+    :cond_a7
++    .line 77
++    :cond_f9
 +    const-string p1, "Revoked by Google"
 +
 +    new-array v2, v3, [Ljava/lang/Object;
@@ -7201,31 +7291,31 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    :goto_b1
++    :goto_103
 +    filled-new-array {v0, p0, v1}, [Ljava/lang/String;
 +
 +    move-result-object p0
 +
-+    .line 63
++    .line 75
 +    return-object p0
 +
-+    .line 66
-+    :cond_b6
-+    if-eqz v6, :cond_d5
++    .line 78
++    :cond_108
++    if-eqz v7, :cond_127
 +
 +    const-string v1, "kb_failed_sha"
 +
-+    invoke-interface {v4, v1, v7}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v4, v1, v8}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v1
 +
-+    invoke-virtual {v6, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v7, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result v1
 +
-+    if-eqz v1, :cond_d5
++    if-eqz v1, :cond_127
 +
-+    .line 67
++    .line 79
 +    aget-object p1, v0, v3
 +
 +    const-string v0, "Couldn\'t check"
@@ -7244,13 +7334,13 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 68
-+    :cond_d5
++    .line 80
++    :cond_127
 +    aget-object v0, v0, v3
 +
-+    if-eqz p1, :cond_e4
++    if-eqz p1, :cond_136
 +
-+    .line 69
++    .line 81
 +    const-string p1, "Revocation not checked yet"
 +
 +    new-array v1, v3, [Ljava/lang/Object;
@@ -7261,10 +7351,10 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    goto :goto_ee
++    goto :goto_140
 +
-+    .line 70
-+    :cond_e4
++    .line 82
++    :cond_136
 +    const-string p1, "Not checked yet"
 +
 +    new-array v1, v3, [Ljava/lang/Object;
@@ -7275,19 +7365,19 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    :goto_ee
++    :goto_140
 +    filled-new-array {v0, p0, v5}, [Ljava/lang/String;
 +
 +    move-result-object p0
 +
-+    .line 68
++    .line 80
 +    return-object p0
 +.end method
 +
 +.method private static keyboxSpoofEnabled()Z
 +    .registers 4
 +
-+    .line 40
++    .line 42
 +    :try_start_0
 +    const-string v0, "io.mesalabs.unica.settings.keybox.KeyboxUtils"
 +
@@ -7301,7 +7391,7 @@ new file mode 100644
 +
 +    new-array v3, v2, [Ljava/lang/Class;
 +
-+    .line 41
++    .line 43
 +    invoke-virtual {v0, v1, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
 +    move-result-object v0
@@ -7316,7 +7406,7 @@ new file mode 100644
 +
 +    check-cast v0, Ljava/lang/Boolean;
 +
-+    .line 40
++    .line 42
 +    invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
 +
 +    move-result v0
@@ -7325,11 +7415,11 @@ new file mode 100644
 +
 +    return v0
 +
-+    .line 42
++    .line 44
 +    :catchall_1d
 +    move-exception v0
 +
-+    .line 43
++    .line 45
 +    const/4 v0, 0x1
 +
 +    return v0
@@ -7338,7 +7428,7 @@ new file mode 100644
 +.method static modules(Landroid/content/Context;)[Ljava/lang/String;
 +    .registers 7
 +
-+    .line 97
++    .line 109
 +    invoke-static {p0}, Lio/mesalabs/unica/dashboard/Dash;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 +
 +    move-result-object v0
@@ -7351,12 +7441,12 @@ new file mode 100644
 +
 +    move-result v0
 +
-+    .line 98
++    .line 110
 +    const/4 v1, 0x0
 +
 +    if-gez v0, :cond_29
 +
-+    .line 99
++    .line 111
 +    const-string v0, "Not scanned"
 +
 +    new-array v2, v1, [Ljava/lang/Object;
@@ -7369,7 +7459,7 @@ new file mode 100644
 +
 +    new-array v1, v1, [Ljava/lang/Object;
 +
-+    .line 100
++    .line 112
 +    const-string v2, "unica_dash_modules_scan"
 +
 +    const-string v3, "Tap to scan"
@@ -7384,10 +7474,10 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 99
++    .line 111
 +    return-object p0
 +
-+    .line 101
++    .line 113
 +    :cond_29
 +    const-string v2, "Tap to review"
 +
@@ -7395,7 +7485,7 @@ new file mode 100644
 +
 +    if-nez v0, :cond_46
 +
-+    .line 102
++    .line 114
 +    const-string v0, "No conflicts"
 +
 +    new-array v4, v1, [Ljava/lang/Object;
@@ -7408,7 +7498,7 @@ new file mode 100644
 +
 +    new-array v1, v1, [Ljava/lang/Object;
 +
-+    .line 103
++    .line 115
 +    invoke-static {p0, v3, v2, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p0
@@ -7419,10 +7509,10 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 102
++    .line 114
 +    return-object p0
 +
-+    .line 104
++    .line 116
 +    :cond_46
 +    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -7442,7 +7532,7 @@ new file mode 100644
 +
 +    new-array v1, v1, [Ljava/lang/Object;
 +
-+    .line 105
++    .line 117
 +    invoke-static {p0, v3, v2, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p0
@@ -7453,14 +7543,14 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 104
++    .line 116
 +    return-object p0
 +.end method
 +
 +.method static ota(Landroid/content/Context;)[Ljava/lang/String;
 +    .registers 10
 +
-+    .line 74
++    .line 86
 +    sget-boolean v0, Lio/mesalabs/unica/dashboard/Checks;->otaChecking:Z
 +
 +    const-string v1, "unica_dash_st_off"
@@ -7469,7 +7559,7 @@ new file mode 100644
 +
 +    if-eqz v0, :cond_20
 +
-+    .line 75
++    .line 87
 +    const-string v0, "Checking\u2026"
 +
 +    new-array v3, v2, [Ljava/lang/Object;
@@ -7482,7 +7572,7 @@ new file mode 100644
 +
 +    new-array v2, v2, [Ljava/lang/Object;
 +
-+    .line 76
++    .line 88
 +    const-string v3, "unica_dash_ota_looking"
 +
 +    const-string v4, "Looking for this build"
@@ -7495,16 +7585,16 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 75
++    .line 87
 +    return-object p0
 +
-+    .line 77
++    .line 89
 +    :cond_20
 +    invoke-static {p0}, Lio/mesalabs/unica/dashboard/Dash;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 +
 +    move-result-object v0
 +
-+    .line 78
++    .line 90
 +    const-string v3, "ota_state"
 +
 +    const/4 v4, 0x0
@@ -7513,7 +7603,7 @@ new file mode 100644
 +
 +    move-result-object v3
 +
-+    .line 79
++    .line 91
 +    const-string v4, "ota_checked"
 +
 +    const-wide/16 v5, 0x0
@@ -7522,7 +7612,7 @@ new file mode 100644
 +
 +    move-result-wide v7
 +
-+    .line 80
++    .line 92
 +    cmp-long v0, v7, v5
 +
 +    if-nez v0, :cond_3a
@@ -7548,7 +7638,7 @@ new file mode 100644
 +
 +    move-result-object v0
 +
-+    .line 81
++    .line 93
 +    :goto_4a
 +    const-string v4, "available"
 +
@@ -7558,7 +7648,7 @@ new file mode 100644
 +
 +    if-eqz v4, :cond_6d
 +
-+    .line 82
++    .line 94
 +    const-string v0, "Update available"
 +
 +    new-array v1, v2, [Ljava/lang/Object;
@@ -7571,7 +7661,7 @@ new file mode 100644
 +
 +    new-array v1, v2, [Ljava/lang/Object;
 +
-+    .line 83
++    .line 95
 +    const-string v2, "unica_dash_ota_match"
 +
 +    const-string v3, "Matches this ROM\'s commit"
@@ -7586,10 +7676,10 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 82
++    .line 94
 +    return-object p0
 +
-+    .line 84
++    .line 96
 +    :cond_6d
 +    const-string v4, "none"
 +
@@ -7599,7 +7689,7 @@ new file mode 100644
 +
 +    if-eqz v4, :cond_86
 +
-+    .line 85
++    .line 97
 +    const-string v1, "Up to date"
 +
 +    new-array v2, v2, [Ljava/lang/Object;
@@ -7618,7 +7708,7 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 86
++    .line 98
 +    :cond_86
 +    const-string v4, "error"
 +
@@ -7628,7 +7718,7 @@ new file mode 100644
 +
 +    if-eqz v3, :cond_9d
 +
-+    .line 87
++    .line 99
 +    const-string v3, "Couldn\'t check"
 +
 +    new-array v2, v2, [Ljava/lang/Object;
@@ -7645,7 +7735,7 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 88
++    .line 100
 +    :cond_9d
 +    const-string v0, "Not checked"
 +
@@ -7659,7 +7749,7 @@ new file mode 100644
 +
 +    new-array v2, v2, [Ljava/lang/Object;
 +
-+    .line 89
++    .line 101
 +    const-string v3, "unica_dash_ota_tap"
 +
 +    const-string v4, "Tap refresh to check"
@@ -7672,14 +7762,14 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 88
++    .line 100
 +    return-object p0
 +.end method
 +
 +.method static otaAvailable(Landroid/content/Context;)Z
 +    .registers 3
 +
-+    .line 93
++    .line 105
 +    sget-boolean v0, Lio/mesalabs/unica/dashboard/Checks;->otaChecking:Z
 +
 +    if-nez v0, :cond_19
@@ -7846,32 +7936,7 @@ new file mode 100644
 +
 +    .line 28
 +    :goto_6f
-+    const-string v3, "Fingerprint loaded"
-+
-+    new-array v1, v1, [Ljava/lang/Object;
-+
-+    const-string v5, "unica_dash_pif_loaded"
-+
-+    invoke-static {p0, v5, v3, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
-+
-+    move-result-object v1
-+
-+    .line 29
-+    if-eqz p1, :cond_c2
-+
-+    .line 30
-+    const-string p1, "persist.sys.pif.security_patch"
-+
-+    invoke-static {p1, v2}, Lio/mesalabs/unica/dashboard/Dash;->prop(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-+
-+    move-result-object p1
-+
-+    invoke-static {p1}, Lio/mesalabs/unica/dashboard/Status;->clean(Ljava/lang/String;)Ljava/lang/String;
-+
-+    move-result-object p1
-+
-+    .line 31
-+    const-string v3, "persist.sys.pif.id"
++    const-string v3, "persist.sys.pif.security_patch"
 +
 +    invoke-static {v3, v2}, Lio/mesalabs/unica/dashboard/Dash;->prop(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
@@ -7881,8 +7946,52 @@ new file mode 100644
 +
 +    move-result-object v3
 +
++    .line 30
++    if-eqz v3, :cond_88
++
++    const-string v1, "Patch %1$s"
++
++    filled-new-array {v3}, [Ljava/lang/Object;
++
++    move-result-object v5
++
++    const-string v6, "unica_dash_pif_patch_short"
++
++    invoke-static {p0, v6, v1, v5}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v1
++
++    goto :goto_92
++
++    .line 31
++    :cond_88
++    const-string v5, "Fingerprint loaded"
++
++    new-array v1, v1, [Ljava/lang/Object;
++
++    const-string v6, "unica_dash_pif_loaded"
++
++    invoke-static {p0, v6, v5, v1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v1
++
 +    .line 32
-+    if-eqz p1, :cond_c2
++    :goto_92
++    if-eqz p1, :cond_d1
++
++    .line 33
++    const-string p1, "persist.sys.pif.id"
++
++    invoke-static {p1, v2}, Lio/mesalabs/unica/dashboard/Dash;->prop(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {p1}, Lio/mesalabs/unica/dashboard/Status;->clean(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 34
++    if-eqz v3, :cond_d1
 +
 +    new-instance v1, Ljava/lang/StringBuilder;
 +
@@ -7890,13 +7999,13 @@ new file mode 100644
 +
 +    const-string v5, "Security patch %1$s"
 +
-+    filled-new-array {p1}, [Ljava/lang/Object;
++    filled-new-array {v3}, [Ljava/lang/Object;
 +
-+    move-result-object p1
++    move-result-object v3
 +
 +    const-string v6, "unica_dash_pif_patch"
 +
-+    invoke-static {p0, v6, v5, p1}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++    invoke-static {p0, v6, v5, v3}, Lio/mesalabs/unica/dashboard/Dash;->str(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
@@ -7904,21 +8013,21 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    .line 33
-+    if-nez v3, :cond_a9
++    .line 35
++    if-nez p1, :cond_b8
 +
-+    goto :goto_ba
++    goto :goto_c9
 +
-+    :cond_a9
-+    new-instance p1, Ljava/lang/StringBuilder;
++    :cond_b8
++    new-instance v1, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 +
-+    invoke-virtual {p1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object p1
++    move-result-object v1
 +
-+    invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object p1
 +
@@ -7926,7 +8035,7 @@ new file mode 100644
 +
 +    move-result-object v2
 +
-+    :goto_ba
++    :goto_c9
 +    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
 +    move-result-object p0
@@ -7935,8 +8044,8 @@ new file mode 100644
 +
 +    move-result-object v1
 +
-+    .line 35
-+    :cond_c2
++    .line 37
++    :cond_d1
 +    const-string p0, "unica_dash_st_ok"
 +
 +    filled-new-array {v0, v1, p0}, [Ljava/lang/String;
@@ -9430,7 +9539,7 @@ diff --git a/smali_classes4/io/mesalabs/unica/keybox/DashboardKeybox.smali b/sma
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes4/io/mesalabs/unica/keybox/DashboardKeybox.smali
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,454 @@
 +.class public final Lio/mesalabs/unica/keybox/DashboardKeybox;
 +.super Ljava/lang/Object;
 +.source "DashboardKeybox.java"
@@ -9684,6 +9793,121 @@ new file mode 100644
 +    return-object v1
 +.end method
 +
++.method public static expiry(Ljava/lang/String;)J
++    .registers 9
++
++    .line 63
++    nop
++
++    .line 65
++    const-wide/16 v0, 0x0
++
++    :try_start_3
++    const-string v2, "-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----"
++
++    const/16 v3, 0x20
++
++    invoke-static {v2, v3}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;
++
++    move-result-object v2
++
++    .line 67
++    invoke-virtual {v2, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object p0
++
++    .line 68
++    const-string v2, "X.509"
++
++    invoke-static {v2}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
++
++    move-result-object v2
++
++    move-wide v3, v0
++
++    .line 69
++    :goto_16
++    invoke-virtual {p0}, Ljava/util/regex/Matcher;->find()Z
++
++    move-result v5
++
++    if-eqz v5, :cond_4b
++
++    .line 70
++    const/4 v5, 0x1
++
++    invoke-virtual {p0, v5}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
++
++    move-result-object v5
++
++    const-string v6, "[^A-Za-z0-9+/=]"
++
++    const-string v7, ""
++
++    invoke-virtual {v5, v6, v7}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v5
++
++    const/4 v6, 0x0
++
++    invoke-static {v5, v6}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
++
++    move-result-object v5
++
++    .line 71
++    new-instance v6, Ljava/io/ByteArrayInputStream;
++
++    invoke-direct {v6, v5}, Ljava/io/ByteArrayInputStream;-><init>([B)V
++
++    .line 72
++    invoke-virtual {v2, v6}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
++
++    move-result-object v5
++
++    check-cast v5, Ljava/security/cert/X509Certificate;
++
++    .line 73
++    invoke-virtual {v5}, Ljava/security/cert/X509Certificate;->getNotAfter()Ljava/util/Date;
++
++    move-result-object v5
++
++    invoke-virtual {v5}, Ljava/util/Date;->getTime()J
++
++    move-result-wide v5
++    :try_end_41
++    .catchall {:try_start_3 .. :try_end_41} :catchall_4d
++
++    .line 74
++    cmp-long v7, v3, v0
++
++    if-eqz v7, :cond_49
++
++    cmp-long v7, v5, v3
++
++    if-gez v7, :cond_4a
++
++    :cond_49
++    move-wide v3, v5
++
++    .line 75
++    :cond_4a
++    goto :goto_16
++
++    .line 78
++    :cond_4b
++    nop
++
++    .line 79
++    return-wide v3
++
++    .line 76
++    :catchall_4d
++    move-exception p0
++
++    .line 77
++    return-wide v0
++.end method
++
 +.method public static revoked(Ljava/lang/String;Ljava/util/Set;)Z
 +    .registers 4
 +    .annotation system Ldalvik/annotation/Signature;
@@ -9702,7 +9926,7 @@ new file mode 100644
 +        }
 +    .end annotation
 +
-+    .line 74
++    .line 98
 +    const/4 v0, 0x0
 +
 +    :try_start_1
@@ -9712,14 +9936,14 @@ new file mode 100644
 +    :try_end_5
 +    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_5} :catch_6
 +
-+    .line 81
++    .line 105
 +    goto :goto_d
 +
-+    .line 75
++    .line 99
 +    :catch_6
 +    move-exception v0
 +
-+    .line 77
++    .line 101
 +    const/4 v1, 0x1
 +
 +    :try_start_8
@@ -9729,10 +9953,10 @@ new file mode 100644
 +    :try_end_c
 +    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_c} :catch_12
 +
-+    .line 80
++    .line 104
 +    nop
 +
-+    .line 82
++    .line 106
 +    :goto_d
 +    invoke-virtual {p0, p1}, Lio/mesalabs/unica/keybox/Keybox;->revoked(Ljava/util/Set;)Z
 +
@@ -9740,18 +9964,18 @@ new file mode 100644
 +
 +    return p0
 +
-+    .line 78
++    .line 102
 +    :catch_12
 +    move-exception p0
 +
-+    .line 79
++    .line 103
 +    throw v0
 +.end method
 +
 +.method public static sha(Ljava/lang/String;)Ljava/lang/String;
 +    .registers 1
 +
-+    .line 60
++    .line 84
 +    :try_start_0
 +    invoke-static {p0}, Lio/mesalabs/unica/keybox/Profiles;->fingerprint(Ljava/lang/String;)Ljava/lang/String;
 +
@@ -9761,11 +9985,11 @@ new file mode 100644
 +
 +    return-object p0
 +
-+    .line 61
++    .line 85
 +    :catchall_5
 +    move-exception p0
 +
-+    .line 62
++    .line 86
 +    const/4 p0, 0x0
 +
 +    return-object p0

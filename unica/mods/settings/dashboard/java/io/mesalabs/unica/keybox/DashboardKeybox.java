@@ -55,6 +55,30 @@ public final class DashboardKeybox {
         }
     }
 
+    /**
+     * Earliest certificate expiry (notAfter, epoch ms) in the keybox, i.e. the date the keybox
+     * stops being valid; 0 when no certificate can be read. Parses only the public certificates.
+     */
+    public static long expiry(String xml) {
+        long earliest = 0;
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                    "-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", java.util.regex.Pattern.DOTALL)
+                    .matcher(xml);
+            java.security.cert.CertificateFactory factory = java.security.cert.CertificateFactory.getInstance("X.509");
+            while (m.find()) {
+                byte[] der = android.util.Base64.decode(m.group(1).replaceAll("[^A-Za-z0-9+/=]", ""), android.util.Base64.DEFAULT);
+                java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
+                        factory.generateCertificate(new java.io.ByteArrayInputStream(der));
+                long end = cert.getNotAfter().getTime();
+                if (earliest == 0 || end < earliest) earliest = end;
+            }
+        } catch (Throwable unreadable) {
+            return 0;
+        }
+        return earliest;
+    }
+
     public static String sha(String xml) {
         try {
             return Profiles.fingerprint(xml);

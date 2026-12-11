@@ -184,9 +184,15 @@ public final class TroubleshootingActivity extends Activity {
         }
         card("Ask Ai");button("Ask Ai","Chat with PrivateLM AI, paste or attach the log, generate image, so on",this::openChat);
         card("Analyze logs");text("Find system crashes, app crashes and apps that fail to open. Review selected details, then copy them into PrivateLM.",15);
+        text("1. Collect recent log or import logs",17);
         button("Collect recent device log","Read recent logs from this device",this::collect);button("Import log file","Choose a text log to review",this::importLog);
         logProgress=progress("logs");logStatusView=text(logStatus,15);
-        if(!raw.isEmpty()){text("Source: "+source+" · "+raw.length()+" characters. Original retained in this screen until it closes.",13);button("Save original log",this::saveOriginal);button("Review crash details for PrivateLM",this::prepareAnalysis);}
+        if(!raw.isEmpty())text("Source: "+source+" · "+raw.length()+" characters. Original retained in this screen until it closes.",13);
+        text("2. Save logs",17);
+        if(raw.isEmpty())text("Collect or import a log first.",13);else button("Save log",logName(),this::saveOriginal);
+        text("3. Review with PrivateLM or share the log",17);
+        if(raw.isEmpty())text("Collect or import a log first.",13);
+        else{button("Review crash details for PrivateLM","Review selected details, then copy them into PrivateLM",this::prepareAnalysis);button("Share log","Send the log file to another app",this::shareLog);}
         if(!analysis.isEmpty()){text("AI findings — verify before acting",17).setTypeface(null,Typeface.BOLD);text(analysis,14);
             for(int i=0;i<analysisParts.size();i++){
                 final int index=i;final TextView details=text(analysisParts.get(i),15);details.setMaxLines(expandedAnalysis.contains(i)?Integer.MAX_VALUE:5);
@@ -245,9 +251,26 @@ public final class TroubleshootingActivity extends Activity {
             if(!opened)new AlertDialog.Builder(this).setMessage("Open LSPosed Manager from its notification or shortcut, disable the module/scope, then restart. No compatible manager launch activity was found.").setPositiveButton("OK",null).show();
         }).setNegativeButton("Keep enabled",(d,w)->decline("lsposed:"+app.optString("package"))).show();}
     private void saveOriginal(){
-        activeSection="logs";Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"unica-original-log.txt");
+        activeSection="logs";Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,logName());
         try{startActivityForResult(intent,42);}catch(ActivityNotFoundException e){setStatus("No document picker available");draw();}
     }
+    /** Log file name with the save time: unica-log_DDMMYY_HHMM.txt */
+    private static String logName(){return "unica-log_"+new java.text.SimpleDateFormat("ddMMyy_HHmm",Locale.US).format(new Date())+".txt";}
+    private void shareLog(){activeSection="logs";final String original=raw,name=logName();run("logs","Preparing log to share…",()->{
+        File folder=new File(getCacheDir(),"troubleshooting/share");if(!folder.isDirectory()&&!folder.mkdirs())throw new IOException("Cannot prepare log storage");
+        File[] old=folder.listFiles();if(old!=null)for(File f:old)f.delete();
+        File file=new File(folder,name);try(OutputStream out=new FileOutputStream(file)){out.write(original.getBytes("UTF-8"));}
+        Uri uri=shareUri(file);
+        ui(()->{Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM,uri).putExtra(Intent.EXTRA_SUBJECT,name)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);send.setClipData(ClipData.newRawUri(name,uri));
+            try{startActivity(Intent.createChooser(send,"Share log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));setStatus("Log ready to share. It may contain sensitive information.");}
+            catch(ActivityNotFoundException e){setStatus("No app available to share the log");}});});}
+    /** content:// URI from Settings' own FileProvider (cache-path), found by reflection. */
+    private Uri shareUri(File file)throws IOException{
+        try{Class<?> provider=Class.forName("androidx.core.content.FileProvider");
+            try{return (Uri)provider.getMethod("getUriForFile",Context.class,File.class,String.class).invoke(null,this,file,"com.android.settings.files");}
+            catch(NoSuchMethodException other){return (Uri)provider.getMethod("getUriForFile",Context.class,String.class,File.class).invoke(null,this,"com.android.settings.files",file);}
+        }catch(Exception e){throw new IOException("Sharing is unavailable on this build");}}
     private void importLog(){activeSection="logs";Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);try{startActivityForResult(intent,41);}catch(ActivityNotFoundException e){setStatus("No document picker available");draw();}}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);
         if(request==42&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri uri=data.getData();String original=raw;run("logs","Saving original log…",()->{try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){if(out==null)throw new IOException("Cannot write selected document");out.write(original.getBytes("UTF-8"));}ui(()->{setStatus("Original log saved. It may contain sensitive information.");});});return;}

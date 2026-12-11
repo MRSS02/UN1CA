@@ -25,9 +25,11 @@ final class Status {
             return new String[] {Dash.str(c, "unica_dash_pif_none", "No profile"),
                     Dash.str(c, "unica_dash_pif_hint", "Update fingerprint"), BAD};
         String value = device == null ? model : model + " · " + device;
-        String note = Dash.str(c, "unica_dash_pif_loaded", "Fingerprint loaded");
+        String patch = clean(Dash.prop("persist.sys.pif.security_patch", ""));
+        // Landing tile: the profile's security patch date (e.g. "Patch 2026-11-05").
+        String note = patch != null ? Dash.str(c, "unica_dash_pif_patch_short", "Patch %1$s", patch)
+                : Dash.str(c, "unica_dash_pif_loaded", "Fingerprint loaded");
         if (detailed) {
-            String patch = clean(Dash.prop("persist.sys.pif.security_patch", ""));
             String id = clean(Dash.prop("persist.sys.pif.id", ""));
             if (patch != null) note = Dash.str(c, "unica_dash_pif_patch", "Security patch %1$s", patch)
                     + (id == null ? "" : " · " + id);
@@ -55,10 +57,20 @@ final class Status {
         SharedPreferences p = Dash.prefs(c);
         String sha = DashboardKeybox.sha(active[1]);
         String state = sha != null && sha.equals(p.getString("kb_sha", null)) ? p.getString("kb_state", "") : "";
-        if ("valid".equals(state))
-            return new String[] {active[0], detailed
-                    ? Dash.str(c, "unica_dash_keybox_valid_long", "Signed by Google · not revoked")
-                    : Dash.str(c, "unica_dash_keybox_valid", "Not revoked"), OK};
+        if ("valid".equals(state)) {
+            if (detailed)
+                return new String[] {active[0],
+                        Dash.str(c, "unica_dash_keybox_valid_long", "Signed by Google · not revoked"), OK};
+            // Landing tile: not revoked, so show how long the keybox stays valid (earliest
+            // certificate expiry); an expired keybox is reported as such.
+            long until = DashboardKeybox.expiry(active[1]);
+            if (until <= 0)
+                return new String[] {active[0], Dash.str(c, "unica_dash_keybox_valid", "Not revoked"), OK};
+            String date = new java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.US).format(new java.util.Date(until));
+            if (until < System.currentTimeMillis())
+                return new String[] {active[0], Dash.str(c, "unica_dash_keybox_expired", "Expired %1$s", date), BAD};
+            return new String[] {active[0], Dash.str(c, "unica_dash_keybox_valid_until", "Valid until %1$s", date), OK};
+        }
         if ("revoked".equals(state))
             return new String[] {active[0], detailed
                     ? Dash.str(c, "unica_dash_keybox_revoked_long", "Revoked by Google · Play Integrity rejects it")
