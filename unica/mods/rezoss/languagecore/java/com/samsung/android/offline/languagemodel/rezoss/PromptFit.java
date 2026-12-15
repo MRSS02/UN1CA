@@ -72,8 +72,17 @@ public final class PromptFit {
     static String[] scrub(String[] src) {
         List<String> out = new ArrayList<String>();
         for (String line : src) {
+            // ad opt-out footers ("무료수신거부080-...") and bare phone numbers:
+            // the model turned "무료수신거부" into "무료 수기로 받을 수 있다"
+            if (line.matches(".*(수신\\s*거부|무료\\s*거부|수신\\s*차단|opt.?out|unsubscribe).*")
+                    || line.matches("(?i).*\\b080-?\\d{3,4}-?\\d{4}.*")
+                    || line.trim().matches("[+\\d\\s().\\-]{7,}")) continue;
             boolean link = line.matches(".*https?://.*");
-            String l = line.replaceAll("https?://\\S+", "")
+            String l = line.replaceAll("<?https?://[^\\s>]+>?", "")
+                    .replaceAll("^\\s*\\((광고|AD)\\)\\s*", "")
+                    .replaceAll("\\*\\*|__|~~|`", "")          // Discord markdown
+                    .replaceAll("\\\\([_*~`|])", "$1")
+                    .replaceAll(":[a-z0-9_+\\-]{2,30}:", "")      // :note: shortcodes
                     .replaceAll("\\[(Web발신|국제발신|국외발신|웹발신)\\]", "")
                     .replaceAll("<제목:\\s*(.+?)>", "$1")
                     .trim().replaceAll("^([^:]{0,20}:\\s*)?[☞▶►→▷※·•\\-]+\\s*", "$1")
@@ -195,7 +204,7 @@ public final class PromptFit {
     static String cleanNote(String out) { return cleanNote(out, ""); }
 
     static String cleanNote(String out, String prompt) {
-        String t = stripInvented(out.replace("\\/", "/"), prompt).trim();
+        String t = stripClaims(stripInvented(out.replace("\\/", "/"), prompt), prompt).trim();
         if (t.isEmpty()) return out;
         t = t.split("\\n\\s*\\n")[0].trim();
         List<String> seen = new ArrayList<String>();
@@ -217,6 +226,45 @@ public final class PromptFit {
             b.append(l);
         }
         return b.length() > 0 ? b.toString() : t;
+    }
+
+    // Engagement the notification can't carry: Discord/X/Kakao don't put
+    // reactions or like counts in the posted notification, yet the 1B model
+    // likes to add "이 게시물에 좋아요를 누른 사람이 여럿 있다".
+    private static final String[] CLAIMS = {"좋아요", "공감", "리트윗", "리포스트", "댓글",
+            "조회수", "팔로워", "구독자", "반응", "하트", "like", "retweet", "repost",
+            "comment", "views", "follower", "reaction", "いいね", "点赞", "评论"};
+
+    static String stripClaims(String out, String prompt) {
+        String src = prompt == null ? "" : prompt.toLowerCase(java.util.Locale.ROOT);
+        StringBuilder b = new StringBuilder();
+        for (String line : out.split("\n", -1)) {
+            StringBuilder l = new StringBuilder();
+            for (String sentence : line.split("(?<=[.?!。？！])\\s+")) {
+                String low = sentence.toLowerCase(java.util.Locale.ROOT);
+                int at = -1;
+                for (String c : CLAIMS) {
+                    int i = low.indexOf(c);
+                    if (i >= 0 && !src.contains(c) && (at < 0 || i < at)) at = i;
+                }
+                String keep = sentence;
+                if (at >= 0) {
+                    // keep the clause before it: "...알렸고, 이 게시물에 좋아요..." -> "...알렸다."
+                    int cut = Math.max(sentence.lastIndexOf(", ", at), sentence.lastIndexOf("，", at));
+                    keep = cut > 0 ? sentence.substring(0, cut).trim() : "";
+                    if (keep.endsWith("고")) keep = keep.substring(0, keep.length() - 1) + "다";
+                    else if (keep.endsWith(" and")) keep = keep.substring(0, keep.length() - 4);
+                    if (!keep.isEmpty() && !keep.matches(".*[.?!。？！]$")) keep += ".";
+                }
+                if (keep.isEmpty()) continue;
+                if (l.length() > 0) l.append(' ');
+                l.append(keep);
+            }
+            if (b.length() > 0) b.append('\n');
+            b.append(l);
+        }
+        String r = b.toString().trim();
+        return r.isEmpty() ? out : r;
     }
 
     // Hashtags and emoji the model tacks on ("📱💻#KT데이터잔량") that the input never had.
