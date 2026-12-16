@@ -446,7 +446,8 @@ public final class PromptFit {
         List<String> got = new ArrayList<String>();
         for (String l : stripInvented(out, prompt).split("\n")) {
             String t = l.replaceAll("^\\s*(\\d+[.)]|[-*•]|(Me|User|나)\\s*:)\\s*", "").replaceAll("^[\"']|[\"']$", "").trim();
-            if (t.isEmpty() || t.length() > 60) continue;
+            // the CPU engine sends "reply\nscore" pairs like the stock n-best
+            if (t.isEmpty() || t.length() > 60 || t.matches("-?\\d+(\\.\\d+)?")) continue;
             boolean dup = false;
             for (String g : got) if (similar(norm(g), norm(t)) || norm(g).equals(norm(t))) dup = true;
             if (!dup) got.add(t);

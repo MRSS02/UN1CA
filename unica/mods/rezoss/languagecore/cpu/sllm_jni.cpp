@@ -12,7 +12,9 @@
 #include <android/log.h>
 #include <sched.h>
 #include <unistd.h>
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <chrono>
 #include <fstream>
@@ -32,6 +34,9 @@
 namespace {
 constexpr int kCtx = 1024;       // stock total_generation is 640
 constexpr int kMaxGen = 256;     // stock max_generation
+constexpr int kReplyCands = 3;   // smart_reply candidates (stock n-best)
+constexpr int kReplyTries = 5;   // sampled retries when candidates repeat
+constexpr int kReplyMaxGen = 48; // a reply chip is one short line
 constexpr int kThreads = 4;      // Kryo 585 gold/prime cores
 enum Ret { OK = 0, INTERNAL = 1, INPUT_TOO_LONG = 4, UNSUPPORTED = 6 };
 
@@ -264,18 +269,63 @@ JNI() jint JNICALL FN(nativeInference)(JNIEnv *env, jobject thiz, jstring input,
     auto t1 = std::chrono::steady_clock::now();
 
     const llama_vocab *v = llama_model_get_vocab(g_model);
-    llama_sampler *smp = llama_sampler_init_greedy();
+    const int n_vocab = llama_vocab_n_tokens(v);
+    // Smart reply: the stock NPU engine returns several candidates as
+    // "reply\nscore\n..." and PostProcessManager ranks and dedupes them by
+    // score. Greedy first, then sampled ones from the same prompt cache.
+    const int cands = op == "smart_reply" ? kReplyCands : 1;
+    const int n_prompt = (int)toks.size();
     std::string out;
+    std::vector<std::string> seen;
     int n = 0;
-    for (; n < kMaxGen && !g_cancel; n++) {
-        llama_token t = llama_sampler_sample(smp, g_ctx, -1);
-        if (llama_vocab_is_eog(v, t)) break;
-        char buf[256];
-        int k = llama_token_to_piece(v, t, buf, sizeof(buf), 0, false);
-        if (k > 0) out.append(buf, k);
-        if (llama_decode(g_ctx, llama_batch_get_one(&t, 1)) != 0) break;
+    const int tries = cands > 1 ? kReplyTries : 1, maxgen = cands > 1 ? kReplyMaxGen : kMaxGen;
+    for (int c = 0; c < tries && (int)seen.size() < cands && !g_cancel; c++) {
+        if (c > 0) {
+            // drop the last candidate and re-feed the final prompt token for fresh logits
+            llama_memory_seq_rm(llama_get_memory(g_ctx), 0, n_prompt - 1, -1);
+            llama_token last = toks.back();
+            if (llama_decode(g_ctx, llama_batch_get_one(&last, 1)) != 0) break;
+        }
+        llama_sampler *smp;
+        if (c == 0) smp = llama_sampler_init_greedy();
+        else {
+            smp = llama_sampler_chain_init(llama_sampler_chain_default_params());
+            llama_sampler_chain_add(smp, llama_sampler_init_top_p(0.9f, 1));
+            llama_sampler_chain_add(smp, llama_sampler_init_temp(0.9f));
+            llama_sampler_chain_add(smp, llama_sampler_init_dist(0x5eed + c * 7919));
+        }
+        std::string one;
+        double lp = 0;
+        int m = 0;
+        for (; m < maxgen && !g_cancel; m++) {
+            llama_token t = llama_sampler_sample(smp, g_ctx, -1);
+            if (cands > 1) {
+                // mean log-probability of the chosen tokens is the candidate's score
+                const float *lg = llama_get_logits_ith(g_ctx, -1);
+                float mx = lg[0];
+                for (int i = 1; i < n_vocab; i++) mx = std::max(mx, lg[i]);
+                double z = 0;
+                for (int i = 0; i < n_vocab; i++) z += std::exp((double)(lg[i] - mx));
+                lp += (double)(lg[t] - mx) - std::log(z);
+            }
+            if (llama_vocab_is_eog(v, t)) break;
+            char buf[256];
+            int k = llama_token_to_piece(v, t, buf, sizeof(buf), 0, false);
+            if (k > 0) one.append(buf, k);
+            if (cands > 1 && one.find('\n') != std::string::npos) { one = one.substr(0, one.find('\n')); break; }
+            if (llama_decode(g_ctx, llama_batch_get_one(&t, 1)) != 0) break;
+        }
+        llama_sampler_free(smp);
+        n += m;
+        if (cands == 1) { out = one; break; }
+        while (!one.empty() && (one.back() == ' ' || one.back() == '\r')) one.pop_back();
+        if (one.empty() || std::find(seen.begin(), seen.end(), one) != seen.end()) continue;
+        seen.push_back(one);
+        char sc[32];
+        snprintf(sc, sizeof(sc), "%.4f", m > 0 ? std::exp(lp / (m + 1)) : 0.0);
+        if (!out.empty()) out += "\n";
+        out += one + "\n" + sc;
     }
-    llama_sampler_free(smp);
     g_last = std::chrono::steady_clock::now();
     auto t2 = std::chrono::steady_clock::now();
     auto ms = [](auto a, auto b) { return (long)std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
