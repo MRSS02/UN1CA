@@ -207,6 +207,7 @@ public final class PromptFit {
         String t = stripClaims(stripInvented(out.replace("\\/", "/"), prompt), prompt).trim();
         if (t.isEmpty()) return out;
         t = t.split("\\n\\s*\\n")[0].trim();
+        t = grounded(t, prompt);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -226,6 +227,51 @@ public final class PromptFit {
             b.append(l);
         }
         return b.length() > 0 ? b.toString() : t;
+    }
+
+    /**
+     * Keep sentences whose words come from the input, and keep short inputs
+     * (notifications, texts) to one or two sentences. The 1B model pads a
+     * good first sentence with made-up advice ("네이버 예약을 받아 함께 받으면
+     * 된다"); a word counts as grounded when the input has it, or for Hangul
+     * its first two syllables (stems survive particles and endings).
+     */
+    static String grounded(String out, String prompt) {
+        String src = body(prompt);
+        if (src.isEmpty()) return out;
+        String low = src.toLowerCase(java.util.Locale.ROOT);
+        List<String> keep = new ArrayList<String>();
+        String first = null;
+        for (String sentence : out.split("(?<=[.?!。？！])\\s+|\\n")) {
+            String se = sentence.trim();
+            if (se.isEmpty()) continue;
+            if (first == null) first = se;
+            int all = 0, hit = 0;
+            for (String w : se.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
+                if (w.length() < 2) continue;
+                all++;
+                String key = Character.UnicodeBlock.of(w.charAt(0)) == Character.UnicodeBlock.HANGUL_SYLLABLES
+                        ? w.substring(0, 2) : w;
+                if (low.contains(key)) hit++;
+            }
+            if (all == 0 || hit * 10 >= all * 6) keep.add(se);
+        }
+        if (keep.isEmpty()) return first == null ? out : first;
+        // short inputs get a short answer: one sentence, two if the first is tiny
+        if (src.length() < 600) {
+            int n = keep.get(0).length() < 25 && keep.size() > 1 ? 2 : 1;
+            keep = keep.subList(0, n);
+        }
+        StringBuilder b = new StringBuilder();
+        for (String k : keep) { if (b.length() > 0) b.append(' '); b.append(k); }
+        return b.toString();
+    }
+
+    private static String body(String prompt) {
+        if (prompt == null) return "";
+        int a = prompt.indexOf(IN), b = prompt.indexOf(OUT);
+        if (a < 0 || b < a) return prompt;
+        return prompt.substring(a + IN.length(), b);
     }
 
     // Engagement the notification can't carry: Discord/X/Kakao don't put
