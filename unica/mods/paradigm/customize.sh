@@ -323,6 +323,10 @@ _PARADIGM_PATCH_CALL_SCREENING_USECASE_KV \
     "$WORK_DIR/vendor/etc/usecaseKvManager.xml"
 source "$MODPATH/callscreen/integrate_v6_rom.sh" || return 1
 LOG "- SamsungInCallUI.apk call-screening patch disabled; using framework/vendor route only"
+# Screening audio only flows on these HALs in IN_CALL (text call works there,
+# MODE_CALL_SCREENING opens the patches but the modem path stays silent).
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/callscreen/services.jar/0001-Run-call-screening-in-call-mode.patch" || return 1
 # Use the S26U One UI 9 call-audio library.
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libcallaudio.so" 0 0 644 "u:object_r:system_lib_file:s0"
 # Align the system audio interfaces with the One UI 9 media stack.
