@@ -391,7 +391,10 @@ public final class PromptFit {
         if (prompt == null) return null;
         String lang = null;
         for (java.util.Map.Entry<String, String> e : REPLY_PENDING.entrySet()) {
-            if (prompt.contains(e.getKey())) { lang = e.getValue(); REPLY_PENDING.remove(e.getKey()); break; }
+            // keep the entry: the keyboard re-asks the same conversation (retry,
+            // tone switch) and a removed key sent the raw text back, which the
+            // keyboard reads as a single chip
+            if (prompt.contains(e.getKey())) { lang = e.getValue(); break; }
         }
         if (lang == null) return null;
         List<String> got = new ArrayList<String>();
@@ -409,7 +412,7 @@ public final class PromptFit {
         String pos = got.size() > 0 ? got.get(0) : fb[2];
         String neu = got.size() > 1 ? got.get(1) : fb[1];
         String neg = got.size() > 2 ? got.get(2) : fb[0];
-        android.util.Log.i("RezossPromptFit", "AI reply candidates " + got.size() + " -> JSON");
+        android.util.Log.i("RezossPromptFit", "AI reply candidates " + got.size() + " -> JSON: " + out.replace("\n", " | "));
         return "{\"negative\":" + quote(neg) + ",\"neutral\":" + quote(neu) + ",\"positive\":" + quote(pos) + "}";
     }
 
