@@ -13,12 +13,14 @@
 #include <sched.h>
 #include <unistd.h>
 #include <atomic>
+#include <condition_variable>
 #include <chrono>
 #include <fstream>
 #include <map>
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 #include "llama.h"
 
@@ -40,6 +42,30 @@ llama_context *g_ctx = nullptr;
 std::string g_dir;
 std::map<std::string, std::string> g_cfg;                 // "op/lang" -> file
 std::map<std::string, llama_adapter_lora *> g_adapters;   // file -> adapter
+
+// Low-RAM targets (6 GB and below report MemTotal under ~7 GB): map the
+// weights so the kernel can drop clean pages instead of killing apps, and
+// free the model after kIdleMs without requests; the next request reloads.
+#ifndef SLLM_LOWRAM_KB
+#define SLLM_LOWRAM_KB (7L * 1024 * 1024)
+#endif
+#ifndef SLLM_IDLE_MS
+#define SLLM_IDLE_MS (90L * 1000)
+#endif
+constexpr long kLowRamKb = SLLM_LOWRAM_KB;
+constexpr long kIdleMs = SLLM_IDLE_MS;
+bool g_lowram = false;
+// never destroyed: the idle thread may still wait on it at process exit
+std::condition_variable &g_idle_cv = *new std::condition_variable;
+bool g_idle_thread = false;
+std::chrono::steady_clock::time_point g_last;
+
+long mem_total_kb() {
+    std::ifstream f("/proc/meminfo");
+    std::string key; long kb = 0;
+    while (f >> key >> kb) { if (key == "MemTotal:") return kb; f.ignore(256, '\n'); }
+    return 0;
+}
 
 std::string jstr(JNIEnv *env, jstring s) {
     if (!s) return {};
@@ -125,6 +151,63 @@ void deliver(JNIEnv *env, jobject thiz, const std::string &text) {
 #define JNI(name) extern "C" JNIEXPORT
 #define FN(name) Java_com_samsung_android_offline_languagemodel_engine_sllm_SLLM_##name
 
+// Caller holds g_lock.
+static void unload_locked() {
+    for (auto &a : g_adapters) if (a.second) llama_adapter_lora_free(a.second);
+    g_adapters.clear();
+    if (g_ctx) llama_free(g_ctx);
+    if (g_model) llama_model_free(g_model);
+    g_ctx = nullptr; g_model = nullptr;
+}
+
+// Caller holds g_lock; g_dir and the cfg are already set.
+static int load_locked() {
+    if (g_ctx) return OK;
+    auto t0 = std::chrono::steady_clock::now();
+    llama_model_params mp = llama_model_default_params();
+    mp.n_gpu_layers = 0;
+    // Big-RAM targets read the weights into memory instead of mapping
+    // /system: a bound service's file pages are the first to go under
+    // memory pressure, and re-faulting them from flash costs seconds per
+    // token. Low-RAM targets map them so the pages stay reclaimable.
+    mp.load_mode = g_lowram ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
+    g_model = llama_model_load_from_file((g_dir + "/model.gguf").c_str(), mp);
+    if (!g_model) { LOGE("model load failed from %s", g_dir.c_str()); return INTERNAL; }
+    llama_context_params cp = llama_context_default_params();
+    cp.n_ctx = kCtx; cp.n_batch = kCtx; cp.n_ubatch = 128;
+    cp.n_threads = kThreads; cp.n_threads_batch = kThreads;
+    g_ctx = llama_init_from_model(g_model, cp);
+    if (!g_ctx) { LOGE("context init failed"); llama_model_free(g_model); g_model = nullptr; return INTERNAL; }
+    g_last = std::chrono::steady_clock::now();
+    long ms = (long)std::chrono::duration_cast<std::chrono::milliseconds>(g_last - t0).count();
+    std::string cg;
+    std::getline(std::ifstream("/proc/self/cpuset"), cg);
+    LOGI("ss_llm_1b loaded from %s in %ld ms, %zu LoRA routes, cpuset %s, %s", g_dir.c_str(), ms, g_cfg.size(),
+         cg.c_str(), g_lowram ? "low-RAM (mmap, idle unload)" : "resident");
+    return OK;
+}
+
+static void idle_loop() {
+    std::unique_lock<std::mutex> l(g_lock);
+    for (;;) {
+        if (!g_ctx) { g_idle_cv.wait(l); continue; }
+        auto due = g_last + std::chrono::milliseconds(kIdleMs);
+        if (g_idle_cv.wait_until(l, due) == std::cv_status::timeout
+                && g_ctx && std::chrono::steady_clock::now() >= g_last + std::chrono::milliseconds(kIdleMs)) {
+            unload_locked();
+            LOGI("ss_llm_1b unloaded after %ld s idle", kIdleMs / 1000);
+        }
+    }
+}
+
+// Caller holds g_lock. Reloads after an idle unload and marks the use.
+static bool ready_locked() {
+    if (!g_ctx && !g_dir.empty() && load_locked() != OK) return false;
+    g_last = std::chrono::steady_clock::now();
+    g_idle_cv.notify_all();
+    return g_ctx != nullptr;
+}
+
 JNI() jint JNICALL FN(nativeInit)(JNIEnv *env, jobject, jstring filesDir, jstring apkPath, jobject) {
     std::lock_guard<std::mutex> l(g_lock);
     if (g_ctx) return OK;
@@ -133,35 +216,21 @@ JNI() jint JNICALL FN(nativeInit)(JNIEnv *env, jobject, jstring filesDir, jstrin
     if (access((g_dir + "/model.gguf").c_str(), R_OK) != 0)
         g_dir = "/system/priv-app/OfflineLanguageModel_stub/sllm";
     load_cfg();
-    auto t0 = std::chrono::steady_clock::now();
     llama_backend_init();
-    llama_model_params mp = llama_model_default_params();
-    mp.n_gpu_layers = 0;
-    // Read the weights into memory instead of mapping /system: a bound
-    // service's file pages are the first to go under memory pressure, and
-    // re-faulting them from flash costs seconds per token.
-    mp.load_mode = LLAMA_LOAD_MODE_NONE;
-    g_model = llama_model_load_from_file((g_dir + "/model.gguf").c_str(), mp);
-    if (!g_model) { LOGE("model load failed from %s", g_dir.c_str()); return INTERNAL; }
-    llama_context_params cp = llama_context_default_params();
-    cp.n_ctx = kCtx; cp.n_batch = kCtx; cp.n_ubatch = 128;
-    cp.n_threads = kThreads; cp.n_threads_batch = kThreads;
-    g_ctx = llama_init_from_model(g_model, cp);
-    if (!g_ctx) { LOGE("context init failed"); llama_model_free(g_model); g_model = nullptr; return INTERNAL; }
-    long ms = (long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
-    std::string cg;
-    std::getline(std::ifstream("/proc/self/cpuset"), cg);
-    LOGI("ss_llm_1b loaded from %s in %ld ms, %zu LoRA routes, cpuset %s", g_dir.c_str(), ms, g_cfg.size(), cg.c_str());
-    return OK;
+    long kb = mem_total_kb();
+    g_lowram = kb > 0 && kb < kLowRamKb;
+    int r = load_locked();
+    if (r == OK && g_lowram && !g_idle_thread) {
+        g_idle_thread = true;
+        std::thread(idle_loop).detach();
+    }
+    return r;
 }
 
 JNI() void JNICALL FN(nativeDeInit)(JNIEnv *, jobject) {
     std::lock_guard<std::mutex> l(g_lock);
-    for (auto &a : g_adapters) if (a.second) llama_adapter_lora_free(a.second);
-    g_adapters.clear();
-    if (g_ctx) llama_free(g_ctx);
-    if (g_model) llama_model_free(g_model);
-    g_ctx = nullptr; g_model = nullptr;
+    unload_locked();
+    g_dir.clear();
 }
 
 JNI() void JNICALL FN(nativeCancel)(JNIEnv *, jobject) { g_cancel = true; }
@@ -170,13 +239,13 @@ JNI() jobject JNICALL FN(nativeGetPipelineStatsLog)(JNIEnv *, jobject) { return 
 
 JNI() jint JNICALL FN(nativeGetTokenCount)(JNIEnv *env, jobject, jstring text) {
     std::lock_guard<std::mutex> l(g_lock);
-    if (!g_model) return 0;
+    if (!ready_locked()) return 0;
     return (jint)tokenize(jstr(env, text)).size();
 }
 
 JNI() jint JNICALL FN(nativeInference)(JNIEnv *env, jobject thiz, jstring input, jstring task, jstring locale) {
     std::lock_guard<std::mutex> l(g_lock);
-    if (!g_ctx) return INTERNAL;
+    if (!ready_locked()) return INTERNAL;
     g_cancel = false;
     CpuPlan cpu;
     llama_set_n_threads(g_ctx, cpu.threads, cpu.threads);
@@ -207,6 +276,7 @@ JNI() jint JNICALL FN(nativeInference)(JNIEnv *env, jobject thiz, jstring input,
         if (llama_decode(g_ctx, llama_batch_get_one(&t, 1)) != 0) break;
     }
     llama_sampler_free(smp);
+    g_last = std::chrono::steady_clock::now();
     auto t2 = std::chrono::steady_clock::now();
     auto ms = [](auto a, auto b) { return (long)std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
     LOGI("%s/%s lora=%s cpus %s -> %d threads%s, prompt %zu tok %ld ms, gen %d tok %ld ms", op.c_str(),
