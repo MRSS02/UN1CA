@@ -34,11 +34,14 @@ public final class SamsungRecallInference {
             if(input==null||input.isEmpty()||input.length()>12000||Looper.myLooper()==Looper.getMainLooper())return "Unsafe";
             String output=request(context,input);
             RecallPrediction prediction=RecallPrediction.parse(input,output);
-            if(prediction==null){Log.i("RezossRecallInference","classification invalid_output outputPresent="+(output!=null));return "Unsafe";}
+            // No usable answer (Language Core can't produce the action JSON, the
+            // engine timed out, a non-V73 SoC): let Samsung's own classifier run
+            // instead of answering Unsafe, which silently killed every recall nudge.
+            if(prediction==null){Log.i("RezossRecallInference","classification invalid_output outputPresent="+(output!=null)+" -> stock");return null;}
             RecallSession.put(input,prediction,SystemClock.elapsedRealtime()+2000);
             Log.i("RezossRecallInference","classification="+prediction.action);
             return prediction.action;
-        }catch(Exception|LinkageError failure){Log.i("RezossRecallInference","classification unavailable");return "Unsafe";}
+        }catch(Exception|LinkageError failure){Log.i("RezossRecallInference","classification unavailable -> stock");return null;}
     }
     public static String parameters(String prompt){return RecallSession.consume(prompt,SystemClock.elapsedRealtime());}
     private static String request(Context context,String input)throws Exception {
