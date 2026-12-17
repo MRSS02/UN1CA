@@ -208,6 +208,7 @@ public final class PromptFit {
         if (t.isEmpty()) return out;
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
+        t = direct(t);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -265,6 +266,18 @@ public final class PromptFit {
         StringBuilder b = new StringBuilder();
         for (String k : keep) { if (b.length() > 0) b.append(' '); b.append(k); }
         return b.toString();
+    }
+
+    /**
+     * State the fact instead of describing the notification:
+     * "새 트윗을 올렸다는 알림이다." -> "새 트윗을 올렸다.",
+     * "26일까지라는 안내다." -> "26일까지다.".
+     */
+    static String direct(String t) {
+        String kinds = "(알림|안내|메시지|문자|메일|소식|공지|내용|연락)";
+        return t.replaceAll("다는 " + kinds + "(이)?다(?=[.!]|$)", "다")
+                .replaceAll("(?<=[가-힣0-9])(이)?라는 " + kinds + "(이)?다(?=[.!]|$)", "다")
+                .replaceAll("다는 " + kinds + "(을|를|이|가) (받았|왔|보냈)다", "다");
     }
 
     private static String body(String prompt) {
