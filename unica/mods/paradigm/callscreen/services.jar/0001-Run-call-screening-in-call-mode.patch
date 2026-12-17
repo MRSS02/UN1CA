@@ -2,32 +2,32 @@ AUTHOR ssch71
 
 --- a/smali/com/android/server/audio/AudioService.smali
 +++ b/smali/com/android/server/audio/AudioService.smali
-@@ -54076,16 +54076,22 @@
+@@ -37376,17 +37376,21 @@
  
- .method public final setMode(ILandroid/os/IBinder;Ljava/lang/String;)V
-     .locals 22
+     invoke-virtual {v3, v6, v4}, Lcom/samsung/android/server/audio/MicModeManager;->updateAudioMode(ILjava/lang/String;)V
  
-     move-object/from16 v1, p0
+     :cond_c
+     iget-object v3, v0, Lcom/android/server/audio/AudioService;->mAudioSystem:Lcom/android/server/audio/AudioSystemAdapter;
  
-     move/from16 v0, p1
+     invoke-virtual {v3}, Lcom/android/server/audio/AudioSystemAdapter;->invalidateRoutingCache()V
  
-+    iget-object v2, v1, Lcom/android/server/audio/AudioService;->mContext:Landroid/content/Context;
+-    invoke-static {v6, v13}, Landroid/media/AudioSystem;->setPhoneState(II)I
++    invoke-static {v6}, Lio/mesalabs/rezoss/audio/ScreeningMode;->hal(I)I
 +
-+    invoke-static {v2, v0}, Lio/mesalabs/rezoss/audio/ScreeningMode;->map(Landroid/content/Context;I)I
++    move-result v3
 +
-+    move-result v0
-+
-     invoke-static {}, Landroid/os/Binder;->getCallingPid()I
++    invoke-static {v3, v13}, Landroid/media/AudioSystem;->setPhoneState(II)I
  
-     move-result v4
+     move-result v3
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
  
-     invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+     invoke-static/range {v18 .. v19}, Landroid/os/Binder;->restoreCallingIdentity(J)V
  
-     move-result v5
- 
+     if-eqz v3, :cond_10
 --- /dev/null
 +++ b/smali_classes2/io/mesalabs/rezoss/audio/ScreeningMode.smali
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,88 @@
 +.class public final Lio/mesalabs/rezoss/audio/ScreeningMode;
 +.super Ljava/lang/Object;
 +.source "ScreeningMode.java"
@@ -35,10 +35,12 @@ AUTHOR ssch71
 +# Call screening on HALs that open the modem voice path only in IN_CALL
 +# (legacy kona HAL, PAL on kalama): MODE_CALL_SCREENING sets up the patches
 +# but no audio flows, so the caller never hears the greeting and the
-+# transcriber gets silence. Text call works the same way in IN_CALL, so run
-+# screening in IN_CALL with the microphone muted until the mode changes.
-+# settings global rezoss_screening_incall=0 restores the stock mode,
-+# rezoss_screening_mute_mic=0 keeps the microphone open.
++# transcriber gets silence. Text call works in IN_CALL on the same devices.
++# Only the phone state handed to the audio policy/HAL changes: apps still
++# see MODE_CALL_SCREENING (the screening UI aborts on any other mode).
++# The microphone is muted while screening runs as IN_CALL.
++# setprop persist.rezoss.screening_incall false restores the stock state,
++# persist.rezoss.screening_mute_mic false keeps the microphone open.
 +
 +.field private static sMuted:Z
 +
@@ -51,88 +53,48 @@ AUTHOR ssch71
 +    return-void
 +.end method
 +
-+.method private static setting(Landroid/content/Context;Ljava/lang/String;)Z
-+    .registers 6
-+
-+    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
-+
-+    move-result-wide v0
-+
-+    const/4 v2, 0x1
-+
-+    :try_start
-+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-+
-+    move-result-object v3
-+
-+    invoke-static {v3, p1, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
-+
-+    move-result v2
-+    :try_end
-+    .catch Ljava/lang/Exception; {:try_start .. :try_end} :catch
-+
-+    goto :done
-+
-+    :catch
-+    move-exception v3
-+
-+    const/4 v2, 0x1
-+
-+    :done
-+    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
-+
-+    if-eqz v2, :off
-+
-+    const/4 v2, 0x1
-+
-+    :off
-+    return v2
-+.end method
-+
-+.method public static map(Landroid/content/Context;I)I
-+    .registers 5
++.method public static hal(I)I
++    .registers 4
 +
 +    const/4 v0, 0x4
 +
-+    if-ne p1, v0, :not_screening
++    if-ne p0, v0, :not_screening
 +
-+    if-eqz p0, :keep
++    const-string v0, "persist.rezoss.screening_incall"
 +
-+    const-string v0, "rezoss_screening_incall"
++    const/4 v1, 0x1
 +
-+    invoke-static {p0, v0}, Lio/mesalabs/rezoss/audio/ScreeningMode;->setting(Landroid/content/Context;Ljava/lang/String;)Z
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
 +
 +    move-result v0
 +
 +    if-eqz v0, :keep
 +
-+    const-string v0, "rezoss_screening_mute_mic"
++    const-string v0, "persist.rezoss.screening_mute_mic"
 +
-+    invoke-static {p0, v0}, Lio/mesalabs/rezoss/audio/ScreeningMode;->setting(Landroid/content/Context;Ljava/lang/String;)Z
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
 +
 +    move-result v0
 +
 +    if-eqz v0, :mapped
-+
-+    const/4 v1, 0x1
 +
 +    invoke-static {v1}, Landroid/media/AudioSystem;->muteMicrophone(Z)I
 +
 +    sput-boolean v1, Lio/mesalabs/rezoss/audio/ScreeningMode;->sMuted:Z
 +
 +    :mapped
-+    const-string v1, "RezossScreening"
++    const-string v0, "RezossScreening"
 +
-+    const-string v2, "MODE_CALL_SCREENING -> MODE_IN_CALL"
++    const-string v1, "phone state MODE_CALL_SCREENING -> MODE_IN_CALL"
 +
-+    invoke-static {v1, v2}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v0, v1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
 +    const/4 v0, 0x2
 +
 +    return v0
 +
 +    :keep
-+    return p1
++    return p0
 +
 +    :not_screening
 +    sget-boolean v0, Lio/mesalabs/rezoss/audio/ScreeningMode;->sMuted:Z
@@ -152,5 +114,5 @@ AUTHOR ssch71
 +    invoke-static {v1, v2}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
 +    :done
-+    return p1
++    return p0
 +.end method
