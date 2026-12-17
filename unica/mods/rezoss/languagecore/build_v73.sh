@@ -386,6 +386,12 @@ sub(f'{C}->TASK_SUMMARIZE:Ljava/lang/String;\n\n    goto :goto_0',
 m = re.search(r'(    packed-switch p2, :pswitch_data_0\n\n)    invoke-virtual \{p1\}, Ljava/lang/Object;->toString\(\)Ljava/lang/String;\n\n    move-result-object p0\n', s)
 assert m, 'SLLM.getNativeType: default branch'
 s = s[:m.start()] + m.group(1) + f'    iget-object p0, p0, {C}->TASK_SUGGESTION:Ljava/lang/String;\n' + s[m.end():]
+# Group chat digests run the engine again per speaker from PromptFit.fixSummary;
+# hand it the engine, the request types and the prompt template on entry.
+m = '.method public final inference(Ljava/lang/String;Lcom/samsung/android/offline/languagemodel/data/Type;Lcom/samsung/android/offline/languagemodel/data/LanguageType;)Lcom/samsung/android/offline/languagemodel/data/OnDeviceEngineResult;\n    .locals 9\n'
+assert s.count(m) == 1, 'SLLM.inference entry'
+s = s.replace(m, m + ('\n    invoke-static {p0, p1, p2, p3}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
+                      '->engine(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V\n'))
 open(p, 'w').write(s)
 PY
 # AiCore sends screen-off notification summaries as "action_point_summary",

@@ -548,8 +548,10 @@ public final class PromptFit {
             if (digest != null) {
                 // The model only gets a placeholder; fixSummary answers with the digest.
                 String id = Long.toString(System.nanoTime(), 36);
-                if (DIGESTS.size() > 32) DIGESTS.clear();
+                if (DIGESTS.size() > 32) { DIGESTS.clear(); DIGEST_RAW.clear(); }
                 DIGESTS.put(id, digest);
+                List<String[]> raw = LAST_RAW.get();
+                if (raw != null) DIGEST_RAW.put(id, raw);
                 text = DIGEST_MARK + id;
             }
             return json.substring(0, q) + quote(text) + json.substring(end[0]);
@@ -564,6 +566,9 @@ public final class PromptFit {
     private static final String DIGEST_MARK = "RZDIGEST:";
     private static final java.util.Map<String, String> DIGESTS =
             new java.util.concurrent.ConcurrentHashMap<String, String>();
+    private static final java.util.Map<String, List<String[]>> DIGEST_RAW =
+            new java.util.concurrent.ConcurrentHashMap<String, List<String[]>>();
+    private static final ThreadLocal<List<String[]>> LAST_RAW = new ThreadLocal<List<String[]>>();
     private static final int DIGEST_SPEAKERS = 4, DIGEST_LINES = 1, DIGEST_CHARS = 22;
 
     static String takeDigest(String prompt) {
@@ -571,7 +576,88 @@ public final class PromptFit {
         if (m < 0) return null;
         int e = m + DIGEST_MARK.length();
         while (e < prompt.length() && Character.isLetterOrDigit(prompt.charAt(e))) e++;
-        return DIGESTS.remove(prompt.substring(m + DIGEST_MARK.length(), e));
+        String id = prompt.substring(m + DIGEST_MARK.length(), e);
+        String extractive = DIGESTS.remove(id);
+        List<String[]> raw = DIGEST_RAW.remove(id);
+        if (extractive == null || raw == null) return extractive;
+        String two = speakerPass(raw, extractive);
+        return two != null ? two : extractive;
+    }
+
+    /*
+     * Second pass for group chats: summarize each of the busiest speakers on
+     * their own (the model can't mix people up when it sees one at a time) by
+     * running the engine again from here, with the prompt template of the
+     * current request. A time budget keeps slow CPU devices from hitting the
+     * caller's timeout: once it is spent, the rest keep their extractive line.
+     */
+    private static final long SPEAKER_BUDGET_MS = 5000;
+    private static final int SPEAKER_MAX = 3;
+    private static volatile Object sEngine, sType, sLang;
+    private static volatile String sTemplate;
+
+    /** SLLM.inference() entry hook: remember the engine and the digest prompt template. */
+    public static void engine(Object engine, String input, Object type, Object lang) {
+        try {
+            if (input == null || input.indexOf(DIGEST_MARK) < 0) return;
+            sEngine = engine; sType = type; sLang = lang;
+            sTemplate = input.replaceAll(DIGEST_MARK + "[0-9a-z]+", "\u0000");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** The 1B model shortens nicknames ("세틀리에" -> "세틀리가"); put the real one back. */
+    static String fixName(String one, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\S+?)(이|가|은|는|께서)\\s").matcher(one);
+        if (!m.find() || m.group(1).equals(name) || name.isEmpty() || m.group(1).charAt(0) != name.charAt(0)) return one;
+        char last = name.charAt(name.length() - 1);
+        boolean jong = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 != 0;
+        String p = m.group(2);
+        if (p.equals("이") || p.equals("가")) p = jong ? "이" : "가";
+        else if (p.equals("은") || p.equals("는")) p = jong ? "은" : "는";
+        return name + p + " " + one.substring(m.end());
+    }
+
+    static String speakerPass(List<String[]> raw, String extractive) {
+        Object eng = sEngine, type = sType, lang = sLang;
+        String tmpl = sTemplate;
+        if (eng == null || type == null || lang == null || tmpl == null || tmpl.indexOf('\u0000') < 0) return null;
+        java.util.Map<String, String> line = new java.util.LinkedHashMap<String, String>();
+        for (String l : extractive.split("\n")) {
+            int c = l.indexOf(": ");
+            if (c > 0) line.put(l.substring(0, c), l);
+        }
+        try {
+            java.lang.reflect.Method inf = eng.getClass().getMethod("inference", String.class,
+                    ((Enum<?>) type).getDeclaringClass(), ((Enum<?>) lang).getDeclaringClass());
+            long t0 = System.currentTimeMillis();
+            int done = 0;
+            for (String[] sp : raw) {
+                if (done >= SPEAKER_MAX || System.currentTimeMillis() - t0 > SPEAKER_BUDGET_MS) break;
+                StringBuilder in = new StringBuilder();
+                for (int i = 1; i < sp.length; i++) in.append(sp[0]).append(": ").append(sp[i]).append('\n');
+                String prompt = tmpl.replace("\u0000", in.toString().trim());
+                Object res = inf.invoke(eng, prompt, type, lang);
+                String out = res == null ? null : (String) call(res, "getResponse");
+                if (out == null || out.trim().isEmpty()) continue;
+                String one = direct(grounded(stripClaims(stripInvented(out, prompt), prompt).trim(), prompt));
+                one = one.split("\n")[0].trim();
+                if (one.isEmpty()) continue;
+                one = fixName(one, sp[0]);
+                line.put(sp[0], one.contains(sp[0]) ? one : sp[0] + ": " + one);
+                done++;
+            }
+            android.util.Log.i("RezossPromptFit", "group digest: " + done + "/" + raw.size() + " speakers by model in "
+                    + (System.currentTimeMillis() - t0) + " ms");
+            if (done == 0) return null;
+        } catch (Throwable t) {
+            android.util.Log.w("RezossPromptFit", "group digest model pass failed: " + t);
+            return null;
+        }
+        StringBuilder b = new StringBuilder();
+        for (String v : line.values()) { if (b.length() > 0) b.append('\n'); b.append(v); }
+        for (String l : extractive.split("\n")) if (l.startsWith("외 ")) b.append('\n').append(l);
+        return b.toString();
     }
 
     private static boolean filler(String t) {
@@ -582,6 +668,7 @@ public final class PromptFit {
     }
 
     static String groupDigest(List<String> lines) {
+        LAST_RAW.remove();
         List<String> names = new ArrayList<String>();
         java.util.Map<String, List<String>> said = new java.util.HashMap<String, List<String>>();
         java.util.Map<String, Integer> count = new java.util.HashMap<String, Integer>();
@@ -593,6 +680,8 @@ public final class PromptFit {
             else if (last != null) { who = last; t = l.trim(); }      // continuation of a message
             else continue;
             last = who;
+            // open-chat bots (오픈채팅봇, 방장봇 ...) post rules, not conversation
+            if (who.matches("(?i).*(봇|bot)")) continue;
             if (!said.containsKey(who)) { names.add(who); said.put(who, new ArrayList<String>()); count.put(who, 0); }
             count.put(who, count.get(who) + 1);
             if (t.startsWith("샵검색: ")) t = t.substring(5).trim() + " 공유";
@@ -608,6 +697,20 @@ public final class PromptFit {
         List<String> top = new ArrayList<String>(talkers);
         java.util.Collections.sort(top, (a, b) -> said.get(b).size() - said.get(a).size());
         top = top.subList(0, Math.min(DIGEST_SPEAKERS, top.size()));
+        List<String[]> raw = new ArrayList<String[]>();
+        for (String n : talkers) {
+            if (!top.contains(n)) continue;
+            List<String> msgs = said.get(n);
+            List<String> recent = msgs.subList(Math.max(0, msgs.size() - 3), msgs.size());
+            String[] sp = new String[recent.size() + 1];
+            sp[0] = n;
+            for (int i = 0; i < recent.size(); i++) {
+                String m = recent.get(i);
+                sp[i + 1] = m.length() > 80 ? m.substring(0, 80) : m;
+            }
+            raw.add(sp);
+        }
+        LAST_RAW.set(raw);
         StringBuilder b = new StringBuilder();
         for (String n : talkers) {
             if (!top.contains(n)) continue;
