@@ -149,6 +149,36 @@ jobs:
       - name: Build ROM
         run: ./scripts/make_rom.sh
 
+      - name: Collect Bluetooth APEX on failure
+        if: failure()
+        run: |
+          mkdir -p bt-debug
+          find out -type f \( -name "com.android.bt*.apex" -o -name "com.android.bt*.capex" -o -name "libbluetooth_jni.so" \) 2>/dev/null |
+          while read -r f; do
+            cp "$f" "bt-debug/$(echo "${f#out/}" | tr / _)"
+          done
+          for a in bt-debug/*.apex bt-debug/*.capex; do
+            [ -f "$a" ] || continue
+            d="${a%.*}_x"; mkdir -p "$d"
+            unzip -o -q "$a" -d "$d" || continue
+            if [ -f "$d/original_apex" ]; then
+              unzip -o -q "$d/original_apex" apex_payload.img -d "$d" || true
+            fi
+            if [ -f "$d/apex_payload.img" ]; then
+              debugfs -R "rdump /lib64 $d" "$d/apex_payload.img" 2> /dev/null || true
+            fi
+            rm -f "$d/apex_payload.img" "$d/original_apex"
+          done
+          find bt-debug -name "*bluetooth_jni*" -exec sha256sum {} +
+
+      - name: Upload Bluetooth APEX on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-debug-${{ matrix.target }}
+          path: bt-debug/
+          if-no-files-found: warn
+
       - name: Upload to GoFile
         id: gofile
         continue-on-error: true
