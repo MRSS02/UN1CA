@@ -248,10 +248,11 @@ PY
 # it, pt); lora_rezoss_base.bin, an all-zero LoRA, is kept for any other.
 echo "- Pointing the health operation at the summary LoRA"
 python3 - "$IN" ctx_info.json "$WORK/lora_rezoss_base.bin" <(unzip -p "$IN" assets/ssgen/data/lora_config.json) "$WORK/lora_config.json" \
-    "$HERE/lora/summary_v14.npz" "$WORK/lora_rezoss_summary.bin" <<'PY'
+    "$HERE/lora/summary_v14.npz" "$WORK/lora_rezoss_summary.bin" \
+    "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" <<'PY'
 import sys, json, re, struct, zipfile
 import numpy as np
-src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum = sys.argv[1:8]
+src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec = sys.argv[1:10]
 z = zipfile.ZipFile(src_apk)
 b = bytearray(z.read('assets/ssgen/models/lora_flatbuffer_ko_v0_12_smartreply_rel_expdt_1107.bin'))
 g = json.load(open(ctx_info))['info']['graphs'][0]['info']['graphInputs']
@@ -267,13 +268,17 @@ root = u32(0); vec = ref(root + table(root)[0]); n = 0
 tensors = []
 for k in range(u32(vec)):
     t = ref(vec + 4 + 4 * k); fo = table(t); tensors.append((s(t + fo[0]), ref(t + fo[2])))
-summ = bytearray(b); q = np.load(sum_npz); ns = 0
-for name, d in tensors:
-    if name not in q.files: continue
-    u = q[name].astype('<u2').ravel(); assert u.size * 2 == u32(d), name
-    summ[d + 4:d + 4 + u.size * 2] = u.tobytes(); ns += 1
-assert ns == len(q.files) == 8 * 28, ns
-open(out_sum, 'wb').write(summ)
+def put(npz, out):
+    buf = bytearray(b); q = np.load(npz); k = 0
+    for name, d in tensors:
+        if name not in q.files: continue
+        u = q[name].astype('<u2').ravel(); assert u.size * 2 == u32(d), name
+        buf[d + 4:d + 4 + u.size * 2] = u.tobytes(); k += 1
+    assert k == len(q.files) == 8 * 28, k
+    open(out, 'wb').write(buf)
+    return k
+ns = put(sum_npz, out_sum)
+nr = put(rec_npz, out_rec)
 for name, d in tensors:
     m = re.match(r'([qkvo])_lora_d_(\d+)_B$', name)
     if not m: continue
@@ -287,8 +292,12 @@ cfg = json.load(open(cfg_in, encoding='utf-8'))
 assert set(cfg['health']) == set(cfg['smart_reply'])
 SUM = {'ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'it', 'pt'}
 cfg['health'] = {l: 'lora_rezoss_summary.bin' if l in SUM else 'lora_rezoss_base.bin' for l in cfg['health']}
+# Now Nudge recall (PromptFit.recallRequest) runs on the extraction_schedule
+# slot; nothing on these devices sends that type otherwise.
+cfg['extraction_schedule'] = {l: 'lora_rezoss_recall.bin' for l in cfg['extraction_schedule']}
 json.dump(cfg, open(cfg_out, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'  "health": summary LoRA ({ns} tensors) for', ', '.join(sorted(SUM & set(cfg['health']))))
+print(f'  "extraction_schedule": recall LoRA ({nr} tensors)')
 PY
 
 # CPU: every LoRA lora_config.json routes to becomes a GGUF adapter next to the
@@ -396,7 +405,7 @@ PY
 # directory once and only recopies when the saved model version changes, so a
 # phone that ever ran the stock 2.0.00.04 kept the stock LoRA mapping. Tag the
 # version with the patched data so every changed build refreshes the copy.
-DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" | sha256sum | cut -c1-10)
+DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" | sha256sum | cut -c1-10)
 python3 - dex/src/smali/com/samsung/android/offline/languagemodel/engine/sllm/SLLMUtil.smali "$DATA_TAG" <<'PY'
 import sys
 p, tag = sys.argv[1:3]; s = open(p).read()
@@ -489,6 +498,7 @@ add = {'lib/arm64-v8a/libQnnHtpV73Stub.so': A / 'libQnnHtpV73Stub.so',
        'lib/arm64-v8a/libQnnSysRl.so': work / 'libQnnSysRl.so',
        'assets/ssgen/models/lora_rezoss_base.bin': work / 'lora_rezoss_base.bin',
        'assets/ssgen/models/lora_rezoss_summary.bin': work / 'lora_rezoss_summary.bin',
+       'assets/ssgen/models/lora_rezoss_recall.bin': work / 'lora_rezoss_recall.bin',
        'assets/ssgen/libs/libQnnHtpV73Skel.so': sdk / 'lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so'}
 drop = ()
 if backend == 'cpu':

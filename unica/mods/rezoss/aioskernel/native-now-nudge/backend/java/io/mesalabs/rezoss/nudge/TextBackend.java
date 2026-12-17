@@ -278,11 +278,20 @@ public final class TextBackend {
         if("default".equals(api.route(false))){
             // Language Core can't write the action JSON; extract the fields instead.
             // No match fails the request so SSCO falls back to Samsung's classifier.
-            String rule=RecallRules.extract(PromptAdapter.latestIncoming(input,true));
-            if(rule==null){Log.i(TAG,"recall rules=none");throw new IOException("recall_no_rule");}
-            String output=ActionContract.output(rule);
+            // Rules first (exact copies, a few ms); otherwise the recall LoRA on
+            // Language Core ("RZRECALL", see PromptFit.recallRequest). A failure
+            // still hands the message to Samsung's classifier.
+            String message=PromptAdapter.latestIncoming(input,true);
+            String rule=RecallRules.extract(message);
+            if(rule!=null){
+                String output=ActionContract.output(rule);
+                int tab=output.indexOf('\t');
+                Log.i(TAG,"recall rules wireAction="+(tab<0?"invalid":output.substring(0,tab)));
+                return output;
+            }
+            String output=generateControlled("RZRECALL\n\n"+message.replace("\n\n","\n"),false,true,control);
             int tab=output.indexOf('\t');
-            Log.i(TAG,"recall rules wireAction="+(tab<0?"invalid":output.substring(0,tab)));
+            Log.i(TAG,"recall lora wireAction="+(tab<0?"invalid":output.substring(0,tab)));
             return output;
         }
         String output=generateControlled(recallPrompt(input),false,true,control);

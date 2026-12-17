@@ -43,6 +43,11 @@ final class RecallRules {
             "(?i)[가-힣A-Za-z0-9]*(?:약속|회의|미팅|모임|회식|점심|저녁|식사|진료|예약|면접|수업|시험|상담|발표|파티|생일|결혼식|돌잔치|병원|치과|만나|보자|봬|뵙|일정)[가-힣]{0,3}"
             + "|\\b(?:meeting|lunch|dinner|appointment|interview|party|class|exam|call|coffee|birthday)\\b");
     private static final Pattern REMIND = Pattern.compile("(?i)잊지\\s*말고|까먹지\\s*말고|잊지\\s*마|기억해\\s*둬|챙겨|리마인드|알림\\s*설정|remind me( to)?|don'?t forget( to)?");
+    // Stock (e1s/m1s) offers "View Calendar" for "오후 3시에 회의있어": a plan the
+    // sender only mentions. Creating an event is for plans being made or confirmed.
+    private static final Pattern CREATE = Pattern.compile(
+            "(?i)(먹|보|만나|가|놀|하|잡|정하)자|할래|합시다|잡았|잡혔|정했|정하자|예약\\s*(되었|됐|완료|확정)|확정|등록\\s*(해|부탁)|일정\\s*추가"
+            + "|let'?s|schedule|book(ed)?|confirmed|set up|put it on");
     private static final Pattern VIEW_CAL = Pattern.compile("(?i)일정\\s*(확인|봐|알려|있어|있나|어때)|시간\\s*(돼|되니|되나|괜찮|있어)|check (my |your )?(calendar|schedule)|are you free");
 
     /** The model-style JSON for the latest incoming message, or null. */
@@ -77,13 +82,14 @@ final class RecallRules {
                 String title = null;
                 // a meal word is usually just the time ("저녁 7시"); prefer a real event noun
                 while (ev.find()) {
-                    String t = ev.group().trim().replaceAll("(입니다|이에요|예요|이야|이요|있어요|있어|해요|요|은|는|이|가|을|를|에|도)$", "");
+                    String t = ev.group().trim().replaceAll("(하자|할래|합시다|입니다|이에요|예요|이야|이요|있어요|있어|해요|요|은|는|이|가|을|를|에|도)$", "");
                     if (t.length() < 2) continue;
                     boolean meal = t.matches("(?i)(점심|저녁|식사|lunch|dinner)");
                     if (title == null || (!meal && title.matches("(?i)(점심|저녁|식사|lunch|dinner)"))) title = t;
                     if (!meal) break;
                 }
                 if (title != null) {
+                    if (!CREATE.matcher(m).find()) return json("View Calendar", "start", when);
                     if (title.length() > 40) title = title.substring(0, 40).trim();
                     return new JSONObject().put("action", "Create Calendar").put("type", "event")
                             .put("title", title).put("start", when).toString();

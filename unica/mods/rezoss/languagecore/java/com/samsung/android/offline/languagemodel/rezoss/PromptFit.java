@@ -369,6 +369,7 @@ public final class PromptFit {
             "ko", "en", "zh", "ja", "es", "fr", "de", "it", "pt"));
 
     public static String fixRequest(String json) {
+        if (json != null && json.indexOf(RECALL_TASK) >= 0) return recallRequest(json);
         if (json != null && json.indexOf(REPLY_TASK) >= 0) return replyRequest(json);
         if (json == null || json.indexOf("action_point_summary") < 0) return json;
         String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
@@ -380,6 +381,39 @@ public final class PromptFit {
         out = unwrapContent(out);
         android.util.Log.i("RezossPromptFit", "action_point_summary -> summarize (" + sys + "): " + json);
         return out;
+    }
+
+    /*
+     * Now Nudge recall (aioskernelservice, when its rules find nothing) sends
+     * generic "RZRECALL" + the latest message. Run it on the extraction_schedule
+     * slot, which now carries the recall LoRA (lora/recall_v1.npz), with the
+     * exact prompt it was trained on. The answer is one line of action JSON.
+     */
+    static final String RECALL_TASK = "RZRECALL";
+    static final String RECALL_PROMPT = "[{<(Task)>}]\n메시지에서 실행할 동작 하나를 JSON으로 뽑는다.\n\n[{<(Input)>}]\n";
+    static final String RECALL_OUT = "\n\n[{<(Action)>}]\n";
+
+    static String recallRequest(String json) {
+        try {
+            int k = json.indexOf("\"content\"");
+            if (k < 0) return json;
+            int q = json.indexOf('"', json.indexOf(':', k + 9));
+            String content = readString(json, q, new int[1]);
+            int a = content.indexOf("[{<(Input)>}]");
+            if (a < 0) return json;
+            int b = content.indexOf("[{<(", a + 13);
+            String msg = content.substring(a + 13, b > a ? b : content.length()).trim();
+            if (msg.isEmpty()) return json;
+            if (msg.length() > 600) msg = msg.substring(msg.length() - 600);
+            String app = "aioskernelservice";
+            java.util.regex.Matcher r = java.util.regex.Pattern.compile("\"requestedApp\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+            if (r.find()) app = r.group(1);
+            android.util.Log.i("RezossPromptFit", "recall generic -> extraction_schedule (" + msg.length() + " chars)");
+            return "{\"content\":" + quote(RECALL_PROMPT + msg + RECALL_OUT) + ",\"lang\":\"ko\",\"requestedApp\":\""
+                    + app + "\",\"type\":\"extraction_schedule\"}";
+        } catch (Throwable t) {
+            return json;
+        }
     }
 
     /*
