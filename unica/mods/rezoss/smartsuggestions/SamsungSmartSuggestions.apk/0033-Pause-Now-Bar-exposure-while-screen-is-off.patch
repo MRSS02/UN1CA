@@ -6,8 +6,8 @@ before the first wake. Skip the decrement while PowerManager.isInteractive()
 is false so the 60 minutes are counted only while the screen is on.
 Requires 0032 (io.mesalabs.rezoss.nowbrief.BriefSchedule.isInteractive).
 
---- a/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
 @@ -894,6 +894,12 @@
      goto :goto_0
  

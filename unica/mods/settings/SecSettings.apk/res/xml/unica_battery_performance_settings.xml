@@ -12,4 +12,9 @@
     </SecPreference>
     <SecPreferenceCategory android:key="unica_dash_battery_thermal" android:title="@string/unica_dash_cat_thermal" />
     <SecSwitchPreference android:title="@string/unica_relax_sdhms_title" android:key="unica_relax_sdhms" android:persistent="false" android:summary="@string/unica_relax_sdhms_checking" settings:controller="io.mesalabs.unica.thermal.RelaxSdhmsPreferenceController" />
+    <SecPreferenceCategory android:key="unica_dash_battery_standby" android:title="@string/unica_dash_cat_standby" />
+    <SecSwitchPreferenceScreen android:title="@string/unica_anti_doze_title" android:key="unica_anti_doze" android:persistent="false" settings:controller="io.mesalabs.unica.antidoze.AntiDozePreferenceController">
+        <intent android:targetPackage="com.android.settings" android:targetClass="io.mesalabs.unica.antidoze.AntiDozeAppsActivity" />
+    </SecSwitchPreferenceScreen>
+    <SeslPreferenceCaption android:title="@string/unica_anti_doze_caption" android:key="unica_anti_doze_caption" />
 </PreferenceScreen>

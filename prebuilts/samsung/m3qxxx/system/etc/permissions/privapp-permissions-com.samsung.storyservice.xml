@@ -32,7 +32,7 @@ applications that come with the platform
         <permission name="android.permission.ACCESS_MEDIA_LOCATION" />
         <permission name="com.samsung.android.permission.SEM_MEDIA_CONTENTS" />
         <permission name="com.samsung.android.permission.POST_NOTIFICATIONS" />
-        <!-- S26U One UI 9.5 StoryService 12.5.42 additions; S23U 9.0 entries kept. -->
+        <!-- S26U One UI 9.5 StoryService 12.5.42+ additions (verified vs 12.5.47); S23U 9.0 entries kept. -->
         <permission name="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.QUERY_USERS" />

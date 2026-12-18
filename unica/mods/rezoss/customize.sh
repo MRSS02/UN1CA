@@ -46,15 +46,18 @@ for f in \
     "permissions/privapp-permissions-com.samsung.android.messaging.xml"; do
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
 done
-# S26U One UI 9.5 beta 2 (S948BXXU6ZZKU) user apps. Static framework-API checks
+# S26U One UI 9.5 beta 3 (S948BXXU7ZZLC) user apps. Static framework-API checks
 # against the S23U One UI 9.0 framework found no unguarded missing APIs; signers
 # and shared UIDs match stock. Dialer and Contacts share one codebase/version, so
 # they move together. The S26U oat/ files target another boot image: drop the
 # stock S23U oat/ and let ART compile the new APKs (baseline .prof is kept).
-LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, My Files and Bixby"
+# BixbyWakeup follows the 9.5 Bixby agent: same Samsung platform signer as stock
+# (android.uid.system), same 36 native libs, identical privapp/preinstalled XMLs;
+# adds Hi Bixby models for plPL/thTH/viVN.
+LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, My Files, Bixby and Bixby Wake-up"
 for f in "app/SamsungWeather" "priv-app/Routines" "priv-app/SamsungContacts" \
     "priv-app/SamsungContactsProvider" "priv-app/ContactsPicker" "priv-app/SecMyFiles2020" \
-    "priv-app/Bixby" "priv-app/SamsungDialer"; do
+    "priv-app/Bixby" "app/BixbyWakeup" "priv-app/SamsungDialer"; do
     if [ -d "$WORK_DIR/system/system/$f/oat" ]; then
         DELETE_FROM_WORK_DIR "system" "system/$f/oat"
     fi
@@ -86,8 +89,10 @@ EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes3.dex > \"$REZOSS_SMAR
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes15.dex > \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\""
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes16.dex > \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" AndroidManifest.xml > \"$REZOSS_SMARTSUGGESTIONS_TMP/AndroidManifest.xml\""
-EVAL "python3 \"$MODPATH/smartsuggestions/patch_contents_visibility_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\""
-EVAL "python3 \"$MODPATH/smartsuggestions/patch_now_nudge_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
+# SmartSuggestions 7.4.02.10 (9.5 beta 3) dex layout: CategorySpecKt/ContentsCategoryPolicy in
+# classes16, Rune in classes3, developer-mode settings in classes15 (all four are extracted above).
+EVAL "python3 \"$MODPATH/smartsuggestions/patch_contents_visibility_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
+EVAL "python3 \"$MODPATH/smartsuggestions/patch_now_nudge_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes3.dex\""
 EVAL "python3 \"$MODPATH/smartsuggestions/patch_smartsuggestions_dev_mode.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes12.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes3.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/AndroidManifest.xml\""
 EVAL "cp -a \"$REZOSS_SMARTSUGGESTIONS_APK\" \"$REZOSS_SMARTSUGGESTIONS_TMP/SamsungSmartSuggestions.apk\""
 EVAL "cd \"$REZOSS_SMARTSUGGESTIONS_TMP\" && zip -q -0 \"SamsungSmartSuggestions.apk\" classes12.dex classes3.dex classes15.dex classes16.dex AndroidManifest.xml"
@@ -154,6 +159,9 @@ if [[ "$UNICA_ENABLE_NATIVE_NOW_NUDGE" == "true" ]]; then
     # Distinguish repeated WhatsApp bubbles and reset chips for accepted new context.
     APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
         "$MODPATH/aioskernel/native-now-nudge/0016-Recognize-WhatsApp-bubble-identity-and-reset-stale-context.patch"
+    # AI_VER < 20271 caps the nudge action-type revision at 2, which drops Set Reminder.
+    APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+        "$MODPATH/aioskernel/native-now-nudge/0017-Allow-Set-Reminder-Now-Nudge-action.patch"
     # Primitive PCC chip transport is unverified; retain the stock ArrayList format.
     # Sender 0011 and HoneyBoard receiver 0006 are retained as .patch.disabled.
     EVAL "bash \"$MODPATH/aioskernel/native-now-nudge/build_client_helper.sh\" \"$APKTOOL_DIR/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk\"" || return 1
@@ -190,32 +198,32 @@ APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0029-Backport-private-interface-database-helper-calls.patch"
 LOG "- Patching SmartSuggestions Now Nudge experimental runtime gates"
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isAvailableAccount(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isOnNowNudgesInApp(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isNowNudgesSwitchOn(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
     'checkAutofillSupported()Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
     'checkKeyboardLocale()Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/policy/AutofillPolicyManager.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/policy/AutofillPolicyManager.smali" "return" \
     'isNudgeAllowed(Landroid/content/ComponentName;)Z' \
     'true' \
     > /dev/null

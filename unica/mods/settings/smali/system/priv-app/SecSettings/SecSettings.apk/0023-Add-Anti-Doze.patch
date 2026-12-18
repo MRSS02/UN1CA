@@ -1,0 +1,5858 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@local>
+Subject: [PATCH] Add Anti Doze switch and per-app list
+
+Generated from settings/antidoze/java by antidoze/build.sh.
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze$0.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze$0.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDoze$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDoze;"
++    method = "lambda$shell$0"
++    proto = "([Landroid/os/ParcelFileDescriptor;Ljava/io/ByteArrayOutputStream;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:[Landroid/os/ParcelFileDescriptor;
++
++.field public final synthetic f$1:Ljava/io/ByteArrayOutputStream;
++
++
++# direct methods
++.method public synthetic constructor <init>([Landroid/os/ParcelFileDescriptor;Ljava/io/ByteArrayOutputStream;)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDoze$0;->f$0:[Landroid/os/ParcelFileDescriptor;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDoze$0;->f$1:Ljava/io/ByteArrayOutputStream;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDoze$0;->f$0:[Landroid/os/ParcelFileDescriptor;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDoze$0;->f$1:Ljava/io/ByteArrayOutputStream;
++
++    invoke-static {v0, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->lambda$shell$0([Landroid/os/ParcelFileDescriptor;Ljava/io/ByteArrayOutputStream;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDoze.smali
+@@ -0,0 +1,1721 @@
++.class public final Lio/mesalabs/unica/antidoze/AntiDoze;
++.super Ljava/lang/Object;
++.source "AntiDoze.java"
++
++
++# static fields
++.field public static final KEY_ADDED:Ljava/lang/String; = "unica_anti_doze_added"
++
++.field public static final KEY_ENABLED:Ljava/lang/String; = "unica_anti_doze"
++
++.field public static final KEY_EXCLUDED:Ljava/lang/String; = "unica_anti_doze_excluded"
++
++.field public static final LOCK:Ljava/lang/Object;
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .registers 1
++
++    .line 35
++    new-instance v0, Ljava/lang/Object;
++
++    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
++
++    sput-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    return-void
++.end method
++
++.method private constructor <init>()V
++    .registers 1
++
++    .line 37
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method static allow(Ljava/lang/String;Z)V
++    .registers 5
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 93
++    if-eqz p1, :cond_5
++
++    const-string p1, "addPowerSaveWhitelistApp"
++
++    goto :goto_7
++
++    :cond_5
++    const-string p1, "removePowerSaveWhitelistApp"
++
++    :goto_7
++    const/4 v0, 0x1
++
++    new-array v0, v0, [Ljava/lang/Class;
++
++    const/4 v1, 0x0
++
++    const-class v2, Ljava/lang/String;
++
++    aput-object v2, v0, v1
++
++    filled-new-array {p0}, [Ljava/lang/Object;
++
++    move-result-object p0
++
++    invoke-static {p1, v0, p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->idle(Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    .line 95
++    return-void
++.end method
++
++.method public static apply(Landroid/content/Context;Z)Ljava/lang/String;
++    .registers 3
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 143
++    sget-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    monitor-enter v0
++
++    .line 144
++    if-eqz p1, :cond_a
++
++    :try_start_5
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->enable(Landroid/content/Context;)Ljava/lang/String;
++
++    move-result-object p0
++
++    goto :goto_e
++
++    :cond_a
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->disable(Landroid/content/Context;)Ljava/lang/String;
++
++    move-result-object p0
++
++    :goto_e
++    monitor-exit v0
++
++    return-object p0
++
++    .line 145
++    :catchall_10
++    move-exception p0
++
++    monitor-exit v0
++    :try_end_12
++    .catchall {:try_start_5 .. :try_end_12} :catchall_10
++
++    throw p0
++.end method
++
++.method public static choose(Landroid/content/Context;Ljava/lang/String;Z)V
++    .registers 7
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 182
++    sget-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    monitor-enter v0
++
++    .line 183
++    :try_start_3
++    const-string v1, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    const-string v2, "unica_anti_doze_added"
++
++    invoke-static {p0, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v2
++
++    .line 184
++    if-eqz p2, :cond_15
++
++    invoke-interface {v1, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    goto :goto_18
++
++    :cond_15
++    invoke-interface {v1, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    .line 185
++    :goto_18
++    const-string v3, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v3, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 186
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_25
++
++    monitor-exit v0
++
++    return-void
++
++    .line 187
++    :cond_25
++    if-eqz p2, :cond_3b
++
++    .line 188
++    const-string p2, "getFullPowerWhitelist"
++
++    invoke-static {p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object p2
++
++    invoke-interface {p2, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result p2
++
++    if-nez p2, :cond_45
++
++    const/4 p2, 0x1
++
++    invoke-static {p1, p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->allow(Ljava/lang/String;Z)V
++
++    invoke-interface {v2, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    goto :goto_45
++
++    .line 189
++    :cond_3b
++    invoke-interface {v2, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    move-result p2
++
++    if-eqz p2, :cond_45
++
++    .line 190
++    const/4 p2, 0x0
++
++    invoke-static {p1, p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->allow(Ljava/lang/String;Z)V
++
++    .line 192
++    :cond_45
++    :goto_45
++    const-string p1, "unica_anti_doze_added"
++
++    invoke-static {p0, p1, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 193
++    monitor-exit v0
++
++    .line 194
++    return-void
++
++    .line 193
++    :catchall_4c
++    move-exception p0
++
++    monitor-exit v0
++    :try_end_4e
++    .catchall {:try_start_3 .. :try_end_4e} :catchall_4c
++
++    throw p0
++.end method
++
++.method private static deviceIdle()Landroid/os/IBinder;
++    .registers 4
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 75
++    const-string v0, "android.os.ServiceManager"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const/4 v1, 0x1
++
++    new-array v1, v1, [Ljava/lang/Class;
++
++    const/4 v2, 0x0
++
++    const-class v3, Ljava/lang/String;
++
++    aput-object v3, v1, v2
++
++    .line 76
++    const-string v2, "getService"
++
++    invoke-virtual {v0, v2, v1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    const-string v1, "deviceidle"
++
++    filled-new-array {v1}, [Ljava/lang/Object;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/os/IBinder;
++
++    .line 77
++    if-eqz v0, :cond_24
++
++    .line 78
++    return-object v0
++
++    .line 77
++    :cond_24
++    new-instance v0, Ljava/lang/IllegalStateException;
++
++    const-string v1, "deviceidle service is unavailable"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++.end method
++
++.method private static disable(Landroid/content/Context;)Ljava/lang/String;
++    .registers 7
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 167
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_anti_doze"
++
++    const-string v2, "0"
++
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Global;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_81
++
++    .line 169
++    const-string v0, "unica_anti_doze_added"
++
++    invoke-static {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    new-instance v2, Ljava/util/TreeSet;
++
++    invoke-direct {v2}, Ljava/util/TreeSet;-><init>()V
++
++    .line 170
++    const-string v3, "getSystemPowerWhitelist"
++
++    invoke-static {v3}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v3
++
++    .line 171
++    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
++
++    move-result-object v1
++
++    :goto_23
++    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_40
++
++    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v4
++
++    check-cast v4, Ljava/lang/String;
++
++    .line 172
++    invoke-interface {v3, v4}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_36
++
++    goto :goto_23
++
++    .line 173
++    :cond_36
++    const/4 v5, 0x0
++
++    :try_start_37
++    invoke-static {v4, v5}, Lio/mesalabs/unica/antidoze/AntiDoze;->allow(Ljava/lang/String;Z)V
++    :try_end_3a
++    .catch Ljava/lang/Exception; {:try_start_37 .. :try_end_3a} :catch_3b
++
++    goto :goto_3f
++
++    :catch_3b
++    move-exception v5
++
++    invoke-interface {v2, v4}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    .line 174
++    :goto_3f
++    goto :goto_23
++
++    .line 175
++    :cond_40
++    invoke-static {p0, v0, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 176
++    const/4 p0, 0x1
++
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->setDoze(Z)V
++
++    .line 177
++    new-instance p0, Ljava/lang/StringBuilder;
++
++    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v0, "Doze is back on. Battery settings restored"
++
++    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_5b
++
++    const-string v0, "."
++
++    goto :goto_78
++
++    :cond_5b
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, " except "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-interface {v2}, Ljava/util/Set;->size()I
++
++    move-result v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " apps."
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    :goto_78
++    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    .line 168
++    :cond_81
++    new-instance p0, Ljava/lang/IllegalStateException;
++
++    const-string v0, "Android rejected unica_anti_doze"
++
++    invoke-direct {p0, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++.end method
++
++.method public static dozeEnabled()Z
++    .registers 2
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 130
++    const-string v0, "enabled"
++
++    const-string v1, "all"
++
++    filled-new-array {v0, v1}, [Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->shell([Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "0"
++
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    xor-int/lit8 v0, v0, 0x1
++
++    return v0
++.end method
++
++.method public static eligible(Landroid/content/pm/PackageManager;Landroid/content/pm/ApplicationInfo;)Z
++    .registers 5
++
++    .line 66
++    const/4 v0, 0x0
++
++    if-eqz p1, :cond_27
++
++    const-string v1, "android"
++
++    iget-object v2, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_e
++
++    goto :goto_27
++
++    .line 67
++    :cond_e
++    iget v1, p1, Landroid/content/pm/ApplicationInfo;->flags:I
++
++    const/high16 v2, 0x800000
++
++    and-int/2addr v1, v2
++
++    if-nez v1, :cond_16
++
++    return v0
++
++    .line 68
++    :cond_16
++    iget v1, p1, Landroid/content/pm/ApplicationInfo;->flags:I
++
++    const/4 v2, 0x1
++
++    and-int/2addr v1, v2
++
++    if-nez v1, :cond_1d
++
++    return v2
++
++    .line 69
++    :cond_1d
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p0, p1}, Landroid/content/pm/PackageManager;->getLaunchIntentForPackage(Ljava/lang/String;)Landroid/content/Intent;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_26
++
++    move v0, v2
++
++    :cond_26
++    return v0
++
++    .line 66
++    :cond_27
++    :goto_27
++    return v0
++.end method
++
++.method private static enable(Landroid/content/Context;)Ljava/lang/String;
++    .registers 12
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 149
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_anti_doze"
++
++    const-string v2, "1"
++
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Global;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_b3
++
++    .line 151
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->setDoze(Z)V
++
++    .line 152
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    .line 153
++    const-string v2, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v2
++
++    const-string v3, "unica_anti_doze_added"
++
++    invoke-static {p0, v3}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v4
++
++    .line 154
++    const-string v5, "getFullPowerWhitelist"
++
++    invoke-static {v5}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v5
++
++    .line 155
++    nop
++
++    .line 156
++    const/16 v6, 0x200
++
++    invoke-virtual {v1, v6}, Landroid/content/pm/PackageManager;->getInstalledApplications(I)Ljava/util/List;
++
++    move-result-object v6
++
++    invoke-interface {v6}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v6
++
++    move v7, v0
++
++    :cond_34
++    :goto_34
++    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v8
++
++    if-eqz v8, :cond_74
++
++    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v8
++
++    check-cast v8, Landroid/content/pm/ApplicationInfo;
++
++    .line 157
++    invoke-static {v1, v8}, Lio/mesalabs/unica/antidoze/AntiDoze;->eligible(Landroid/content/pm/PackageManager;Landroid/content/pm/ApplicationInfo;)Z
++
++    move-result v9
++
++    if-eqz v9, :cond_34
++
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v2, v9}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v9
++
++    if-eqz v9, :cond_4f
++
++    goto :goto_34
++
++    .line 158
++    :cond_4f
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v5, v9}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v9
++
++    if-eqz v9, :cond_62
++
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v4, v9}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v9
++
++    if-nez v9, :cond_62
++
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_34
++
++    .line 159
++    :cond_62
++    :try_start_62
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    const/4 v10, 0x1
++
++    invoke-static {v9, v10}, Lio/mesalabs/unica/antidoze/AntiDoze;->allow(Ljava/lang/String;Z)V
++
++    iget-object v8, v8, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v4, v8}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++    :try_end_6d
++    .catch Ljava/lang/Exception; {:try_start_62 .. :try_end_6d} :catch_70
++
++    add-int/lit8 v0, v0, 0x1
++
++    .line 160
++    goto :goto_73
++
++    :catch_70
++    move-exception v8
++
++    add-int/lit8 v7, v7, 0x1
++
++    .line 161
++    :goto_73
++    goto :goto_34
++
++    .line 162
++    :cond_74
++    invoke-static {p0, v3, v4}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 163
++    new-instance p0, Ljava/lang/StringBuilder;
++
++    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Doze is off. "
++
++    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    const-string v0, " apps unrestricted"
++
++    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    if-lez v7, :cond_a8
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, ", "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    const-string v1, " failed."
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    goto :goto_aa
++
++    :cond_a8
++    const-string v0, "."
++
++    :goto_aa
++    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    .line 150
++    :cond_b3
++    new-instance p0, Ljava/lang/IllegalStateException;
++
++    const-string v0, "Android rejected unica_anti_doze"
++
++    invoke-direct {p0, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++.end method
++
++.method private static varargs idle(Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
++    .registers 7
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/lang/String;",
++            "[",
++            "Ljava/lang/Class<",
++            "*>;[",
++            "Ljava/lang/Object;",
++            ")",
++            "Ljava/lang/Object;"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 82
++    const-string v0, "android.os.IDeviceIdleController$Stub"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const/4 v1, 0x1
++
++    new-array v1, v1, [Ljava/lang/Class;
++
++    const/4 v2, 0x0
++
++    const-class v3, Landroid/os/IBinder;
++
++    aput-object v3, v1, v2
++
++    .line 83
++    const-string v2, "asInterface"
++
++    invoke-virtual {v0, v2, v1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    invoke-static {}, Lio/mesalabs/unica/antidoze/AntiDoze;->deviceIdle()Landroid/os/IBinder;
++
++    move-result-object v1
++
++    filled-new-array {v1}, [Ljava/lang/Object;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    .line 84
++    const-string v1, "android.os.IDeviceIdleController"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    invoke-virtual {v1, p0, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object p0
++
++    invoke-virtual {p0, v0, p2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method public static isEnabled(Landroid/content/Context;)Z
++    .registers 2
++
++    .line 42
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    const-string v0, "unica_anti_doze"
++
++    invoke-static {p0, v0}, Landroid/provider/Settings$Global;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    const-string v0, "1"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    return p0
++.end method
++
++.method static synthetic lambda$shell$0([Landroid/os/ParcelFileDescriptor;Ljava/io/ByteArrayOutputStream;)V
++    .registers 7
++
++    .line 108
++    :try_start_0
++    new-instance v0, Landroid/os/ParcelFileDescriptor$AutoCloseInputStream;
++
++    const/4 v1, 0x0
++
++    aget-object p0, p0, v1
++
++    invoke-direct {v0, p0}, Landroid/os/ParcelFileDescriptor$AutoCloseInputStream;-><init>(Landroid/os/ParcelFileDescriptor;)V
++    :try_end_8
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_8} :catch_2d
++
++    .line 109
++    const/16 p0, 0x1000
++
++    :try_start_a
++    new-array p0, p0, [B
++
++    .line 110
++    :cond_c
++    :goto_c
++    invoke-virtual {v0, p0}, Ljava/io/InputStream;->read([B)I
++
++    move-result v2
++
++    const/4 v3, -0x1
++
++    if-eq v2, v3, :cond_1f
++
++    invoke-virtual {p1}, Ljava/io/ByteArrayOutputStream;->size()I
++
++    move-result v3
++
++    const/high16 v4, 0x10000
++
++    if-ge v3, v4, :cond_c
++
++    invoke-virtual {p1, p0, v1, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
++    :try_end_1e
++    .catchall {:try_start_a .. :try_end_1e} :catchall_23
++
++    goto :goto_c
++
++    .line 111
++    :cond_1f
++    :try_start_1f
++    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
++    :try_end_22
++    .catch Ljava/lang/Exception; {:try_start_1f .. :try_end_22} :catch_2d
++
++    goto :goto_2e
++
++    .line 108
++    :catchall_23
++    move-exception p0
++
++    :try_start_24
++    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
++    :try_end_27
++    .catchall {:try_start_24 .. :try_end_27} :catchall_28
++
++    goto :goto_2c
++
++    :catchall_28
++    move-exception p1
++
++    :try_start_29
++    invoke-virtual {p0, p1}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
++
++    :goto_2c
++    throw p0
++    :try_end_2d
++    .catch Ljava/lang/Exception; {:try_start_29 .. :try_end_2d} :catch_2d
++
++    .line 111
++    :catch_2d
++    move-exception p0
++
++    .line 112
++    :goto_2e
++    return-void
++.end method
++
++.method static list(Ljava/lang/String;)Ljava/util/Set;
++    .registers 3
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/lang/String;",
++            ")",
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 88
++    const/4 v0, 0x0
++
++    new-array v1, v0, [Ljava/lang/Class;
++
++    new-array v0, v0, [Ljava/lang/Object;
++
++    invoke-static {p0, v1, v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->idle(Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, [Ljava/lang/String;
++
++    .line 89
++    if-nez p0, :cond_13
++
++    new-instance p0, Ljava/util/HashSet;
++
++    invoke-direct {p0}, Ljava/util/HashSet;-><init>()V
++
++    goto :goto_1d
++
++    :cond_13
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-static {p0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++
++    move-result-object p0
++
++    invoke-direct {v0, p0}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
++
++    move-object p0, v0
++
++    :goto_1d
++    return-object p0
++.end method
++
++.method public static packageAdded(Landroid/content/Context;Ljava/lang/String;)V
++    .registers 5
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 205
++    sget-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    monitor-enter v0
++
++    .line 206
++    :try_start_3
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_49
++
++    const-string v1, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_16
++
++    goto :goto_49
++
++    .line 207
++    :cond_16
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    .line 208
++    const/4 v2, 0x0
++
++    invoke-virtual {v1, p1, v2}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
++
++    move-result-object v2
++
++    invoke-static {v1, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->eligible(Landroid/content/pm/PackageManager;Landroid/content/pm/ApplicationInfo;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_27
++
++    monitor-exit v0
++
++    return-void
++
++    .line 209
++    :cond_27
++    const-string v1, "getFullPowerWhitelist"
++
++    invoke-static {v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_35
++
++    monitor-exit v0
++
++    return-void
++
++    .line 210
++    :cond_35
++    const/4 v1, 0x1
++
++    invoke-static {p1, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->allow(Ljava/lang/String;Z)V
++
++    .line 211
++    const-string v1, "unica_anti_doze_added"
++
++    invoke-static {p0, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    const-string p1, "unica_anti_doze_added"
++
++    invoke-static {p0, p1, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 212
++    monitor-exit v0
++
++    .line 213
++    return-void
++
++    .line 206
++    :cond_49
++    :goto_49
++    monitor-exit v0
++
++    return-void
++
++    .line 212
++    :catchall_4b
++    move-exception p0
++
++    monitor-exit v0
++    :try_end_4d
++    .catchall {:try_start_3 .. :try_end_4d} :catchall_4b
++
++    throw p0
++.end method
++
++.method public static packageRemoved(Landroid/content/Context;Ljava/lang/String;)V
++    .registers 6
++
++    .line 216
++    sget-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    monitor-enter v0
++
++    .line 217
++    :try_start_3
++    const-string v1, "unica_anti_doze_added"
++
++    invoke-static {p0, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++
++    const-string v2, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v2
++
++    .line 218
++    invoke-interface {v1, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_1a
++
++    const-string v3, "unica_anti_doze_added"
++
++    invoke-static {p0, v3, v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 219
++    :cond_1a
++    invoke-interface {v2, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-eqz p1, :cond_25
++
++    const-string p1, "unica_anti_doze_excluded"
++
++    invoke-static {p0, p1, v2}, Lio/mesalabs/unica/antidoze/AntiDoze;->write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++
++    .line 220
++    :cond_25
++    monitor-exit v0
++
++    .line 221
++    return-void
++
++    .line 220
++    :catchall_27
++    move-exception p0
++
++    monitor-exit v0
++    :try_end_29
++    .catchall {:try_start_3 .. :try_end_29} :catchall_27
++
++    throw p0
++.end method
++
++.method public static read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++    .registers 6
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Landroid/content/Context;",
++            "Ljava/lang/String;",
++            ")",
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++
++    .line 46
++    new-instance v0, Ljava/util/TreeSet;
++
++    invoke-direct {v0}, Ljava/util/TreeSet;-><init>()V
++
++    .line 47
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    invoke-static {p0, p1}, Landroid/provider/Settings$Global;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    .line 48
++    if-nez p0, :cond_10
++
++    return-object v0
++
++    .line 49
++    :cond_10
++    const-string p1, ","
++
++    invoke-virtual {p0, p1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
++
++    move-result-object p0
++
++    array-length p1, p0
++
++    const/4 v1, 0x0
++
++    :goto_18
++    if-ge v1, p1, :cond_30
++
++    aget-object v2, p0, v1
++
++    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-static {v3}, Lio/mesalabs/unica/antidoze/AntiDoze;->validPackage(Ljava/lang/String;)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_2d
++
++    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-interface {v0, v2}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    :cond_2d
++    add-int/lit8 v1, v1, 0x1
++
++    goto :goto_18
++
++    .line 50
++    :cond_30
++    return-object v0
++.end method
++
++.method public static restore(Landroid/content/Context;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 198
++    sget-object v0, Lio/mesalabs/unica/antidoze/AntiDoze;->LOCK:Ljava/lang/Object;
++
++    monitor-enter v0
++
++    .line 199
++    :try_start_3
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_13
++
++    invoke-static {}, Lio/mesalabs/unica/antidoze/AntiDoze;->dozeEnabled()Z
++
++    move-result p0
++
++    if-eqz p0, :cond_13
++
++    const/4 p0, 0x0
++
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->setDoze(Z)V
++
++    .line 200
++    :cond_13
++    monitor-exit v0
++
++    .line 201
++    return-void
++
++    .line 200
++    :catchall_15
++    move-exception p0
++
++    monitor-exit v0
++    :try_end_17
++    .catchall {:try_start_3 .. :try_end_17} :catchall_15
++
++    throw p0
++.end method
++
++.method static setDoze(Z)V
++    .registers 4
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 134
++    if-eqz p0, :cond_5
++
++    const-string v0, "enable"
++
++    goto :goto_7
++
++    :cond_5
++    const-string v0, "disable"
++
++    :goto_7
++    const-string v1, "all"
++
++    filled-new-array {v0, v1}, [Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->shell([Ljava/lang/String;)Ljava/lang/String;
++
++    .line 135
++    invoke-static {}, Lio/mesalabs/unica/antidoze/AntiDoze;->dozeEnabled()Z
++
++    move-result v0
++
++    if-eq v0, p0, :cond_36
++
++    .line 136
++    new-instance v0, Ljava/lang/IllegalStateException;
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "Doze did not turn "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    if-eqz p0, :cond_28
++
++    const-string p0, "on"
++
++    goto :goto_2a
++
++    :cond_28
++    const-string p0, "off"
++
++    :goto_2a
++    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-direct {v0, p0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    .line 137
++    :cond_36
++    return-void
++.end method
++
++.method static varargs shell([Ljava/lang/String;)Ljava/lang/String;
++    .registers 14
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 103
++    invoke-static {}, Landroid/os/ParcelFileDescriptor;->createPipe()[Landroid/os/ParcelFileDescriptor;
++
++    move-result-object v1
++
++    .line 104
++    new-instance v0, Ljava/io/File;
++
++    const-string v2, "/dev/null"
++
++    invoke-direct {v0, v2}, Ljava/io/File;-><init>(Ljava/lang/String;)V
++
++    const/high16 v2, 0x10000000
++
++    invoke-static {v0, v2}, Landroid/os/ParcelFileDescriptor;->open(Ljava/io/File;I)Landroid/os/ParcelFileDescriptor;
++
++    move-result-object v2
++
++    .line 106
++    new-instance v0, Ljava/io/ByteArrayOutputStream;
++
++    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
++
++    .line 107
++    new-instance v3, Ljava/lang/Thread;
++
++    new-instance v4, Lio/mesalabs/unica/antidoze/AntiDoze$0;
++
++    invoke-direct {v4, v1, v0}, Lio/mesalabs/unica/antidoze/AntiDoze$0;-><init>([Landroid/os/ParcelFileDescriptor;Ljava/io/ByteArrayOutputStream;)V
++
++    invoke-direct {v3, v4}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
++
++    .line 113
++    invoke-virtual {v3}, Ljava/lang/Thread;->start()V
++
++    .line 115
++    const/4 v4, 0x1
++
++    :try_start_24
++    const-class v5, Landroid/os/IBinder;
++
++    const-string v6, "shellCommand"
++
++    const/4 v7, 0x6
++
++    new-array v7, v7, [Ljava/lang/Class;
++
++    const-class v8, Ljava/io/FileDescriptor;
++
++    const/4 v9, 0x0
++
++    aput-object v8, v7, v9
++
++    const-class v8, Ljava/io/FileDescriptor;
++
++    aput-object v8, v7, v4
++
++    const-class v8, Ljava/io/FileDescriptor;
++
++    const/4 v9, 0x2
++
++    aput-object v8, v7, v9
++
++    const-class v8, [Ljava/lang/String;
++
++    const/4 v9, 0x3
++
++    aput-object v8, v7, v9
++
++    const-string v8, "android.os.ShellCallback"
++
++    .line 116
++    invoke-static {v8}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v8
++
++    const/4 v9, 0x4
++
++    aput-object v8, v7, v9
++
++    const-class v8, Landroid/os/ResultReceiver;
++
++    const/4 v9, 0x5
++
++    aput-object v8, v7, v9
++
++    .line 115
++    invoke-virtual {v5, v6, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v5
++
++    .line 118
++    invoke-static {}, Lio/mesalabs/unica/antidoze/AntiDoze;->deviceIdle()Landroid/os/IBinder;
++
++    move-result-object v6
++
++    invoke-virtual {v2}, Landroid/os/ParcelFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
++
++    move-result-object v7
++
++    aget-object v8, v1, v4
++
++    invoke-virtual {v8}, Landroid/os/ParcelFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
++
++    move-result-object v8
++
++    aget-object v9, v1, v4
++
++    .line 119
++    invoke-virtual {v9}, Landroid/os/ParcelFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
++
++    move-result-object v9
++
++    new-instance v12, Landroid/os/ResultReceiver;
++
++    const/4 v10, 0x0
++
++    invoke-direct {v12, v10}, Landroid/os/ResultReceiver;-><init>(Landroid/os/Handler;)V
++
++    const/4 v11, 0x0
++
++    move-object v10, p0
++
++    filled-new-array/range {v7 .. v12}, [Ljava/lang/Object;
++
++    move-result-object p0
++
++    .line 118
++    invoke-virtual {v5, v6, p0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    :try_end_73
++    .catchall {:try_start_24 .. :try_end_73} :catchall_8c
++
++    .line 121
++    aget-object p0, v1, v4
++
++    invoke-virtual {p0}, Landroid/os/ParcelFileDescriptor;->close()V
++
++    .line 122
++    invoke-virtual {v2}, Landroid/os/ParcelFileDescriptor;->close()V
++
++    .line 123
++    nop
++
++    .line 124
++    const-wide/16 v1, 0x1388
++
++    invoke-virtual {v3, v1, v2}, Ljava/lang/Thread;->join(J)V
++
++    .line 125
++    const-string p0, "UTF-8"
++
++    invoke-virtual {v0, p0}, Ljava/io/ByteArrayOutputStream;->toString(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    .line 121
++    :catchall_8c
++    move-exception v0
++
++    move-object p0, v0
++
++    aget-object v0, v1, v4
++
++    invoke-virtual {v0}, Landroid/os/ParcelFileDescriptor;->close()V
++
++    .line 122
++    invoke-virtual {v2}, Landroid/os/ParcelFileDescriptor;->close()V
++
++    .line 123
++    throw p0
++.end method
++
++.method public static validPackage(Ljava/lang/String;)Z
++    .registers 3
++
++    .line 60
++    if-eqz p0, :cond_1a
++
++    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v0
++
++    if-nez v0, :cond_1a
++
++    invoke-virtual {p0}, Ljava/lang/String;->length()I
++
++    move-result v0
++
++    const/16 v1, 0xff
++
++    if-gt v0, v1, :cond_1a
++
++    .line 61
++    const-string v0, "[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_1a
++
++    const/4 p0, 0x1
++
++    goto :goto_1b
++
++    :cond_1a
++    const/4 p0, 0x0
++
++    .line 60
++    :goto_1b
++    return p0
++.end method
++
++.method static write(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)V
++    .registers 4
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Landroid/content/Context;",
++            "Ljava/lang/String;",
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;)V"
++        }
++    .end annotation
++
++    .line 54
++    invoke-interface {p2}, Ljava/util/Set;->isEmpty()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_8
++
++    const/4 p2, 0x0
++
++    goto :goto_13
++
++    :cond_8
++    new-instance v0, Ljava/util/TreeSet;
++
++    invoke-direct {v0, p2}, Ljava/util/TreeSet;-><init>(Ljava/util/Collection;)V
++
++    const-string p2, ","
++
++    invoke-static {p2, v0}, Ljava/lang/String;->join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;
++
++    move-result-object p2
++
++    .line 55
++    :goto_13
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    invoke-static {p0, p1, p2}, Landroid/provider/Settings$Global;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_1e
++
++    .line 57
++    return-void
++
++    .line 56
++    :cond_1e
++    new-instance p0, Ljava/lang/IllegalStateException;
++
++    new-instance p2, Ljava/lang/StringBuilder;
++
++    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v0, "Android rejected "
++
++    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-direct {p0, p1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$0.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$0.smali
+@@ -0,0 +1,56 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$choose$0"
++    proto = "(Ljava/lang/String;Z)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++.field public final synthetic f$1:Ljava/lang/String;
++
++.field public final synthetic f$2:Z
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;Z)V
++    .registers 4
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$1:Ljava/lang/String;
++
++    iput-boolean p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$2:Z
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$1:Ljava/lang/String;
++
++    iget-boolean v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;->f$2:Z
++
++    invoke-virtual {v0, v1, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$choose$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/lang/String;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$1.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$1.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$1.smali
+@@ -0,0 +1,55 @@
++.class Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;
++.super Landroid/database/ContentObserver;
++.source "AntiDozeAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Landroid/os/Handler;)V
++    .registers 3
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010,
++            0x0
++        }
++        names = {
++            null,
++            null
++        }
++    .end annotation
++
++    .line 31
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {p0, p2}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onChange(Z)V
++    .registers 2
++
++    .line 32
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++    invoke-static {p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$000(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$10.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$10.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$10.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$10;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/util/Comparator;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$loadApps$1"
++    proto = "(Ljava/text/Collator;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;)I"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Ljava/text/Collator;
++
++
++# direct methods
++.method public synthetic constructor <init>(Ljava/text/Collator;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$10;->f$0:Ljava/text/Collator;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final compare(Ljava/lang/Object;Ljava/lang/Object;)I
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$10;->f$0:Ljava/text/Collator;
++
++    check-cast p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    check-cast p2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    invoke-static {v0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$loadApps$1(Ljava/text/Collator;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;)I
++
++    move-result p1
++
++    return p1
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$11.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$11.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$11.smali
+@@ -0,0 +1,62 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$loadApps$2"
++    proto = "(ILjava/lang/String;Ljava/util/List;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++.field public final synthetic f$1:I
++
++.field public final synthetic f$2:Ljava/lang/String;
++
++.field public final synthetic f$3:Ljava/util/List;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;ILjava/lang/String;Ljava/util/List;)V
++    .registers 5
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iput p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$1:I
++
++    iput-object p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$2:Ljava/lang/String;
++
++    iput-object p4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$3:Ljava/util/List;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 5
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$1:I
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$2:Ljava/lang/String;
++
++    iget-object v3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;->f$3:Ljava/util/List;
++
++    invoke-virtual {v0, v1, v2, v3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$loadApps$2$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(ILjava/lang/String;Ljava/util/List;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$2.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$2.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$2.smali
+@@ -0,0 +1,53 @@
++.class Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$2;
++.super Landroid/content/BroadcastReceiver;
++.source "AntiDozeAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 34
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$2;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
++    .registers 3
++
++    .line 35
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$2;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadApps()V
++    invoke-static {p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$100(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$3.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$3.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$3.smali
+@@ -0,0 +1,70 @@
++.class Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$3;
++.super Ljava/lang/Object;
++.source "AntiDozeAppsActivity.java"
++
++# interfaces
++.implements Landroid/text/TextWatcher;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingMethod;
++    value = Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->onCreate(Landroid/os/Bundle;)V
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x0
++    name = null
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x8010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 84
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$3;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public afterTextChanged(Landroid/text/Editable;)V
++    .registers 2
++
++    .line 87
++    return-void
++.end method
++
++.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
++    .registers 5
++
++    .line 85
++    return-void
++.end method
++
++.method public onTextChanged(Ljava/lang/CharSequence;III)V
++    .registers 5
++
++    .line 86
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$3;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->filter()V
++    invoke-static {p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$300(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$4.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$4.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$4.smali
+@@ -0,0 +1,56 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$choose$1"
++    proto = "(Ljava/lang/String;Ljava/lang/String;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++.field public final synthetic f$1:Ljava/lang/String;
++
++.field public final synthetic f$2:Ljava/lang/String;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;Ljava/lang/String;)V
++    .registers 4
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$1:Ljava/lang/String;
++
++    iput-object p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$2:Ljava/lang/String;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$1:Ljava/lang/String;
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;->f$2:Ljava/lang/String;
++
++    invoke-virtual {v0, v1, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$choose$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/lang/String;Ljava/lang/String;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$5.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$5.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$5.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$loadApps$0"
++    proto = "(I)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++.field public final synthetic f$1:I
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iput p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;->f$1:I
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;->f$1:I
++
++    invoke-virtual {v0, v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$loadApps$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(I)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$6.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$6.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$6.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$6;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$refresh$0"
++    proto = "()V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$6;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 2
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$6;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$refresh$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity()V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$7.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$7.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$7.smali
+@@ -0,0 +1,46 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$7;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnApplyWindowInsetsListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$onCreate$0"
++    proto = "(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$7;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onApplyWindowInsets(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++    .registers 4
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$7;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-virtual {v0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$onCreate$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++
++    move-result-object p1
++
++    return-object p1
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$8.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$8.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$8.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$8;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnClickListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$onCreate$1"
++    proto = "(Landroid/view/View;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$8;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onClick(Landroid/view/View;)V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$8;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-virtual {v0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$onCreate$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Landroid/view/View;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$9.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$9.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$9.smali
+@@ -0,0 +1,74 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;"
++    method = "lambda$refresh$1"
++    proto = "(Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Z)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++.field public final synthetic f$1:Ljava/util/Set;
++
++.field public final synthetic f$2:Ljava/util/Set;
++
++.field public final synthetic f$3:Ljava/util/Set;
++
++.field public final synthetic f$4:Ljava/util/Set;
++
++.field public final synthetic f$5:Z
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Z)V
++    .registers 7
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$1:Ljava/util/Set;
++
++    iput-object p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$2:Ljava/util/Set;
++
++    iput-object p4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$3:Ljava/util/Set;
++
++    iput-object p5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$4:Ljava/util/Set;
++
++    iput-boolean p6, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$5:Z
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 7
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$1:Ljava/util/Set;
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$2:Ljava/util/Set;
++
++    iget-object v3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$3:Ljava/util/Set;
++
++    iget-object v4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$4:Ljava/util/Set;
++
++    iget-boolean v5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;->f$5:Z
++
++    invoke-virtual/range {v0 .. v5}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lambda$refresh$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$App.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$App.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$App.smali
+@@ -0,0 +1,72 @@
++.class final Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++.super Ljava/lang/Object;
++.source "AntiDozeAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "App"
++.end annotation
++
++
++# instance fields
++.field final info:Landroid/content/pm/ApplicationInfo;
++
++.field final label:Ljava/lang/String;
++
++.field final query:Ljava/lang/String;
++
++
++# direct methods
++.method constructor <init>(Landroid/content/pm/ApplicationInfo;Ljava/lang/String;)V
++    .registers 4
++
++    .line 40
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    .line 41
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->label:Ljava/lang/String;
++
++    .line 42
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    const-string v0, " "
++
++    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    sget-object p2, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
++
++    invoke-virtual {p1, p2}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
++
++    move-result-object p1
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->query:Ljava/lang/String;
++
++    .line 43
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/widget/CompoundButton$OnCheckedChangeListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;"
++    method = "lambda$getView$0"
++    proto = "(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Landroid/widget/CompoundButton;Z)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++.field public final synthetic f$1:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;->f$1:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onCheckedChanged(Landroid/widget/CompoundButton;Z)V
++    .registers 5
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;->f$1:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    invoke-virtual {v0, v1, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->lambda$getView$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity$Rows(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Landroid/widget/CompoundButton;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Landroid/view/View$OnClickListener;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;"
++    method = "lambda$getView$1"
++    proto = "(Landroid/widget/CheckBox;Landroid/view/View;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Landroid/widget/CheckBox;
++
++
++# direct methods
++.method public synthetic constructor <init>(Landroid/widget/CheckBox;)V
++    .registers 2
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1;->f$0:Landroid/widget/CheckBox;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onClick(Landroid/view/View;)V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1;->f$0:Landroid/widget/CheckBox;
++
++    invoke-static {v0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->lambda$getView$1(Landroid/widget/CheckBox;Landroid/view/View;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows.smali
+@@ -0,0 +1,625 @@
++.class final Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++.super Landroid/widget/BaseAdapter;
++.source "AntiDozeAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x12
++    name = "Rows"
++.end annotation
++
++
++# instance fields
++.field final synthetic this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++
++# direct methods
++.method private constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x1010
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 189
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {p0}, Landroid/widget/BaseAdapter;-><init>()V
++
++    return-void
++.end method
++
++.method synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;)V
++    .registers 3
++
++    .line 189
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    return-void
++.end method
++
++.method static synthetic lambda$getView$1(Landroid/widget/CheckBox;Landroid/view/View;)V
++    .registers 2
++
++    .line 216
++    invoke-virtual {p0}, Landroid/widget/CheckBox;->isEnabled()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_9
++
++    invoke-virtual {p0}, Landroid/widget/CheckBox;->performClick()Z
++
++    :cond_9
++    return-void
++.end method
++
++
++# virtual methods
++.method public getCount()I
++    .registers 2
++
++    .line 190
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$400(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Ljava/util/List;->size()I
++
++    move-result v0
++
++    return v0
++.end method
++
++.method public getItem(I)Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++    .registers 3
++
++    .line 191
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$400(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-interface {v0, p1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object p1
++
++    check-cast p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    return-object p1
++.end method
++
++.method public bridge synthetic getItem(I)Ljava/lang/Object;
++    .registers 2
++    .annotation system Ldalvik/annotation/MethodParameters;
++        accessFlags = {
++            0x1000
++        }
++        names = {
++            null
++        }
++    .end annotation
++
++    .line 189
++    invoke-virtual {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->getItem(I)Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    move-result-object p1
++
++    return-object p1
++.end method
++
++.method public getItemId(I)J
++    .registers 4
++
++    .line 192
++    int-to-long v0, p1
++
++    return-wide v0
++.end method
++
++.method public getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
++    .registers 11
++
++    .line 194
++    invoke-virtual {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->getItem(I)Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    move-result-object p1
++
++    .line 195
++    iget-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    iget-object p3, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p3, p3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lockedReason(Ljava/lang/String;)Ljava/lang/String;
++    invoke-static {p2, p3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$500(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p2
++
++    .line 196
++    new-instance p3, Landroid/widget/LinearLayout;
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {p3, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/16 v0, 0x10
++
++    invoke-virtual {p3, v0}, Landroid/widget/LinearLayout;->setGravity(I)V
++
++    .line 197
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/16 v2, 0x50
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v1, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v1
++
++    invoke-virtual {p3, v1}, Landroid/widget/LinearLayout;->setMinimumHeight(I)V
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v1, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v0
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/16 v2, 0xc
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v1, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v1
++
++    iget-object v3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v3, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v3
++
++    iget-object v4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v4, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v2
++
++    invoke-virtual {p3, v0, v1, v3, v2}, Landroid/widget/LinearLayout;->setPaddingRelative(IIII)V
++
++    .line 198
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v1
++
++    iget v1, v1, Lio/mesalabs/unica/m3e/M3;->row:I
++
++    const/high16 v2, 0x41a00000    # 20.0f
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v0, v1, v2, v3}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    invoke-virtual {p3, v0}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    .line 199
++    new-instance v0, Landroid/widget/ImageView;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {v0, v1}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
++
++    .line 200
++    :try_start_61
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-virtual {v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    iget-object v2, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    invoke-virtual {v1, v2}, Landroid/content/pm/PackageManager;->getApplicationIcon(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++    :try_end_70
++    .catch Ljava/lang/RuntimeException; {:try_start_61 .. :try_end_70} :catch_71
++
++    goto :goto_7f
++
++    :catch_71
++    move-exception v1
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-virtual {v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/content/pm/PackageManager;->getDefaultActivityIcon()Landroid/graphics/drawable/Drawable;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    .line 201
++    :goto_7f
++    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/16 v4, 0x28
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v2, v4}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v2
++
++    iget-object v5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v5, v4}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v4
++
++    invoke-direct {v1, v2, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {p3, v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 202
++    new-instance v0, Landroid/widget/LinearLayout;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {v0, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/4 v1, 0x1
++
++    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
++
++    .line 203
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/16 v4, 0xe
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v2, v4}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v2
++
++    iget-object v4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/4 v5, 0x6
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v4, v5}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v4
++
++    invoke-virtual {v0, v2, v3, v4, v3}, Landroid/widget/LinearLayout;->setPaddingRelative(IIII)V
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v2
++
++    iget-object v4, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->label:Ljava/lang/String;
++
++    iget-object v5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v5}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v5
++
++    iget v5, v5, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const/high16 v6, 0x41880000    # 17.0f
++
++    invoke-virtual {v2, v4, v6, v5, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 204
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v2
++
++    iget-object v4, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v4, v4, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    iget-object v5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v5}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v5
++
++    iget v5, v5, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const/high16 v6, 0x41400000    # 12.0f
++
++    invoke-virtual {v2, v4, v6, v5, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 205
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v2
++
++    if-eqz p2, :cond_f0
++
++    move-object v4, p2
++
++    goto :goto_fc
++
++    .line 206
++    :cond_f0
++    iget-object v4, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget v4, v4, Landroid/content/pm/ApplicationInfo;->flags:I
++
++    and-int/2addr v4, v1
++
++    if-eqz v4, :cond_fa
++
++    const-string v4, "System app"
++
++    goto :goto_fc
++
++    :cond_fa
++    const-string v4, "User app"
++
++    :goto_fc
++    iget-object v5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v5}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v5
++
++    iget v5, v5, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    .line 205
++    invoke-virtual {v2, v4, v6, v5, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 207
++    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v4, -0x2
++
++    const/high16 v5, 0x3f800000    # 1.0f
++
++    invoke-direct {v2, v3, v4, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {p3, v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 208
++    new-instance v0, Landroid/widget/CheckBox;
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    invoke-direct {v0, v2}, Landroid/widget/CheckBox;-><init>(Landroid/content/Context;)V
++
++    .line 209
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++    invoke-static {v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++
++    move-result-object v2
++
++    iget v2, v2, Lio/mesalabs/unica/m3e/M3;->primary:I
++
++    invoke-static {v2}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Landroid/widget/CheckBox;->setButtonTintList(Landroid/content/res/ColorStateList;)V
++
++    .line 210
++    if-nez p2, :cond_141
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->excluded:Ljava/util/Set;
++    invoke-static {v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$800(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/Set;
++
++    move-result-object v2
++
++    iget-object v4, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v4, v4, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v2, v4}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_13f
++
++    goto :goto_141
++
++    :cond_13f
++    move v2, v3
++
++    goto :goto_142
++
++    :cond_141
++    :goto_141
++    move v2, v1
++
++    :goto_142
++    invoke-virtual {v0, v2}, Landroid/widget/CheckBox;->setChecked(Z)V
++
++    .line 211
++    if-nez p2, :cond_158
++
++    iget-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # getter for: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->busy:Ljava/util/Set;
++    invoke-static {p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$900(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/Set;
++
++    move-result-object p2
++
++    iget-object v2, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v2, v2, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {p2, v2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result p2
++
++    if-nez p2, :cond_158
++
++    move v3, v1
++
++    :cond_158
++    invoke-virtual {v0, v3}, Landroid/widget/CheckBox;->setEnabled(Z)V
++
++    .line 212
++    new-instance p2, Ljava/lang/StringBuilder;
++
++    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Keep "
++
++    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    iget-object v1, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->label:Ljava/lang/String;
++
++    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    const-string v1, " awake for notifications"
++
++    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p2
++
++    invoke-virtual {v0, p2}, Landroid/widget/CheckBox;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    .line 213
++    new-instance p2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;
++
++    invoke-direct {p2, p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$0;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;)V
++
++    invoke-virtual {v0, p2}, Landroid/widget/CheckBox;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
++
++    .line 214
++    new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
++
++    iget-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    const/16 v1, 0x30
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {p2, v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result p2
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++    invoke-static {v2, v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++
++    move-result v1
++
++    invoke-direct {p1, p2, v1}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {p3, v0, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 215
++    invoke-virtual {v0}, Landroid/widget/CheckBox;->isEnabled()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_19e
++
++    goto :goto_1a1
++
++    :cond_19e
++    const v5, 0x3f19999a    # 0.6f
++
++    :goto_1a1
++    invoke-virtual {p3, v5}, Landroid/widget/LinearLayout;->setAlpha(F)V
++
++    .line 216
++    new-instance p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1;
++
++    invoke-direct {p1, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows$1;-><init>(Landroid/widget/CheckBox;)V
++
++    invoke-virtual {p3, p1}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
++
++    .line 217
++    return-object p3
++.end method
++
++.method synthetic lambda$getView$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity$Rows(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Landroid/widget/CompoundButton;Z)V
++    .registers 4
++
++    .line 213
++    iget-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->this$0:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++
++    # invokes: Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->choose(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Z)V
++    invoke-static {p2, p1, p3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->access$1000(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeAppsActivity.smali
+@@ -0,0 +1,1774 @@
++.class public final Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;
++.super Landroid/app/Activity;
++.source "AntiDozeAppsActivity.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/MemberClasses;
++    value = {
++        Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;,
++        Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++    }
++.end annotation
++
++
++# instance fields
++.field private adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++.field private added:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final apps:Ljava/util/List;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/List<",
++            "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final busy:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private count:Landroid/widget/TextView;
++
++.field private enabled:Z
++
++.field private excluded:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private kit:Lio/mesalabs/unica/m3e/M3;
++
++.field private loadGeneration:I
++
++.field private final observer:Landroid/database/ContentObserver;
++
++.field private final packageChanges:Landroid/content/BroadcastReceiver;
++
++.field private registered:Z
++
++.field private search:Landroid/widget/EditText;
++
++.field private status:Landroid/widget/TextView;
++
++.field private system:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private userAllowed:Ljava/util/Set;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/Set<",
++            "Ljava/lang/String;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final visible:Ljava/util/List;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/util/List<",
++            "Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;",
++            ">;"
++        }
++    .end annotation
++.end field
++
++.field private final worker:Ljava/util/concurrent/ExecutorService;
++
++
++# direct methods
++.method public constructor <init>()V
++    .registers 4
++
++    .line 20
++    invoke-direct {p0}, Landroid/app/Activity;-><init>()V
++
++    .line 21
++    invoke-static {}, Ljava/util/concurrent/Executors;->newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;
++
++    move-result-object v0
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    .line 22
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->apps:Ljava/util/List;
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++
++    .line 23
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->busy:Ljava/util/Set;
++
++    .line 24
++    new-instance v0, Ljava/util/TreeSet;
++
++    invoke-direct {v0}, Ljava/util/TreeSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->excluded:Ljava/util/Set;
++
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->system:Ljava/util/Set;
++
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->userAllowed:Ljava/util/Set;
++
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->added:Ljava/util/Set;
++
++    .line 31
++    new-instance v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;
++
++    new-instance v1, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v2
++
++    invoke-direct {v1, v2}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    invoke-direct {v0, p0, v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Landroid/os/Handler;)V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    .line 34
++    new-instance v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$2;
++
++    invoke-direct {v0, p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$2;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    iput-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    return-void
++.end method
++
++.method static synthetic access$000(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 1
++
++    .line 20
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++
++    return-void
++.end method
++
++.method static synthetic access$100(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 1
++
++    .line 20
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadApps()V
++
++    return-void
++.end method
++
++.method static synthetic access$1000(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Z)V
++    .registers 3
++
++    .line 20
++    invoke-direct {p0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->choose(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Z)V
++
++    return-void
++.end method
++
++.method static synthetic access$300(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++    .registers 1
++
++    .line 20
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->filter()V
++
++    return-void
++.end method
++
++.method static synthetic access$400(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/List;
++    .registers 1
++
++    .line 20
++    iget-object p0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++
++    return-object p0
++.end method
++
++.method static synthetic access$500(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;)Ljava/lang/String;
++    .registers 2
++
++    .line 20
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->lockedReason(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method static synthetic access$600(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)I
++    .registers 2
++
++    .line 20
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result p0
++
++    return p0
++.end method
++
++.method static synthetic access$700(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Lio/mesalabs/unica/m3e/M3;
++    .registers 1
++
++    .line 20
++    iget-object p0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    return-object p0
++.end method
++
++.method static synthetic access$800(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/Set;
++    .registers 1
++
++    .line 20
++    iget-object p0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->excluded:Ljava/util/Set;
++
++    return-object p0
++.end method
++
++.method static synthetic access$900(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)Ljava/util/Set;
++    .registers 1
++
++    .line 20
++    iget-object p0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->busy:Ljava/util/Set;
++
++    return-object p0
++.end method
++
++.method private choose(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Z)V
++    .registers 5
++
++    .line 169
++    iget-object p1, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    .line 170
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->busy:Ljava/util/Set;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_d
++
++    return-void
++
++    .line 171
++    :cond_d
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->notifyDataSetChanged()V
++
++    .line 172
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    new-instance v1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;
++
++    invoke-direct {v1, p0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$0;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;Z)V
++
++    invoke-interface {v0, v1}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
++
++    .line 187
++    return-void
++.end method
++
++.method private dp(I)I
++    .registers 3
++
++    .line 45
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    int-to-float p1, p1
++
++    invoke-virtual {v0, p1}, Lio/mesalabs/unica/m3e/M3;->dp(F)I
++
++    move-result p1
++
++    return p1
++.end method
++
++.method private filter()V
++    .registers 7
++
++    .line 150
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    if-nez v0, :cond_5
++
++    return-void
++
++    .line 151
++    :cond_5
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/text/Editable;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v0
++
++    sget-object v1, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 152
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v1}, Ljava/util/List;->clear()V
++
++    .line 153
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    :goto_25
++    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_4d
++
++    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    .line 154
++    iget-object v4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->excluded:Ljava/util/Set;
++
++    iget-object v5, v3, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v5, v5, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-interface {v4, v5}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_3f
++
++    add-int/lit8 v2, v2, 0x1
++
++    .line 155
++    :cond_3f
++    iget-object v4, v3, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->query:Ljava/lang/String;
++
++    invoke-virtual {v4, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_4c
++
++    iget-object v4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v4, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    .line 156
++    :cond_4c
++    goto :goto_25
++
++    .line 157
++    :cond_4d
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->count:Landroid/widget/TextView;
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    iget-object v3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->visible:Ljava/util/List;
++
++    invoke-interface {v3}, Ljava/util/List;->size()I
++
++    move-result v3
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v3, " shown \u00b7 "
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " of "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {v2}, Ljava/util/List;->size()I
++
++    move-result v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, " enabled"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    .line 158
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;->notifyDataSetChanged()V
++
++    .line 159
++    return-void
++.end method
++
++.method static synthetic lambda$loadApps$1(Ljava/text/Collator;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;)I
++    .registers 5
++
++    .line 118
++    iget-object v0, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->label:Ljava/lang/String;
++
++    iget-object v1, p2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->label:Ljava/lang/String;
++
++    invoke-virtual {p0, v0, v1}, Ljava/text/Collator;->compare(Ljava/lang/String;Ljava/lang/String;)I
++
++    move-result p0
++
++    if-eqz p0, :cond_b
++
++    goto :goto_17
++
++    :cond_b
++    iget-object p0, p1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p0, p0, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    iget-object p1, p2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object p1, p1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {p0, p1}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
++
++    move-result p0
++
++    :goto_17
++    return p0
++.end method
++
++.method private loadApps()V
++    .registers 4
++
++    .line 106
++    iget v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadGeneration:I
++
++    add-int/lit8 v0, v0, 0x1
++
++    iput v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadGeneration:I
++
++    .line 107
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    new-instance v2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;
++
++    invoke-direct {v2, p0, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$5;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;I)V
++
++    invoke-interface {v1, v2}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
++
++    .line 127
++    return-void
++.end method
++
++.method private lockedReason(Ljava/lang/String;)Ljava/lang/String;
++    .registers 3
++
++    .line 163
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->system:Ljava/util/Set;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_b
++
++    const-string p1, "Always unrestricted by the system"
++
++    return-object p1
++
++    .line 164
++    :cond_b
++    iget-boolean v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->enabled:Z
++
++    if-eqz v0, :cond_22
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->userAllowed:Ljava/util/Set;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_22
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->added:Ljava/util/Set;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-nez p1, :cond_22
++
++    const-string p1, "Unrestricted in battery settings"
++
++    return-object p1
++
++    .line 165
++    :cond_22
++    const/4 p1, 0x0
++
++    return-object p1
++.end method
++
++.method private refresh()V
++    .registers 3
++
++    .line 130
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-nez v0, :cond_16
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    if-nez v0, :cond_b
++
++    goto :goto_16
++
++    .line 131
++    :cond_b
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    new-instance v1, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$6;
++
++    invoke-direct {v1, p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$6;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    invoke-interface {v0, v1}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
++
++    .line 147
++    return-void
++
++    .line 130
++    :cond_16
++    :goto_16
++    return-void
++.end method
++
++
++# virtual methods
++.method synthetic lambda$choose$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/lang/String;Z)V
++    .registers 4
++
++    .line 173
++    nop
++
++    .line 174
++    :try_start_1
++    invoke-static {p0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->choose(Landroid/content/Context;Ljava/lang/String;Z)V
++    :try_end_4
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_4} :catch_6
++
++    .line 178
++    const/4 p2, 0x0
++
++    goto :goto_15
++
++    .line 175
++    :catch_6
++    move-exception p2
++
++    .line 176
++    invoke-virtual {p2}, Ljava/lang/Exception;->getCause()Ljava/lang/Throwable;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_11
++
++    invoke-virtual {p2}, Ljava/lang/Exception;->getCause()Ljava/lang/Throwable;
++
++    move-result-object p2
++
++    .line 177
++    :cond_11
++    invoke-virtual {p2}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
++
++    move-result-object p2
++
++    .line 179
++    :goto_15
++    nop
++
++    .line 180
++    new-instance v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;
++
++    invoke-direct {v0, p0, p1, p2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$4;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-virtual {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->runOnUiThread(Ljava/lang/Runnable;)V
++
++    .line 186
++    return-void
++.end method
++
++.method synthetic lambda$choose$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/lang/String;Ljava/lang/String;)V
++    .registers 4
++
++    .line 181
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->busy:Ljava/util/Set;
++
++    invoke-interface {v0, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
++
++    .line 182
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->isDestroyed()Z
++
++    move-result p1
++
++    if-eqz p1, :cond_c
++
++    return-void
++
++    .line 183
++    :cond_c
++    if-eqz p2, :cond_29
++
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v0, "Could not save: "
++
++    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    const/4 p2, 0x1
++
++    invoke-static {p0, p1, p2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
++
++    .line 184
++    :cond_29
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++
++    .line 185
++    return-void
++.end method
++
++.method synthetic lambda$loadApps$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(I)V
++    .registers 8
++
++    .line 108
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    .line 110
++    :try_start_5
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v1
++
++    .line 111
++    const/16 v2, 0x200
++
++    invoke-virtual {v1, v2}, Landroid/content/pm/PackageManager;->getInstalledApplications(I)Ljava/util/List;
++
++    move-result-object v2
++
++    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v2
++
++    :goto_13
++    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_3b
++
++    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Landroid/content/pm/ApplicationInfo;
++
++    .line 112
++    invoke-static {v1, v3}, Lio/mesalabs/unica/antidoze/AntiDoze;->eligible(Landroid/content/pm/PackageManager;Landroid/content/pm/ApplicationInfo;)Z
++
++    move-result v4
++    :try_end_23
++    .catch Ljava/lang/RuntimeException; {:try_start_5 .. :try_end_23} :catch_49
++
++    if-nez v4, :cond_26
++
++    goto :goto_13
++
++    .line 114
++    :cond_26
++    :try_start_26
++    invoke-virtual {v1, v3}, Landroid/content/pm/PackageManager;->getApplicationLabel(Landroid/content/pm/ApplicationInfo;)Ljava/lang/CharSequence;
++
++    move-result-object v4
++
++    invoke-interface {v4}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
++
++    move-result-object v4
++    :try_end_2e
++    .catch Ljava/lang/RuntimeException; {:try_start_26 .. :try_end_2e} :catch_2f
++
++    goto :goto_32
++
++    :catch_2f
++    move-exception v4
++
++    :try_start_30
++    iget-object v4, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    .line 115
++    :goto_32
++    new-instance v5, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;
++
++    invoke-direct {v5, v3, v4}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$App;-><init>(Landroid/content/pm/ApplicationInfo;Ljava/lang/String;)V
++
++    invoke-interface {v0, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    .line 116
++    goto :goto_13
++
++    .line 117
++    :cond_3b
++    invoke-static {}, Ljava/text/Collator;->getInstance()Ljava/text/Collator;
++
++    move-result-object v1
++
++    .line 118
++    new-instance v2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$10;
++
++    invoke-direct {v2, v1}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$10;-><init>(Ljava/text/Collator;)V
++
++    invoke-interface {v0, v2}, Ljava/util/List;->sort(Ljava/util/Comparator;)V
++    :try_end_47
++    .catch Ljava/lang/RuntimeException; {:try_start_30 .. :try_end_47} :catch_49
++
++    .line 119
++    const/4 v1, 0x0
++
++    goto :goto_61
++
++    :catch_49
++    move-exception v1
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "Cannot load apps: "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v1}, Ljava/lang/RuntimeException;->getMessage()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 120
++    :goto_61
++    nop
++
++    .line 121
++    new-instance v2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;
++
++    invoke-direct {v2, p0, p1, v1, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$11;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;ILjava/lang/String;Ljava/util/List;)V
++
++    invoke-virtual {p0, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->runOnUiThread(Ljava/lang/Runnable;)V
++
++    .line 126
++    return-void
++.end method
++
++.method synthetic lambda$loadApps$2$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(ILjava/lang/String;Ljava/util/List;)V
++    .registers 5
++
++    .line 122
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-nez v0, :cond_21
++
++    iget v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadGeneration:I
++
++    if-eq p1, v0, :cond_b
++
++    goto :goto_21
++
++    .line 123
++    :cond_b
++    if-eqz p2, :cond_13
++
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-virtual {p1, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    return-void
++
++    .line 124
++    :cond_13
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {p1}, Ljava/util/List;->clear()V
++
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->apps:Ljava/util/List;
++
++    invoke-interface {p1, p3}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
++
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++
++    .line 125
++    return-void
++
++    .line 122
++    :cond_21
++    :goto_21
++    return-void
++.end method
++
++.method synthetic lambda$onCreate$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
++    .registers 9
++
++    .line 56
++    invoke-static {}, Landroid/view/WindowInsets$Type;->systemBars()I
++
++    move-result v0
++
++    invoke-static {}, Landroid/view/WindowInsets$Type;->displayCutout()I
++
++    move-result v1
++
++    or-int/2addr v0, v1
++
++    invoke-virtual {p2, v0}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
++
++    move-result-object v0
++
++    .line 57
++    invoke-static {}, Landroid/view/WindowInsets$Type;->ime()I
++
++    move-result v1
++
++    invoke-virtual {p2, v1}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
++
++    move-result-object v1
++
++    .line 58
++    iget v2, v0, Landroid/graphics/Insets;->left:I
++
++    const/16 v3, 0xc
++
++    invoke-direct {p0, v3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v4
++
++    add-int/2addr v2, v4
++
++    iget v4, v0, Landroid/graphics/Insets;->top:I
++
++    iget v5, v0, Landroid/graphics/Insets;->right:I
++
++    invoke-direct {p0, v3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v3
++
++    add-int/2addr v5, v3
++
++    iget v0, v0, Landroid/graphics/Insets;->bottom:I
++
++    iget v1, v1, Landroid/graphics/Insets;->bottom:I
++
++    invoke-static {v0, v1}, Ljava/lang/Math;->max(II)I
++
++    move-result v0
++
++    invoke-virtual {p1, v2, v4, v5, v0}, Landroid/view/View;->setPadding(IIII)V
++
++    .line 59
++    return-object p2
++.end method
++
++.method synthetic lambda$onCreate$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Landroid/view/View;)V
++    .registers 2
++
++    .line 65
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->finish()V
++
++    return-void
++.end method
++
++.method synthetic lambda$refresh$0$io-mesalabs-unica-antidoze-AntiDozeAppsActivity()V
++    .registers 10
++
++    .line 133
++    :try_start_0
++    const-string v0, "getSystemPowerWhitelist"
++
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v0
++
++    const-string v1, "getUserPowerWhitelist"
++
++    invoke-static {v1}, Lio/mesalabs/unica/antidoze/AntiDoze;->list(Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v1
++    :try_end_c
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_c} :catch_d
++
++    .line 134
++    goto :goto_18
++
++    :catch_d
++    move-exception v0
++
++    new-instance v0, Ljava/util/HashSet;
++
++    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
++
++    new-instance v1, Ljava/util/HashSet;
++
++    invoke-direct {v1}, Ljava/util/HashSet;-><init>()V
++
++    :goto_18
++    move-object v4, v0
++
++    move-object v5, v1
++
++    .line 135
++    nop
++
++    .line 136
++    const-string v0, "unica_anti_doze_excluded"
++
++    invoke-static {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v6
++
++    const-string v0, "unica_anti_doze_added"
++
++    invoke-static {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->read(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
++
++    move-result-object v7
++
++    .line 137
++    invoke-static {p0}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result v8
++
++    .line 138
++    new-instance v2, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;
++
++    move-object v3, p0
++
++    invoke-direct/range {v2 .. v8}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$9;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Z)V
++
++    invoke-virtual {p0, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->runOnUiThread(Ljava/lang/Runnable;)V
++
++    .line 146
++    return-void
++.end method
++
++.method synthetic lambda$refresh$1$io-mesalabs-unica-antidoze-AntiDozeAppsActivity(Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;Z)V
++    .registers 7
++
++    .line 139
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_7
++
++    return-void
++
++    .line 140
++    :cond_7
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->system:Ljava/util/Set;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->userAllowed:Ljava/util/Set;
++
++    iput-object p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->excluded:Ljava/util/Set;
++
++    iput-object p4, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->added:Ljava/util/Set;
++
++    iput-boolean p5, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->enabled:Z
++
++    .line 141
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->status:Landroid/widget/TextView;
++
++    if-eqz p5, :cond_18
++
++    .line 142
++    const-string p2, "Doze is off. Checked apps are Unrestricted, so Android and Device Care will not put them to sleep. Uncheck an app to give it normal battery management."
++
++    goto :goto_1a
++
++    .line 143
++    :cond_18
++    const-string p2, "Anti Doze is off. Your choices are saved and apply when you turn it on."
++
++    .line 141
++    :goto_1a
++    invoke-virtual {p1, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    .line 144
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->filter()V
++
++    .line 145
++    return-void
++.end method
++
++.method public onCreate(Landroid/os/Bundle;)V
++    .registers 18
++
++    .line 48
++    move-object/from16 v0, p0
++
++    move-object/from16 v1, p1
++
++    invoke-super/range {p0 .. p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
++
++    .line 49
++    new-instance v2, Lio/mesalabs/unica/m3e/M3;
++
++    invoke-direct {v2, v0}, Lio/mesalabs/unica/m3e/M3;-><init>(Landroid/app/Activity;)V
++
++    iput-object v2, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v2, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v2}, Lio/mesalabs/unica/m3e/M3;->applyWindow()V
++
++    .line 50
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getActionBar()Landroid/app/ActionBar;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_20
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getActionBar()Landroid/app/ActionBar;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Landroid/app/ActionBar;->hide()V
++
++    .line 51
++    :cond_20
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getWindow()Landroid/view/Window;
++
++    move-result-object v2
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v2, v3}, Landroid/view/Window;->setDecorFitsSystemWindows(Z)V
++
++    .line 52
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getWindow()Landroid/view/Window;
++
++    move-result-object v2
++
++    const/16 v4, 0x10
++
++    invoke-virtual {v2, v4}, Landroid/view/Window;->setSoftInputMode(I)V
++
++    .line 53
++    new-instance v2, Landroid/widget/LinearLayout;
++
++    invoke-direct {v2, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/4 v5, 0x1
++
++    invoke-virtual {v2, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
++
++    .line 54
++    const/16 v6, 0xc
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v7
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v8
++
++    invoke-virtual {v2, v7, v3, v8, v3}, Landroid/widget/LinearLayout;->setPadding(IIII)V
++
++    invoke-virtual {v0, v2}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->setContentView(Landroid/view/View;)V
++
++    .line 55
++    new-instance v7, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$7;
++
++    invoke-direct {v7, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$7;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->setOnApplyWindowInsetsListener(Landroid/view/View$OnApplyWindowInsetsListener;)V
++
++    .line 61
++    new-instance v7, Landroid/widget/LinearLayout;
++
++    invoke-direct {v7, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    invoke-virtual {v7, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
++
++    .line 62
++    const/16 v8, 0x40
++
++    invoke-direct {v0, v8}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v8
++
++    invoke-virtual {v7, v8}, Landroid/widget/LinearLayout;->setMinimumHeight(I)V
++
++    .line 63
++    iget-object v8, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v9
++
++    invoke-virtual {v9}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v9
++
++    invoke-virtual {v9}, Landroid/content/res/Configuration;->getLayoutDirection()I
++
++    move-result v9
++
++    if-ne v9, v5, :cond_76
++
++    const-string v9, "\u203a"
++
++    goto :goto_78
++
++    :cond_76
++    const-string v9, "\u2039"
++
++    :goto_78
++    iget-object v10, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v10, v10, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const/high16 v11, 0x42100000    # 36.0f
++
++    invoke-virtual {v8, v9, v11, v10, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v8
++
++    .line 64
++    const/16 v9, 0x11
++
++    invoke-virtual {v8, v9}, Landroid/widget/TextView;->setGravity(I)V
++
++    const-string v10, "Navigate up"
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    invoke-virtual {v8, v5}, Landroid/widget/TextView;->setFocusable(Z)V
++
++    .line 65
++    iget-object v10, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v11, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v11, v11, Lio/mesalabs/unica/m3e/M3;->page:I
++
++    const/high16 v12, 0x41c00000    # 24.0f
++
++    invoke-virtual {v10, v11, v12, v3}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v10
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    new-instance v10, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$8;
++
++    invoke-direct {v10, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$8;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
++
++    .line 66
++    new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/16 v11, 0x30
++
++    invoke-direct {v0, v11}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v13
++
++    invoke-direct {v0, v11}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v11
++
++    invoke-direct {v10, v13, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v7, v8, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 67
++    iget-object v8, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v10, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v10, v10, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    const-string v11, "Anti Doze apps"
++
++    invoke-virtual {v8, v11, v12, v10, v5}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v8
++
++    invoke-virtual {v8, v5}, Landroid/widget/TextView;->setAccessibilityHeading(Z)V
++
++    .line 68
++    new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v11, -0x2
++
++    const/high16 v13, 0x3f800000    # 1.0f
++
++    invoke-direct {v10, v3, v11, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {v7, v8, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 69
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v8, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v8, v8, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v10, "Loading apps\u2026"
++
++    const/high16 v14, 0x41600000    # 14.0f
++
++    invoke-virtual {v7, v10, v14, v8, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v7
++
++    iput-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->status:Landroid/widget/TextView;
++
++    .line 70
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v8
++
++    const/4 v10, 0x4
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v14
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v15
++
++    const/16 v10, 0x8
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v9
++
++    invoke-virtual {v7, v8, v14, v15, v9}, Landroid/widget/TextView;->setPadding(IIII)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->status:Landroid/widget/TextView;
++
++    invoke-virtual {v2, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 71
++    new-instance v7, Landroid/widget/EditText;
++
++    invoke-direct {v7, v0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
++
++    iput-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v5}, Landroid/widget/EditText;->setSingleLine(Z)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    const/high16 v8, 0x41880000    # 17.0f
++
++    invoke-virtual {v7, v8}, Landroid/widget/EditText;->setTextSize(F)V
++
++    .line 72
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v9, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->on:I
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setTextColor(I)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v9, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setHintTextColor(I)V
++
++    .line 73
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    const-string v9, "Search apps or package names"
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setContentDescription(Ljava/lang/CharSequence;)V
++
++    .line 74
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v7, v5}, Landroid/widget/EditText;->setInputType(I)V
++
++    .line 75
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    const/4 v9, 0x6
++
++    invoke-virtual {v7, v9}, Landroid/widget/EditText;->setImeOptions(I)V
++
++    .line 76
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    const/16 v9, 0x14
++
++    invoke-direct {v0, v9}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v14
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v15
++
++    invoke-direct {v0, v9}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v9
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v5
++
++    invoke-virtual {v7, v14, v15, v9, v5}, Landroid/widget/EditText;->setPaddingRelative(IIII)V
++
++    .line 77
++    iget-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v9, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v9, v9, Lio/mesalabs/unica/m3e/M3;->row:I
++
++    invoke-virtual {v7, v9, v12, v3}, Lio/mesalabs/unica/m3e/M3;->pressable(IFZ)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v7
++
++    invoke-virtual {v5, v7}, Landroid/widget/EditText;->setBackground(Landroid/graphics/drawable/Drawable;)V
++
++    iget-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v9, -0x1
++
++    invoke-direct {v7, v9, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v2, v5, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 78
++    iget-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v7, v7, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v11, ""
++
++    const/high16 v12, 0x41500000    # 13.0f
++
++    invoke-virtual {v5, v11, v12, v7, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v5
++
++    iput-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->count:Landroid/widget/TextView;
++
++    iget-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->count:Landroid/widget/TextView;
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v7
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v12
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v6
++
++    invoke-direct {v0, v10}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v10
++
++    invoke-virtual {v5, v7, v12, v6, v10}, Landroid/widget/TextView;->setPadding(IIII)V
++
++    iget-object v5, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->count:Landroid/widget/TextView;
++
++    invoke-virtual {v2, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    .line 79
++    new-instance v5, Landroid/widget/ListView;
++
++    invoke-direct {v5, v0}, Landroid/widget/ListView;-><init>(Landroid/content/Context;)V
++
++    new-instance v6, Landroid/graphics/drawable/ColorDrawable;
++
++    invoke-direct {v6, v3}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
++
++    invoke-virtual {v5, v6}, Landroid/widget/ListView;->setDivider(Landroid/graphics/drawable/Drawable;)V
++
++    .line 80
++    const/4 v6, 0x3
++
++    invoke-direct {v0, v6}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v7
++
++    invoke-virtual {v5, v7}, Landroid/widget/ListView;->setDividerHeight(I)V
++
++    invoke-virtual {v5, v3}, Landroid/widget/ListView;->setClipToPadding(Z)V
++
++    invoke-direct {v0, v4}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->dp(I)I
++
++    move-result v4
++
++    invoke-virtual {v5, v3, v3, v3, v4}, Landroid/widget/ListView;->setPadding(IIII)V
++
++    .line 81
++    new-instance v4, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    const/4 v7, 0x0
++
++    invoke-direct {v4, v0, v7}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$1;)V
++
++    iput-object v4, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    iget-object v4, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->adapter:Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$Rows;
++
++    invoke-virtual {v5, v4}, Landroid/widget/ListView;->setAdapter(Landroid/widget/ListAdapter;)V
++
++    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
++
++    invoke-direct {v4, v9, v3, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
++
++    invoke-virtual {v2, v5, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
++    .line 82
++    iget-object v4, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    iget v7, v7, Lio/mesalabs/unica/m3e/M3;->onVar:I
++
++    const-string v9, "No matching apps"
++
++    invoke-virtual {v4, v9, v8, v7, v3}, Lio/mesalabs/unica/m3e/M3;->text(Ljava/lang/CharSequence;FIZ)Landroid/widget/TextView;
++
++    move-result-object v4
++
++    const/16 v7, 0x11
++
++    invoke-virtual {v4, v7}, Landroid/widget/TextView;->setGravity(I)V
++
++    .line 83
++    invoke-virtual {v2, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
++
++    invoke-virtual {v5, v4}, Landroid/widget/ListView;->setEmptyView(Landroid/view/View;)V
++
++    .line 84
++    iget-object v2, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    new-instance v4, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$3;
++
++    invoke-direct {v4, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity$3;-><init>(Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;)V
++
++    invoke-virtual {v2, v4}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
++
++    .line 89
++    if-eqz v1, :cond_1fb
++
++    iget-object v2, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    const-string v4, "query"
++
++    invoke-virtual {v1, v4, v11}, Landroid/os/Bundle;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v2, v1}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
++
++    .line 90
++    :cond_1fb
++    const-string v1, "unica_anti_doze_excluded"
++
++    const-string v2, "unica_anti_doze_added"
++
++    const-string v4, "unica_anti_doze"
++
++    filled-new-array {v4, v1, v2}, [Ljava/lang/String;
++
++    move-result-object v1
++
++    move v2, v3
++
++    :goto_206
++    if-ge v2, v6, :cond_21a
++
++    aget-object v4, v1, v2
++
++    .line 91
++    invoke-virtual {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v5
++
++    invoke-static {v4}, Landroid/provider/Settings$Global;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++
++    move-result-object v4
++
++    iget-object v7, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    invoke-virtual {v5, v4, v3, v7}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
++
++    .line 90
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_206
++
++    .line 92
++    :cond_21a
++    new-instance v1, Landroid/content/IntentFilter;
++
++    const-string v2, "android.intent.action.PACKAGE_ADDED"
++
++    invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
++
++    .line 93
++    const-string v2, "android.intent.action.PACKAGE_REMOVED"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
++
++    const-string v2, "android.intent.action.PACKAGE_CHANGED"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
++
++    const-string v2, "package"
++
++    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addDataScheme(Ljava/lang/String;)V
++
++    .line 94
++    iget-object v2, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    const/4 v3, 0x4
++
++    invoke-virtual {v0, v2, v1, v3}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;I)Landroid/content/Intent;
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, v0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->registered:Z
++
++    .line 95
++    invoke-direct {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++
++    invoke-direct {v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->loadApps()V
++
++    .line 96
++    return-void
++.end method
++
++.method protected onDestroy()V
++    .registers 3
++
++    .line 100
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->observer:Landroid/database/ContentObserver;
++
++    invoke-virtual {v0, v1}, Landroid/content/ContentResolver;->unregisterContentObserver(Landroid/database/ContentObserver;)V
++
++    .line 101
++    iget-boolean v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->registered:Z
++
++    if-eqz v0, :cond_12
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->packageChanges:Landroid/content/BroadcastReceiver;
++
++    invoke-virtual {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
++
++    .line 102
++    :cond_12
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->worker:Ljava/util/concurrent/ExecutorService;
++
++    invoke-interface {v0}, Ljava/util/concurrent/ExecutorService;->shutdown()V
++
++    invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
++
++    .line 103
++    return-void
++.end method
++
++.method protected onResume()V
++    .registers 2
++
++    .line 97
++    invoke-super {p0}, Landroid/app/Activity;->onResume()V
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    if-eqz v0, :cond_f
++
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->kit:Lio/mesalabs/unica/m3e/M3;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/m3e/M3;->applyWindow()V
++
++    invoke-direct {p0}, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->refresh()V
++
++    :cond_f
++    return-void
++.end method
++
++.method protected onSaveInstanceState(Landroid/os/Bundle;)V
++    .registers 4
++
++    .line 98
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeAppsActivity;->search:Landroid/widget/EditText;
++
++    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/text/Editable;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "query"
++
++    invoke-virtual {p1, v1, v0}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-super {p0, p1}, Landroid/app/Activity;->onSaveInstanceState(Landroid/os/Bundle;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$0.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$0.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;"
++    method = "lambda$setChecked$0"
++    proto = "(Z)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++.field public final synthetic f$1:Z
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;Z)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++    iput-boolean p2, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;->f$1:Z
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;->f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++    iget-boolean v1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;->f$1:Z
++
++    invoke-virtual {v0, v1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->lambda$setChecked$0$io-mesalabs-unica-antidoze-AntiDozePreferenceController(Z)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$1.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$1.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController$1.smali
+@@ -0,0 +1,50 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;"
++    method = "lambda$setChecked$1"
++    proto = "(Ljava/lang/String;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++.field public final synthetic f$1:Ljava/lang/String;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;Ljava/lang/String;)V
++    .registers 3
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;->f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;->f$1:Ljava/lang/String;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 3
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;->f$0:Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;->f$1:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->lambda$setChecked$1$io-mesalabs-unica-antidoze-AntiDozePreferenceController(Ljava/lang/String;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozePreferenceController.smali
+@@ -0,0 +1,339 @@
++.class public final Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;
++.super Lcom/android/settings/core/TogglePreferenceController;
++.source "AntiDozePreferenceController.java"
++
++
++# instance fields
++.field private busy:Z
++
++.field private final context:Landroid/content/Context;
++
++.field private final main:Landroid/os/Handler;
++
++.field private preference:Landroidx/preference/Preference;
++
++
++# direct methods
++.method public constructor <init>(Landroid/content/Context;Ljava/lang/String;)V
++    .registers 4
++
++    .line 22
++    invoke-direct {p0, p1, p2}, Lcom/android/settings/core/TogglePreferenceController;-><init>(Landroid/content/Context;Ljava/lang/String;)V
++
++    .line 17
++    new-instance p2, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v0
++
++    invoke-direct {p2, v0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->main:Landroid/os/Handler;
++
++    .line 23
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->context:Landroid/content/Context;
++
++    .line 24
++    return-void
++.end method
++
++.method private render(Ljava/lang/String;)V
++    .registers 4
++
++    .line 67
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    if-nez v0, :cond_5
++
++    return-void
++
++    .line 68
++    :cond_5
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    iget-boolean v1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->busy:Z
++
++    xor-int/lit8 v1, v1, 0x1
++
++    invoke-virtual {v0, v1}, Landroidx/preference/Preference;->setEnabled(Z)V
++
++    .line 69
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    if-eqz p1, :cond_13
++
++    goto :goto_20
++
++    :cond_13
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->context:Landroid/content/Context;
++
++    invoke-static {p1}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result p1
++
++    if-eqz p1, :cond_1e
++
++    .line 70
++    const-string p1, "On \u00b7 Doze off, notifications arrive right away. Tap to choose apps."
++
++    goto :goto_20
++
++    .line 71
++    :cond_1e
++    const-string p1, "Off \u00b7 Android and Samsung battery management are normal."
++
++    .line 69
++    :goto_20
++    invoke-virtual {v0, p1}, Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
++
++    .line 72
++    return-void
++.end method
++
++
++# virtual methods
++.method public displayPreference(Landroidx/preference/PreferenceScreen;)V
++    .registers 3
++
++    .line 29
++    invoke-super {p0, p1}, Lcom/android/settings/core/TogglePreferenceController;->displayPreference(Landroidx/preference/PreferenceScreen;)V
++
++    .line 31
++    const-string v0, "unica_anti_doze"
++
++    invoke-virtual {p1, v0}, Landroidx/preference/PreferenceScreen;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
++
++    move-result-object p1
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    .line 32
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    if-eqz p1, :cond_15
++
++    iget-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->preference:Landroidx/preference/Preference;
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p1, v0}, Landroidx/preference/Preference;->setPersistent(Z)V
++
++    .line 33
++    :cond_15
++    const/4 p1, 0x0
++
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->render(Ljava/lang/String;)V
++
++    .line 34
++    return-void
++.end method
++
++.method public getAvailabilityStatus()I
++    .registers 3
++
++    .line 26
++    invoke-static {}, Landroid/os/Process;->myUid()I
++
++    move-result v0
++
++    const/16 v1, 0x3e8
++
++    if-ne v0, v1, :cond_a
++
++    const/4 v0, 0x0
++
++    goto :goto_b
++
++    :cond_a
++    const/4 v0, 0x3
++
++    :goto_b
++    return v0
++.end method
++
++.method public getSliceHighlightMenuRes()I
++    .registers 2
++
++    .line 64
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public isChecked()Z
++    .registers 2
++
++    .line 41
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->context:Landroid/content/Context;
++
++    invoke-static {v0}, Lio/mesalabs/unica/antidoze/AntiDoze;->isEnabled(Landroid/content/Context;)Z
++
++    move-result v0
++
++    return v0
++.end method
++
++.method synthetic lambda$setChecked$0$io-mesalabs-unica-antidoze-AntiDozePreferenceController(Z)V
++    .registers 4
++
++    .line 49
++    :try_start_0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->context:Landroid/content/Context;
++
++    invoke-static {v0, p1}, Lio/mesalabs/unica/antidoze/AntiDoze;->apply(Landroid/content/Context;Z)Ljava/lang/String;
++
++    move-result-object p1
++    :try_end_6
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_6} :catch_7
++
++    .line 53
++    goto :goto_29
++
++    .line 50
++    :catch_7
++    move-exception p1
++
++    .line 51
++    invoke-virtual {p1}, Ljava/lang/Exception;->getCause()Ljava/lang/Throwable;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_12
++
++    invoke-virtual {p1}, Ljava/lang/Exception;->getCause()Ljava/lang/Throwable;
++
++    move-result-object p1
++
++    .line 52
++    :cond_12
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Anti Doze failed: "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {p1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 54
++    :goto_29
++    nop
++
++    .line 55
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->main:Landroid/os/Handler;
++
++    new-instance v1, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;
++
++    invoke-direct {v1, p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$1;-><init>(Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;Ljava/lang/String;)V
++
++    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    .line 60
++    return-void
++.end method
++
++.method synthetic lambda$setChecked$1$io-mesalabs-unica-antidoze-AntiDozePreferenceController(Ljava/lang/String;)V
++    .registers 4
++
++    .line 56
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->busy:Z
++
++    .line 57
++    const/4 v0, 0x0
++
++    invoke-direct {p0, v0}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->render(Ljava/lang/String;)V
++
++    .line 58
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->context:Landroid/content/Context;
++
++    const/4 v1, 0x1
++
++    invoke-static {v0, p1, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
++
++    .line 59
++    return-void
++.end method
++
++.method public setChecked(Z)Z
++    .registers 5
++
++    .line 44
++    iget-boolean v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->busy:Z
++
++    if-eqz v0, :cond_6
++
++    const/4 p1, 0x0
++
++    return p1
++
++    .line 45
++    :cond_6
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->busy:Z
++
++    .line 46
++    if-eqz p1, :cond_e
++
++    const-string v1, "Turning Doze off and unrestricting apps\u2026"
++
++    goto :goto_10
++
++    :cond_e
++    const-string v1, "Restoring Doze and battery settings\u2026"
++
++    :goto_10
++    invoke-direct {p0, v1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->render(Ljava/lang/String;)V
++
++    .line 47
++    new-instance v1, Ljava/lang/Thread;
++
++    new-instance v2, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;
++
++    invoke-direct {v2, p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController$0;-><init>(Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;Z)V
++
++    const-string p1, "unica-anti-doze"
++
++    invoke-direct {v1, v2, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
++
++    .line 60
++    invoke-virtual {v1}, Ljava/lang/Thread;->start()V
++
++    .line 61
++    return v0
++.end method
++
++.method public updateState(Landroidx/preference/Preference;)V
++    .registers 2
++
++    .line 37
++    invoke-super {p0, p1}, Lcom/android/settings/core/TogglePreferenceController;->updateState(Landroidx/preference/Preference;)V
++
++    .line 38
++    const/4 p1, 0x0
++
++    invoke-direct {p0, p1}, Lio/mesalabs/unica/antidoze/AntiDozePreferenceController;->render(Ljava/lang/String;)V
++
++    .line 39
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver$0.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver$0.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver$0.smali
+@@ -0,0 +1,62 @@
++.class public final synthetic Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Lio/mesalabs/unica/antidoze/AntiDozeReceiver;"
++    method = "lambda$onReceive$0"
++    proto = "(Ljava/lang/String;Landroid/content/Context;Landroid/content/Intent;Landroid/content/BroadcastReceiver$PendingResult;)V"
++.end annotation
++
++
++# instance fields
++.field public final synthetic f$0:Ljava/lang/String;
++
++.field public final synthetic f$1:Landroid/content/Context;
++
++.field public final synthetic f$2:Landroid/content/Intent;
++
++.field public final synthetic f$3:Landroid/content/BroadcastReceiver$PendingResult;
++
++
++# direct methods
++.method public synthetic constructor <init>(Ljava/lang/String;Landroid/content/Context;Landroid/content/Intent;Landroid/content/BroadcastReceiver$PendingResult;)V
++    .registers 5
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$0:Ljava/lang/String;
++
++    iput-object p2, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$1:Landroid/content/Context;
++
++    iput-object p3, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$2:Landroid/content/Intent;
++
++    iput-object p4, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$3:Landroid/content/BroadcastReceiver$PendingResult;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 5
++
++    .line 0
++    iget-object v0, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$0:Ljava/lang/String;
++
++    iget-object v1, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$1:Landroid/content/Context;
++
++    iget-object v2, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$2:Landroid/content/Intent;
++
++    iget-object v3, p0, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;->f$3:Landroid/content/BroadcastReceiver$PendingResult;
++
++    invoke-static {v0, v1, v2, v3}, Lio/mesalabs/unica/antidoze/AntiDozeReceiver;->lambda$onReceive$0(Ljava/lang/String;Landroid/content/Context;Landroid/content/Intent;Landroid/content/BroadcastReceiver$PendingResult;)V
++
++    return-void
++.end method
+
+diff --git a/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver.smali b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/antidoze/AntiDozeReceiver.smali
+@@ -0,0 +1,211 @@
++.class public final Lio/mesalabs/unica/antidoze/AntiDozeReceiver;
++.super Landroid/content/BroadcastReceiver;
++.source "AntiDozeReceiver.java"
++
++
++# static fields
++.field private static final TAG:Ljava/lang/String; = "UnicaAntiDoze"
++
++
++# direct methods
++.method public constructor <init>()V
++    .registers 1
++
++    .line 11
++    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
++
++    return-void
++.end method
++
++.method static synthetic lambda$onReceive$0(Ljava/lang/String;Landroid/content/Context;Landroid/content/Intent;Landroid/content/BroadcastReceiver$PendingResult;)V
++    .registers 6
++
++    .line 21
++    :try_start_0
++    const-string v0, "android.intent.action.BOOT_COMPLETED"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_c
++
++    .line 22
++    invoke-static {p1}, Lio/mesalabs/unica/antidoze/AntiDoze;->restore(Landroid/content/Context;)V
++
++    goto :goto_44
++
++    .line 23
++    :cond_c
++    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_44
++
++    const-string v0, "android.intent.extra.REPLACING"
++
++    const/4 v1, 0x0
++
++    invoke-virtual {p2, v0, v1}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-nez v0, :cond_44
++
++    .line 24
++    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
++
++    move-result-object p2
++
++    invoke-virtual {p2}, Landroid/net/Uri;->getSchemeSpecificPart()Ljava/lang/String;
++
++    move-result-object p2
++
++    .line 25
++    invoke-static {p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->validPackage(Ljava/lang/String;)Z
++
++    move-result v0
++    :try_end_27
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_27} :catch_4a
++    .catchall {:try_start_0 .. :try_end_27} :catchall_48
++
++    if-nez v0, :cond_2d
++
++    .line 32
++    invoke-virtual {p3}, Landroid/content/BroadcastReceiver$PendingResult;->finish()V
++
++    .line 25
++    return-void
++
++    .line 26
++    :cond_2d
++    :try_start_2d
++    const-string v0, "android.intent.action.PACKAGE_ADDED"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_39
++
++    invoke-static {p1, p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->packageAdded(Landroid/content/Context;Ljava/lang/String;)V
++
++    goto :goto_44
++
++    .line 27
++    :cond_39
++    const-string v0, "android.intent.action.PACKAGE_FULLY_REMOVED"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_44
++
++    invoke-static {p1, p2}, Lio/mesalabs/unica/antidoze/AntiDoze;->packageRemoved(Landroid/content/Context;Ljava/lang/String;)V
++    :try_end_44
++    .catch Ljava/lang/Exception; {:try_start_2d .. :try_end_44} :catch_4a
++    .catchall {:try_start_2d .. :try_end_44} :catchall_48
++
++    .line 32
++    :cond_44
++    :goto_44
++    invoke-virtual {p3}, Landroid/content/BroadcastReceiver$PendingResult;->finish()V
++
++    .line 33
++    goto :goto_64
++
++    .line 32
++    :catchall_48
++    move-exception p0
++
++    goto :goto_65
++
++    .line 29
++    :catch_4a
++    move-exception p1
++
++    .line 30
++    :try_start_4b
++    const-string p2, "UnicaAntiDoze"
++
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "Failed to handle "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-static {p2, p0, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    :try_end_63
++    .catchall {:try_start_4b .. :try_end_63} :catchall_48
++
++    goto :goto_44
++
++    .line 34
++    :goto_64
++    return-void
++
++    .line 32
++    :goto_65
++    invoke-virtual {p3}, Landroid/content/BroadcastReceiver$PendingResult;->finish()V
++
++    .line 33
++    throw p0
++.end method
++
++
++# virtual methods
++.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
++    .registers 7
++
++    .line 15
++    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
++
++    move-result-object v0
++
++    .line 16
++    if-nez v0, :cond_7
++
++    return-void
++
++    .line 17
++    :cond_7
++    invoke-virtual {p0}, Lio/mesalabs/unica/antidoze/AntiDozeReceiver;->goAsync()Landroid/content/BroadcastReceiver$PendingResult;
++
++    move-result-object v1
++
++    .line 18
++    invoke-virtual {p1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object p1
++
++    .line 19
++    new-instance v2, Ljava/lang/Thread;
++
++    new-instance v3, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;
++
++    invoke-direct {v3, v0, p1, p2, v1}, Lio/mesalabs/unica/antidoze/AntiDozeReceiver$0;-><init>(Ljava/lang/String;Landroid/content/Context;Landroid/content/Intent;Landroid/content/BroadcastReceiver$PendingResult;)V
++
++    const-string p1, "unica-anti-doze-receiver"
++
++    invoke-direct {v2, v3, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
++
++    .line 34
++    invoke-virtual {v2}, Ljava/lang/Thread;->start()V
++
++    .line 35
++    return-void
++.end method
+

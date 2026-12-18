@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unica_dash_cat_standby">Standby</string>
+    <string name="unica_anti_doze_title">Anti Doze</string>
+    <string name="unica_anti_doze_caption">Turns off Doze and keeps the selected apps out of Android and Device Care sleep, so notifications are not delayed. Standby battery use is noticeably higher while this is on.</string>
+</resources>

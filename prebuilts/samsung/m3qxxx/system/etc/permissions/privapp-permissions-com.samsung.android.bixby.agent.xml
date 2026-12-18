@@ -36,6 +36,7 @@
         <permission name="android.permission.ADD_ALWAYS_UNLOCKED_DISPLAY"/>
         <permission name="android.permission.READ_CLIPBOARD_IN_BACKGROUND"/>
         <permission name="com.samsung.android.permission.ACCESS_SDEVICE_CONTROL"/>
+		<permission name="com.samsung.android.permission.SEM_UPDATE_NOTIFICATION_CHANNELS"/>
     </privapp-permissions>
 </permissions>
 

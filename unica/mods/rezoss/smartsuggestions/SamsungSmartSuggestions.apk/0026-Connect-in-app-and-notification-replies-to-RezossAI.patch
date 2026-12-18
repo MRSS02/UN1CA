@@ -1,7 +1,7 @@
 Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5, no debug info)
 
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
 @@ -5985,6 +5985,15 @@
          .end annotation
      .end param
@@ -27,8 +27,8 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
      const-string v0, "context"
  
      invoke-static {p1, v0}, Lkotlin/jvm/internal/h;->s(Ljava/lang/Object;Ljava/lang/String;)V
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
 @@ -1370,6 +1370,13 @@
  .method private final isEnabledPackage(Landroid/content/Context;Landroid/content/ComponentName;)Z
      .locals 0
@@ -52,8 +52,8 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
      sget-object v0, Lcom/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler;->isPackageEnabledMap:Ljava/util/HashMap;
  
      invoke-virtual {v0, p4}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
 @@ -1100,7 +1100,7 @@
  
      move-result-object p0
@@ -63,8 +63,8 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
  
      move-result-object p0
  
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
 @@ -451,6 +451,11 @@
  
      invoke-virtual {p1}, Lcom/samsung/android/smartsuggestions/service/policy/Allowlist;->getActivityAllowlist()Ljava/util/Set;
@@ -104,8 +104,8 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
      new-instance v0, Ljava/lang/StringBuilder;
  
      const-string v1, "onDestroyContentCaptureSession() sessionId:"
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
 @@ -920,6 +920,8 @@
  
      invoke-direct {v1, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V

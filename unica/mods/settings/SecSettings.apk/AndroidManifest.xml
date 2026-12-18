@@ -94,3 +94,14 @@
                 <data android:scheme="package"/>
             </intent-filter>
         </receiver>
+        <activity android:name="io.mesalabs.unica.antidoze.AntiDozeAppsActivity" android:exported="false" android:label="Anti Doze apps" android:windowSoftInputMode="adjustResize"/>
+        <receiver android:name="io.mesalabs.unica.antidoze.AntiDozeReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED"/>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED"/>
+                <data android:scheme="package"/>
+            </intent-filter>
+        </receiver>

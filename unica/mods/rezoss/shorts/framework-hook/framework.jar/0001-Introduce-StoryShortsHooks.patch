@@ -24,7 +24,7 @@ new file mode 100644
 +
 +.field private static final blacklist TIMEOUT_MS:I = 0xafc8
 +
-+.field private static final blacklist VERSION:J = 0x4ac192c0L
++.field private static final blacklist VERSION:J = 0x4ac933e0L
 +
 +.field private static blacklist sAiVersion:Ljava/lang/reflect/Method;
 +
@@ -217,7 +217,7 @@ new file mode 100644
 +
 +    move-result-object p0
 +
-+    const-string v0, "s4.j0"
++    const-string v0, "s4.l0"
 +
 +    invoke-virtual {p0, v0}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -229,7 +229,7 @@ new file mode 100644
 +
 +    move-result-object v1
 +
-+    const-string v2, "k4.g"
++    const-string v2, "k4.h"
 +
 +    invoke-virtual {p0, v2}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -239,7 +239,7 @@ new file mode 100644
 +
 +    new-array v4, v3, [Ljava/lang/Class;
 +
-+    const-string v4, "i"
++    const-string v4, "m"
 +
 +    const/4 v5, 0x0
 +
@@ -251,7 +251,7 @@ new file mode 100644
 +
 +    new-array v6, v4, [Ljava/lang/Class;
 +
-+    const-string v7, "tb.c"
++    const-string v7, "ha.c"
 +
 +    invoke-virtual {p0, v7}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -271,7 +271,7 @@ new file mode 100644
 +
 +    aput-object v1, v8, v3
 +
-+    const-string v9, "vb.c"
++    const-string v9, "ja.c"
 +
 +    invoke-virtual {p0, v9}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -279,13 +279,13 @@ new file mode 100644
 +
 +    aput-object v9, v8, v4
 +
-+    const-string v9, "P"
++    const-string v9, "t"
 +
 +    invoke-virtual {v0, v9, v8}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
 +    move-result-object v0
 +
-+    const-string v8, "s4.l0"
++    const-string v8, "s4.n0"
 +
 +    invoke-virtual {p0, v8}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -307,7 +307,7 @@ new file mode 100644
 +
 +    sput-object v1, Lio/mesalabs/unica/StoryShortsHooks;->sBuildRequest:Ljava/lang/reflect/Method;
 +
-+    const-string v1, "pb.y"
++    const-string v1, "da.y"
 +
 +    invoke-virtual {p0, v1}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;
 +
@@ -564,7 +564,7 @@ new file mode 100644
 +
 +    move-result-wide v3
 +
-+    const-wide/32 v5, 0x4ac192c0
++    const-wide/32 v5, 0x4ac933e0
 +
 +    cmp-long v0, v3, v5
 +
@@ -576,7 +576,7 @@ new file mode 100644
 +
 +    invoke-virtual {p0, v3, v4}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 +
-+    const-string v0, " != 1254200000; not hooking"
++    const-string v0, " != 1254700000; not hooking"
 +
 +    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
@@ -683,7 +683,7 @@ new file mode 100644
 +
 +    move-result-object v3
 +
-+    const-string v4, "i"
++    const-string v4, "h"
 +
 +    invoke-virtual {v3, v4}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 +

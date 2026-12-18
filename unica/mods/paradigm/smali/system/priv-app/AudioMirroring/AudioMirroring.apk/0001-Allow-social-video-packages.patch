@@ -7,33 +7,35 @@ Samsung SCPM can overwrite AudioMirroring's private ALLOW_LIST with only
 com.spotify.music. Keep the stock SCPM flow intact, but also accept exact
 packages from Settings.System.unica_scpm_allowlist_packages at runtime.
 Ported to AudioMirroring 4.2.00.4 (One UI 9.5 beta 2): j1/e -> k3/e.
+Ported to AudioMirroring 4.2.00.5 (One UI 9.5 beta 3): k3/e lock i -> j,
+list j -> k, null check e4/i -> v4/h; .locals 5 unchanged.
 ---
 
 --- a/smali/com/samsung/android/audiomirroring/service/MediaRoute2MirroringProviderService.smali
 +++ b/smali/com/samsung/android/audiomirroring/service/MediaRoute2MirroringProviderService.smali
-@@ -2527,6 +2527,8 @@
+@@ -2601,6 +2601,8 @@
  
      iput-object v0, p0, Lcom/samsung/android/audiomirroring/service/MediaRoute2MirroringProviderService;->h:Landroid/content/Context;
  
 +    sput-object v0, Lk3/e;->unicaContext:Landroid/content/Context;
 +
-     new-instance v2, Lj3/c0;
+     new-instance v1, Lj3/i0;
  
-     new-instance v3, Lj3/s;
+     iget-object v2, p0, Lcom/samsung/android/audiomirroring/service/MediaRoute2MirroringProviderService;->u:Lkotlinx/coroutines/internal/d;
 --- a/smali/k3/e.smali
 +++ b/smali/k3/e.smali
-@@ -24,6 +24,8 @@
+@@ -26,6 +26,8 @@
  
- .field public static j:Ljava/util/ArrayList;
+ .field public static k:Ljava/util/ArrayList;
  
 +.field public static unicaContext:Landroid/content/Context;
 +
+ .field public static volatile l:J
  
- # direct methods
- .method static constructor <clinit>()V
-@@ -63,6 +65,57 @@
+ .field public static volatile m:J
+@@ -79,6 +81,57 @@
  
-     invoke-static {p0, v0}, Le4/i;->e(Ljava/lang/Object;Ljava/lang/String;)V
+     invoke-static {p0, v0}, Lv4/h;->e(Ljava/lang/Object;Ljava/lang/String;)V
  
 +    sget-object v0, Lk3/e;->unicaContext:Landroid/content/Context;
 +
@@ -86,6 +88,6 @@ Ported to AudioMirroring 4.2.00.4 (One UI 9.5 beta 2): j1/e -> k3/e.
 +    goto :goto_unica_settings_loop
 +
 +    :cond_unica_settings_done
-     sget-object v0, Lk3/e;->i:Ljava/lang/Object;
+     sget-object v0, Lk3/e;->j:Ljava/lang/Object;
  
      monitor-enter v0

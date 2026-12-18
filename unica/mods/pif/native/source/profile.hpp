@@ -23,6 +23,11 @@ inline Profile loadProfile(const Reader &read) {
     p.spoofBuild = enabled(read("persist.sys.pif.spoof_build", "true"));
     p.spoofProps = enabled(read("persist.sys.pif.spoof_props", "true"));
     auto fingerprint = read("persist.sys.pif.fingerprint", kFingerprint);
+    // No built-in profile: nothing is spoofed until one is applied from Settings.
+    if (fingerprint.empty() || fingerprint == "null") {
+        p.error = "No PIF profile configured; choose one in Settings";
+        return p;
+    }
     std::vector<std::string> parts;
     size_t start = 0;
     for (size_t i = 0; i <= fingerprint.size(); ++i) {

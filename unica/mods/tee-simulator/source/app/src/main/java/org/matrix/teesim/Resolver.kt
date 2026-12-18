@@ -13,13 +13,14 @@ import org.json.JSONObject
  *
  * Field names mirror control.cpp exactly: top level: type, epoch, bootInfo, profiles bootInfo:
  * verifiedBootKey(b64), verifiedBootHash(b64), moduleHash(b64, optional), deviceLocked,
- * verifiedBootState, strongBoxAvailable, attestVersionTee, attestVersionStrongBox profile: id,
- * keyboxB64, mode, securityLevel(int), osVersion, osPatchLevel, vendorPatchLevel, bootPatchLevel,
- * deviceIds{...}, packages[], uids[]. packages[] is every explicit package-name entry verbatim
- * (kept even when not installed, since a name-match still fires on a later install); uids[] is the
- * independent effective caller-uid set (resolved packages + raw uid:N tokens + autoIncludeNewApps
- * expansion, never -1). The router matches package name first, uid second, so the two arrays need
- * not be the same length. See [Scope].
+ * verifiedBootState, strongBoxAvailable, attestVersionTee, attestVersionStrongBox,
+ * strongBoxForceBroken profile: id, keyboxB64, keyboxStrongBoxB64 (optional), mode,
+ * securityLevel(int), osVersion, osPatchLevel, vendorPatchLevel, bootPatchLevel, deviceIds{...}, verifiedBootHash(b64, only when it differs from bootInfo's), packages[], uids[].
+ * packages[] is every explicit package-name entry verbatim (kept even when not installed, since a
+ * name-match still fires on a later install); uids[] is the independent effective caller-uid set
+ * (resolved packages + raw uid:N tokens + autoIncludeNewApps expansion, never -1). The router
+ * matches package name first, uid second, so the two arrays need not be the same length. See
+ * [Scope].
  */
 object Resolver {
 
@@ -66,7 +67,7 @@ object Resolver {
                 // The attestationVersion each level reports: the harvested value on a device that
                 // attested in hardware, a synthesized OS-appropriate one with no working hardware,
                 // or the user's override — all captured by effectiveInt over the synthesized
-                // default. StrongBox reuses the TEE value when it has no hardware.
+                // default. StrongBox has its own rule; see presentedStrongBoxVersion.
                 val effVersion =
                     harvest.effectiveInt(
                         "attestationVersion",
@@ -75,9 +76,11 @@ object Resolver {
                 put("attestVersionTee", effVersion)
                 put(
                     "attestVersionStrongBox",
-                    if (Harvester.noWorkingHardware(harvest)) effVersion
-                    else harvest.strongBoxAttestationVersion,
+                    Harvester.presentedStrongBoxVersion(harvest, effVersion),
                 )
+                // Force a broken StrongBox device-wide: keystore2 reports no StrongBox to target
+                // apps, so no app reaches a level we have no keybox for.
+                put("strongBoxForceBroken", config.strongBox.forceBroken)
             },
         )
 
@@ -112,6 +115,37 @@ object Resolver {
         return msg
     }
 
+    /**
+     * The OS version and patch levels a profile presents, in the integer encoding the attestation
+     * carries them in. Null for a value that does not resolve, which is how a profile declines to
+     * report one: an empty field reuses what was harvested, `system_property` reads the build
+     * property, `no` reports 0, and anything else is the mini-language date.
+     *
+     * Shared so the push and the system properties it is reflected into ([App.applySystemProps])
+     * cannot drift apart — the property is only ever a second face of the value being attested.
+     */
+    data class Levels(
+        val osVersion: Int?,
+        val osPatchLevel: Int?,
+        val vendorPatchLevel: Int?,
+        val bootPatchLevel: Int?,
+    )
+
+    fun levels(p: ConfigStore.ProfileConfig, harvest: Harvester.Record): Levels =
+        Levels(
+            osVersion =
+                when {
+                    p.osVersion.isBlank() || p.osVersion.equals("harvested", true) ->
+                        harvest.osVersion
+                    p.osVersion.equals("system_property", true) -> DeviceProps.propOsVersion()
+                    else -> DeviceProps.parseOsVersion(p.osVersion)
+                },
+            osPatchLevel = DeviceProps.resolvePatch(p.patchSystem, "system", harvest.osPatchLevel),
+            vendorPatchLevel =
+                DeviceProps.resolvePatch(p.patchVendor, "vendor", harvest.vendorPatchLevel),
+            bootPatchLevel = DeviceProps.resolvePatch(p.patchBoot, "boot", harvest.bootPatchLevel),
+        )
+
     private fun resolveProfile(
         p: ConfigStore.ProfileConfig,
         scope: Scope.ProfileScope,
@@ -122,6 +156,16 @@ object Resolver {
 
         val keyboxBytes = File(Const.DATA_DIR, p.keybox).readBytes()
         o.put("keyboxB64", b64.encodeToString(keyboxBytes))
+
+        // The profile's StrongBox keybox, when it names one: the router builds that level's TA from
+        // it, so the two levels present different batch certificates the way two separately
+        // provisioned secure elements do. Without one the StrongBox level shares the keybox above —
+        // a signer a verifier can read off a single StrongBox leaf, whose issuer would name the TEE
+        // while its own record says StrongBox.
+        if (p.keyboxStrongBox.isNotEmpty()) {
+            val sbBytes = File(Const.DATA_DIR, p.keyboxStrongBox).readBytes()
+            o.put("keyboxStrongBoxB64", b64.encodeToString(sbBytes))
+        }
 
         // Operation mode: "patch" re-signs the real hardware attestation, "generation" mints the
         // whole key in our TA. The router still forces generation for a level whose hardware is
@@ -140,43 +184,35 @@ object Resolver {
             ),
         )
 
-        // osVersion: system_property -> the harvested device value, omitted when absent;
-        // else the parsed literal, omitted when it can't be parsed. A missing osVersion is reported
-        // as "not set" rather than a synthesized default.
-        val osVersion =
-            when {
-                p.osVersion.isBlank() -> harvest.osVersion
-                p.osVersion.equals("system_property", true) -> DeviceProps.propOsVersion()
-                else -> DeviceProps.parseOsVersion(p.osVersion)
-            }
-        osVersion?.let { o.put("osVersion", it) }
+        // OS version and the three patch levels, resolved from the config mini-language. Each is
+        // omitted (=> not reported) when it does not resolve.
+        val levels = levels(p, harvest)
+        levels.osVersion?.let { o.put("osVersion", it) }
+        levels.osPatchLevel?.let { o.put("osPatchLevel", it) }
+        levels.vendorPatchLevel?.let { o.put("vendorPatchLevel", it) }
+        levels.bootPatchLevel?.let { o.put("bootPatchLevel", it) }
 
-        // Patch levels via the mini-language; omit (=> not reported) when unresolved.
-        DeviceProps.resolvePatch(p.patchSystem, "system", harvest.osPatchLevel)?.let {
-            o.put("osPatchLevel", it)
-        }
-        DeviceProps.resolvePatch(p.patchVendor, "vendor", harvest.vendorPatchLevel)?.let {
-            o.put("vendorPatchLevel", it)
-        }
-        DeviceProps.resolvePatch(p.patchBoot, "boot", harvest.bootPatchLevel)?.let {
-            o.put("bootPatchLevel", it)
-        }
-
-        // Device IDs: an explicit profile value overrides; otherwise fall back to the harvest
-        // baseline — the real captured id, else the value read from the OS at harvest
-        // (serial/imei/meid, and brand/device/product/manufacturer/model when the leaf carried
-        // none), exposed via effective(). Omitted when neither is set (declines that id).
+        // Device IDs and the verified boot hash: an explicit profile value wins; everything it
+        // leaves empty takes the default [ProfileDefaults] resolves — what this profile's own
+        // keybox states about the device it was provisioned for, else the harvest baseline (the
+        // real captured id, else the value read from the OS at harvest). An id with neither is
+        // omitted, which declines it.
+        val defaults = ProfileDefaults.of(p.keybox, harvest)
         val ids = JSONObject()
-        putId(ids, "brand", p.brand, harvest.effective("brand"))
-        putId(ids, "device", p.device, harvest.effective("device"))
-        putId(ids, "product", p.product, harvest.effective("product"))
-        putId(ids, "serial", p.serial, harvest.effective("serial"))
-        putId(ids, "imei", p.imei, harvest.effective("imei"))
-        putId(ids, "imei2", p.imei2, harvest.effective("imei2"))
-        putId(ids, "meid", p.meid, harvest.effective("meid"))
-        putId(ids, "manufacturer", p.manufacturer, harvest.effective("manufacturer"))
-        putId(ids, "model", p.model, harvest.effective("model"))
+        for (field in ProfileDefaults.FIELDS) {
+            if (field == "verifiedBootHash") continue
+            val v = ProfileDefaults.effective(p, field, defaults)
+            if (v.isNotBlank()) ids.put(field, v)
+        }
         if (ids.length() > 0) o.put("deviceIds", ids)
+
+        // The root of trust this profile attests, when it is not the device-wide one in bootInfo: a
+        // spoof the profile names, or the hash its keybox states. Attested only: the TA's
+        // key-encryption key does not depend on it, so keys survive a change to it.
+        val bootHash = ProfileDefaults.bootHash(p, harvest, defaults)
+        if (!bootHash.contentEquals(harvest.effectiveBootHash())) {
+            o.put("verifiedBootHash", b64.encodeToString(bootHash))
+        }
 
         // packages[] (attestation name-match, verbatim incl. not-yet-installed) and uids[]
         // (caller-uid fallback, effective set with no -1) resolved centrally by Scope, which also
@@ -199,10 +235,5 @@ object Resolver {
         o.put("uids", uids)
         o.put("uidPackages", uidPackages)
         return o
-    }
-
-    private fun putId(o: JSONObject, key: String, override: String, harvested: String) {
-        val v = override.ifBlank { harvested }
-        if (v.isNotBlank()) o.put(key, v)
     }
 }

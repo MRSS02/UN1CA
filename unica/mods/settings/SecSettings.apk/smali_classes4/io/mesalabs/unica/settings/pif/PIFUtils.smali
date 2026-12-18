@@ -18,8 +18,6 @@
 
 .field private static final TAG:Ljava/lang/String; = "PIFUtils"
 
-.field private static final URL:Ljava/lang/String; = "https://raw.githubusercontent.com/UN1CA/static_resources/refs/heads/sixteen/pif/pif.json"
-
 
 # direct methods
 .method private constructor <init>()V
@@ -35,7 +33,7 @@
 
     const-string v0, "persist.sys.pif.version"
 
-    const-string v1, "20261011"
+    const-string v1, "None"
 
     invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -128,226 +126,6 @@
     const-string v0, "com.android.vending"
 
     invoke-virtual {p0, v0}, Landroid/app/ActivityManager;->forceStopPackage(Ljava/lang/String;)V
-
-    return-void
-.end method
-
-.method static synthetic lambda$updatePIF$0(Lorg/json/JSONObject;Landroid/content/Context;Landroidx/preference/Preference;)V
-    .locals 4
-
-    const/4 v0, 0x0
-
-    :try_start_0
-    const-string v1, "persist.sys.pif.version"
-
-    const-string v2, "20261011"
-
-    invoke-static {v1, v2}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
-
-    move-result v1
-    :try_end_0
-    .catch Ljava/lang/NumberFormatException; {:try_start_0 .. :try_end_0} :catch_1
-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    :catch_0
-    move-exception p0
-
-    goto :goto_1
-
-    :catch_1
-    move v1, v0
-
-    :goto_0
-    :try_start_1
-    const-string v2, "VERSION"
-
-    const-string v3, "0"
-
-    invoke-virtual {p0, v2, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
-
-    move-result v0
-    :try_end_1
-    .catch Ljava/lang/NumberFormatException; {:try_start_1 .. :try_end_1} :catch_2
-    .catch Lorg/json/JSONException; {:try_start_1 .. :try_end_1} :catch_0
-
-    :catch_2
-    if-ge v1, v0, :cond_0
-
-    :try_start_2
-    invoke-static {p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->setPIFProps(Lorg/json/JSONObject;)V
-
-    const/4 p0, 0x1
-
-    invoke-static {p1, p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->showToast(Landroid/content/Context;I)V
-
-    goto :goto_2
-
-    :cond_0
-    const/4 p0, 0x2
-
-    invoke-static {p1, p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->showToast(Landroid/content/Context;I)V
-    :try_end_2
-    .catch Lorg/json/JSONException; {:try_start_2 .. :try_end_2} :catch_0
-
-    goto :goto_2
-
-    :goto_1
-    const-string v0, "PIFUtils"
-
-    const-string v1, "Exception: "
-
-    invoke-static {v0, v1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
-
-    const/4 p0, 0x4
-
-    invoke-static {p1, p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->showToast(Landroid/content/Context;I)V
-
-    :goto_2
-    invoke-static {p1}, Lio/mesalabs/unica/settings/pif/PIFUtils;->killGMS(Landroid/content/Context;)V
-
-    invoke-static {}, Lio/mesalabs/unica/settings/pif/PIFUtils;->getFormattedPIFVersion()Ljava/lang/CharSequence;
-
-    move-result-object p0
-
-    invoke-virtual {p2, p0}, Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
-
-    return-void
-.end method
-
-.method static synthetic lambda$updatePIF$1(Landroid/content/Context;)V
-    .locals 1
-
-    const/4 v0, 0x4
-
-    invoke-static {p0, v0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->showToast(Landroid/content/Context;I)V
-
-    return-void
-.end method
-
-.method static synthetic lambda$updatePIF$2(Landroid/os/Handler;Landroid/content/Context;Landroidx/preference/Preference;)V
-    .locals 5
-
-    :try_start_0
-    new-instance v0, Ljava/net/URL;
-
-    const-string v1, "https://raw.githubusercontent.com/UN1CA/static_resources/refs/heads/sixteen/pif/pif.json"
-
-    invoke-direct {v0, v1}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v0}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
-
-    move-result-object v0
-
-    check-cast v0, Ljava/net/HttpURLConnection;
-    :try_end_0
-    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
-
-    :try_start_1
-    invoke-virtual {v0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
-
-    move-result-object v1
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_2
-
-    :try_start_2
-    new-instance v2, Ljava/lang/String;
-
-    invoke-virtual {v1}, Ljava/io/InputStream;->readAllBytes()[B
-
-    move-result-object v3
-
-    sget-object v4, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
-
-    invoke-direct {v2, v3, v4}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
-
-    if-eqz v1, :cond_0
-
-    :try_start_3
-    invoke-virtual {v1}, Ljava/io/InputStream;->close()V
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_2
-
-    :cond_0
-    :try_start_4
-    invoke-virtual {v0}, Ljava/net/HttpURLConnection;->disconnect()V
-
-    new-instance v0, Lorg/json/JSONObject;
-
-    invoke-direct {v0, v2}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-
-    new-instance v1, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda0;
-
-    invoke-direct {v1, v0, p1, p2}, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda0;-><init>(Lorg/json/JSONObject;Landroid/content/Context;Landroidx/preference/Preference;)V
-
-    invoke-virtual {p0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
-    :try_end_4
-    .catch Ljava/io/IOException; {:try_start_4 .. :try_end_4} :catch_0
-    .catch Lorg/json/JSONException; {:try_start_4 .. :try_end_4} :catch_0
-
-    return-void
-
-    :catchall_0
-    move-exception p2
-
-    if-eqz v1, :cond_1
-
-    :try_start_5
-    invoke-virtual {v1}, Ljava/io/InputStream;->close()V
-    :try_end_5
-    .catchall {:try_start_5 .. :try_end_5} :catchall_1
-
-    goto :goto_0
-
-    :catchall_1
-    move-exception v1
-
-    :try_start_6
-    invoke-virtual {p2, v1}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
-
-    :cond_1
-    :goto_0
-    throw p2
-    :try_end_6
-    .catchall {:try_start_6 .. :try_end_6} :catchall_2
-
-    :catchall_2
-    move-exception p2
-
-    :try_start_7
-    invoke-virtual {v0}, Ljava/net/HttpURLConnection;->disconnect()V
-
-    throw p2
-    :try_end_7
-    .catch Ljava/io/IOException; {:try_start_7 .. :try_end_7} :catch_0
-    .catch Lorg/json/JSONException; {:try_start_7 .. :try_end_7} :catch_0
-
-    :catch_0
-    move-exception p2
-
-    const-string v0, "PIFUtils"
-
-    const-string v1, "Exception: "
-
-    invoke-static {v0, v1, p2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
-
-    new-instance p2, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda1;
-
-    invoke-direct {p2, p1}, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda1;-><init>(Landroid/content/Context;)V
-
-    invoke-virtual {p0, p2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
     return-void
 .end method
@@ -798,26 +576,6 @@
     move-result-object p0
 
     invoke-virtual {p0}, Landroid/widget/Toast;->show()V
-
-    return-void
-.end method
-
-.method public static updatePIF(Landroid/content/Context;Landroidx/preference/Preference;)V
-    .locals 2
-
-    const/4 v0, 0x0
-
-    invoke-static {p0, v0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->showToast(Landroid/content/Context;I)V
-
-    invoke-static {}, Lcom/android/settingslib/utils/ThreadUtils;->getUiThreadHandler()Landroid/os/Handler;
-
-    move-result-object v0
-
-    new-instance v1, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda2;
-
-    invoke-direct {v1, v0, p0, p1}, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda2;-><init>(Landroid/os/Handler;Landroid/content/Context;Landroidx/preference/Preference;)V
-
-    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnBackgroundThread(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;
 
     return-void
 .end method

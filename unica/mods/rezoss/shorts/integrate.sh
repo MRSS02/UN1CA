@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Sourced by rezoss/customize.sh after zoomenhancer/integrate.sh.
-# Gallery "Shorts" (One UI 9.5 short stories) for dm3q: S26U beta 2 StoryService 12.5.42 and
-# SecMediaProvider 17.1.19, Gallery gate patches, StoryService framework hook (AI version gate +
+# Gallery "Shorts" (One UI 9.5 short stories) for dm3q: S26U beta 3 StoryService 12.5.47 and
+# SecMediaProvider 17.1.22, Gallery gate patches, StoryService framework hook (AI version gate +
 # UN1CA AI backend route), Samsung LLM first and qwen app ShortsProvider on failure. See README.txt.
 if [[ -f "$MODPATH/shorts/disable" || "${UNICA_ENABLE_SHORTS:-true}" != "true" ]]; then
     LOG "- Gallery Shorts disabled"
@@ -28,12 +28,12 @@ _REZOSS_INTEGRATE_SHORTS()
         return 1
     fi
     for expected in \
-        "priv-app/StoryService/StoryService.apk:1e168699f81edb2101b1bd01feb925eeed7ae046b88d3c4ae60d552734f158fb" \
-        "priv-app/SecMediaProvider/SecMediaProvider.apk:060e6a8d4891f23aacaafd1e5d1d19de145b8d515a5b278e5612fd67ab43ebf5" \
-        "priv-app/CMHProvider/CMHProvider.apk:41b0fcc8c8dcbb1fdaf9eb8c20297289d51097f54e4d6cccca5b0e16e058fb0f" \
-        "priv-app/IPService/IPService.apk:002e4cfc5845225f6cba13947ea3ff14e845d2fdbfbc5e2fe52f6c86aa8700ac" \
-        "priv-app/MediaSearch/MediaSearch.apk:a826991025c8aa27b43de9070bf20afee83ca326476ead7e48537c5688842da3" \
-        "lib64/libStride.camera.samsung.so:e6aeeb232b71fa672fe57ff393b5a010be727581d8c68f31eaa1b0a505b74fb7" \
+        "priv-app/StoryService/StoryService.apk:056bf8c37c3bf296d920c2aa76e0c1cba00d3144a55d5210aeb5273f9b20b487" \
+        "priv-app/SecMediaProvider/SecMediaProvider.apk:32157729da4507271f094678c6aefd66f84ac554df3e79bb58d083dc2b5a49c1" \
+        "priv-app/CMHProvider/CMHProvider.apk:04343578ee0dca58c061f6540d577e19adcd50f7bcdc8b537fb06f5703887d22" \
+        "priv-app/IPService/IPService.apk:d8551fc7aba1f63ed2185590a8816a72e280c2ab90145cf00c221dc2356b132c" \
+        "priv-app/MediaSearch/MediaSearch.apk:7b0bad8dac2b29743c2914b15630264e67a47dcd310dcee8bd4bde7f22498852" \
+        "lib64/libStride.camera.samsung.so:0f9ffd1a4cb1b2926b29f02f4d9c4bba41e0c025e67a35aafc3cd6c1653ae4e2" \
         "lib64/libStrideLiteRt.camera.samsung.so:8db73952d69c60f2a7d626ddf9acb74ec37c47a52556bc4c80754a0b99ed24fd" \
         "lib64/libLiteRtClGlAccelerator.so:3b1ca8f7e95c2b88cf195277d25383ecc1c19e366f1c76da7c8ba94014ce9b0f"; do
         file="$SRC_DIR/prebuilts/samsung/m3qxxx/system/${expected%%:*}"
@@ -97,7 +97,23 @@ _REZOSS_INTEGRATE_SHORTS()
         done
     fi
 
-    # io.mesalabs.unica.StoryShortsHooks: active only in com.samsung.storyservice 12.5.42.
+    # SecMP 9.5 moved is_hide from files to hide_album(bucket_id, is_hide); the stock 9.0
+    # DressRoom recent-media query (d4.u.E, secmedia/media) still filters files.is_hide and
+    # crashes with "no such column: is_hide" (device 2026-12-14). Same visibility rule via
+    # NOT EXISTS on hide_album. Skipped when DressRoom no longer has the old selection.
+    if [[ -f "$WORK_DIR/system/system/priv-app/DressRoom/DressRoom.apk" ]]; then
+        DECODE_APK system "system/priv-app/DressRoom/DressRoom.apk" || return 1
+        if grep -q -F '"(is_hide=-1 OR is_hide IS NULL) AND (media_type in (1, 3)) "' \
+                "$APKTOOL_DIR/system/priv-app/DressRoom/DressRoom.apk/smali_classes2/d4/u.smali" 2> /dev/null; then
+            for patch in "$root/DressRoom.apk/"*.patch; do
+                APPLY_PATCH system "system/priv-app/DressRoom/DressRoom.apk" "$patch" || return 1
+            done
+        else
+            LOGW "DressRoom d4.u is_hide selection not found; SecMP 9.5 is_hide fix skipped"
+        fi
+    fi
+
+    # io.mesalabs.unica.StoryShortsHooks: active only in com.samsung.storyservice 12.5.47.
     # Runtime switch: persist.sys.unica.story_shorts=false (then reboot).
     APPLY_PATCH "system" "system/framework/framework.jar" \
         "$root/framework-hook/framework.jar/0001-Introduce-StoryShortsHooks.patch" || return 1

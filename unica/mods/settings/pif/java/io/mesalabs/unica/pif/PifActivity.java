@@ -30,10 +30,8 @@ public final class PifActivity extends Activity {
     private LinkedHashMap<String,String> current()throws Exception {
         LinkedHashMap<String,String> values=new LinkedHashMap<>();
         for(String key:Profile.KEYS.keySet()) {
+            // No built-in profile: unset identity reads as null until one is applied.
             String fallback="null";
-            if(key.equals("FINGERPRINT"))fallback=Defaults.FINGERPRINT;
-            if(key.equals("SECURITY_PATCH"))fallback=Defaults.SECURITY_PATCH;
-            if(key.equals("DEVICE_INITIAL_SDK_INT"))fallback=Defaults.FIRST_API;
             if(Profile.flag(key))fallback=key.equals("spoofVendingBuild")?"false":"true";
             String value=property("persist.sys.pif."+Profile.KEYS.get(key),fallback);
             if(Profile.flag(key))value=Boolean.toString(value.equals("true")||value.equals("1"));
@@ -60,23 +58,28 @@ public final class PifActivity extends Activity {
     private M3 m;
     private M3 kit(){if(m==null)m=new M3(this);return m;}
     @Override protected void onResume(){super.onResume();if(m!=null)m.applyWindow();}
+    private static boolean configured(Map<String,String> values){String fp=values.get("FINGERPRINT");return fp!=null&&!fp.isEmpty()&&!fp.equals("null");}
     private boolean drafted(){try{return !Profile.format(draft).equals(Profile.format(current()));}catch(Exception e){return true;}}
     private void draw(){
         if(isFinishing()||isDestroyed())return;
         M3 k=kit();LinearLayout content=k.scaffold("Play Integrity Fix",null);
         // Current profile: the thing people open this page to check.
         LinearLayout hero=k.card(k.pc,32);content.addView(hero);
-        String model="Profile unavailable",note="",version="ROM default";boolean pifOn=true;int state=M3.BAD;
+        String model="Profile unavailable",note="",version="None";boolean pifOn=true;int state=M3.BAD;
         try {
             Map<String,String> live=current();
+            pifOn="true".equals(property("persist.sys.unica.pif","true"));
+            if(!configured(live)){model="No profile configured";note="Nothing is spoofed. Choose a Pixel device to fetch one.";}
+            else {
             String[] identity=live.get("FINGERPRINT").split("[/:]",-1);
             String device=live.get("DEVICE");model=live.get("MODEL");
             if((device.equals("null")||device.isEmpty())&&identity.length==8)device=identity[2]+" (automatic)";
             if(model.equals("null")||model.isEmpty())model=identity.length==8&&identity[2].equals("bluejay")?"Pixel 6a (automatic)":"Not overridden";
             note=device+" · patch "+live.get("SECURITY_PATCH");
-            pifOn="true".equals(property("persist.sys.unica.pif","true"));version=property("persist.sys.pif.version","ROM default");
-            if(version.isEmpty())version="ROM default";
+            version=property("persist.sys.pif.version","None");
+            if(version.isEmpty())version="None";
             state=pifOn?M3.OK:M3.OFF;
+            }
         }catch(Exception e){note=message(e);}
         LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);
         copy.addView(k.text("Current profile",13,k.onPc,false));
@@ -142,19 +145,26 @@ public final class PifActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Select Pixel device")
                 .setSingleChoiceItems(labels.toArray(new String[0]),0,(d,n)->selected[0]=n)
                 .setNegativeButton("Cancel",null)
-                .setNeutralButton("Autopif",(d,w)->fetchSelected(labels,products,selected[0],true))
-                .setPositiveButton("GitHub",(d,w)->fetchSelected(labels,products,selected[0],false)).show();
+                .setNeutralButton("Autopif",(d,w)->releases(labels,products,selected[0]))
+                .setPositiveButton("GitHub",(d,w)->fetchSelected(labels,products,selected[0],false,false)).show();
         });
     }
-    private void fetchSelected(List<String> labels,List<String> products,int selected,boolean automatic){
+    private void releases(List<String> labels,List<String> products,int selected){
+        // Google Flash Tool tracks: monthly Canary, or the current QPR Beta written as release DEV.
+        new AlertDialog.Builder(this).setTitle("Autopif release")
+            .setItems(new String[]{"Canary · monthly Android Canary","Dev · current Android Beta (QPR)"},(d,n)->fetchSelected(labels,products,selected,true,n==1))
+            .setNegativeButton("Cancel",null).show();
+    }
+    private void fetchSelected(List<String> labels,List<String> products,int selected,boolean automatic,boolean dev){
         int index=selected==0?1+new java.security.SecureRandom().nextInt(products.size()-1):selected;
         final String model=labels.get(index),product=products.get(index);
-        background(()->automatic?AutoPif.fetch(model,product):new AutoPif.Result(Profile.parse(PixelSource.get("device_prop/"+product+".prop"),true),false),value->{
+        background(()->automatic?AutoPif.fetch(model,product,dev):new AutoPif.Result(Profile.parse(PixelSource.get("device_prop/"+product+".prop"),true),false),value->{
             AutoPif.Result result=(AutoPif.Result)value;
             draft=Profile.replacement(result.profile,draft);
-            source=model+(automatic?" · Autopif (Google)":" · KOWX712 GitHub");
-            status=automatic?"Autopif fetched live Google Canary data into draft.":"GitHub profile fetched into draft.";
-            if(result.inferredPatch)status+=" Security patch is inferred from the Canary month, not confirmed by the bulletin.";
+            String release=dev?"Dev":"Canary";
+            source=model+(automatic?" · Autopif "+release+" (Google)":" · KOWX712 GitHub");
+            status=automatic?"Autopif fetched live Google "+release+" data"+(result.track.isEmpty()?"":" ("+result.track+")")+" into draft.":"GitHub profile fetched into draft.";
+            if(result.inferredPatch)status+=" Security patch is inferred from the "+release+" release month, not confirmed by the bulletin.";
             status+=" Review the profile and Save and apply.";draw();
         });
     }

@@ -12,6 +12,9 @@ only reopened when the clock fallback produced the brief type today. Also
 schedule a TimeChanged rank at the next window start (adds 17:00).
 Helper: io.mesalabs.rezoss.nowbrief.BriefSchedule (smali_classes15, no new
 fields in classes16; classes16 has ~140 method ids left).
+Ported to SmartSuggestions 7.4.02.10 (One UI 9.5 beta 3): dex paths remapped;
+BriefUiPolicyRepositoryImpl slot reset now follows the new isUserSetupComplete
+check (:cond_1, v1 already 0, .locals 3 unchanged).
 
 --- /dev/null
 +++ b/smali_classes15/io/mesalabs/rezoss/nowbrief/BriefSchedule.smali
@@ -454,8 +457,8 @@ fields in classes16; classes16 has ~140 method ids left).
 +    :keep
 +    return-wide p1
 +.end method
---- a/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
 @@ -8879,7 +8879,7 @@
  
      const/4 v0, 0x0
@@ -474,8 +477,8 @@ fields in classes16; classes16 has ~140 method ids left).
  
      move-result p0
  
---- a/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
 @@ -788,6 +788,12 @@
      :goto_3
      if-nez v0, :cond_8
@@ -489,8 +492,8 @@ fields in classes16; classes16 has ~140 method ids left).
      if-eqz v5, :cond_9
  
      :cond_8
---- a/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
 @@ -1216,6 +1216,10 @@
      move-result-wide v0
  
@@ -499,15 +502,15 @@ fields in classes16; classes16 has ~140 method ids left).
 +
 +    move-result-wide v0
 +
-     invoke-static {p1}, Lcom/google/android/gms/internal/mlkit_vision_common/a;->e(Ljava/time/LocalDateTime;)J
+     invoke-static {p1}, Lcom/google/android/gms/internal/mlkit_vision_barcode/a;->e(Ljava/time/LocalDateTime;)J
  
      move-result-wide v3
---- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
-@@ -1013,6 +1013,28 @@
-     return v0
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
+@@ -1056,6 +1056,28 @@
+     return v1
  
-     :cond_0
+     :cond_1
 +    iget-object p1, p0, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl;->context:Landroid/content/Context;
 +
 +    invoke-static {p1}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->slotToReset(Landroid/content/Context;)I

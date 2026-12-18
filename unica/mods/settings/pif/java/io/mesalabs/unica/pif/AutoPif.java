@@ -10,17 +10,22 @@ import java.util.regex.*;
 
 /** Native data-only equivalent of KOWX712's inject_s/module/autopif.sh.
  * Device selection is supplied by the same list used by the GitHub button.
+ * Canary: newest Flash Tool build with previewMetadata.canary=true (":CANARY/").
+ * Dev: newest non-Canary preview build, i.e. the current QPR Beta track (":DEV/").
  * No shell, downloaded code, module files or device properties are touched here.
  */
 public final class AutoPif {
     public static final class Result {
         public final Map<String,String> profile;
         public final boolean inferredPatch;
-        Result(Map<String,String> profile,boolean inferredPatch){this.profile=profile;this.inferredPatch=inferredPatch;}
+        public final String track;
+        Result(Map<String,String> profile,boolean inferredPatch){this(profile,inferredPatch,"");}
+        Result(Map<String,String> profile,boolean inferredPatch,String track){this.profile=profile;this.inferredPatch=inferredPatch;this.track=track;}
     }
     public interface Fetcher {String get(String address,String referer,int limit)throws Exception;}
-    public static Result fetch(String model,String product)throws Exception {return fetch(model,product,PixelSource::download);}
-    public static Result fetch(String model,String product,Fetcher fetcher)throws Exception {
+    public static Result fetch(String model,String product,boolean dev)throws Exception {return fetch(model,product,dev,PixelSource::download);}
+    public static Result fetch(String model,String product,boolean dev,Fetcher fetcher)throws Exception {
+        String release=dev?"Dev":"Canary";
         if(!model.startsWith("Pixel ")||!product.matches("[a-z0-9]+_beta"))throw new IOException("Invalid Pixel selection");
         String device=product.substring(0,product.length()-5);
         int api=firstApi(device); // Unknown devices require an explicit mapping, never a guessed API.
@@ -30,33 +35,42 @@ public final class AutoPif {
         Matcher key=Pattern.compile("AIza[\\w-]{20,}").matcher(config.group(1).replace("&quot;","\""));
         if(!key.find())throw new IOException("Google Flash Tool API configuration unavailable");
         String builds=fetcher.get("https://content-flashstation-pa.googleapis.com/v1/builds?product="+product+"&key="+key.group(),"https://flash.android.com",4194304);
-        JSONObject selected=latest(builds,product);
+        JSONObject selected=latest(builds,product,dev),metadata=selected.getJSONObject("previewMetadata");
         String id=selected.getString("releaseCandidateName"),incremental=selected.getString("buildId");
-        if(!id.matches("[A-Za-z0-9.]+")||!incremental.matches("[0-9]+"))throw new IOException("Invalid Google Canary build identity");
-        String canary=selected.getJSONObject("previewMetadata").getString("id");
-        if(!canary.matches("canary-[0-9]{6}"))throw new IOException("Invalid Google Canary release month");
-        String month=canary.substring(7,11)+"-"+canary.substring(11,13);
-        YearMonth.parse(month);
+        if(!id.matches("[A-Za-z0-9.]+")||!incremental.matches("[0-9]+"))throw new IOException("Invalid Google "+release+" build identity");
+        String month;
+        if(dev) {
+            // Beta builds carry no month id; the SPL month follows the build date in the ID (DP11.261109.008 -> 2026-11).
+            String[] parts=id.split("\\.");
+            if(parts.length<3||!parts[1].matches("[0-9]{6}"))throw new IOException("Invalid Google Dev build date");
+            month="20"+parts[1].substring(0,2)+"-"+parts[1].substring(2,4);
+        } else {
+            String canary=metadata.getString("id");
+            if(!canary.matches("canary-[0-9]{6}"))throw new IOException("Invalid Google Canary release month");
+            month=canary.substring(7,11)+"-"+canary.substring(11,13);
+        }
+        try{YearMonth.parse(month);}catch(java.time.DateTimeException e){throw new IOException("Invalid Google "+release+" release month");}
+        String track=(metadata.optString("releaseTrackName")+" "+metadata.optString("releaseTrackVersionName")).trim();
         String patch=null;
-        // Upstream falls back to the Canary month's fifth day if the bulletin cannot supply an exact SPL.
+        // Upstream falls back to the release month's fifth day if the bulletin cannot supply an exact SPL.
         try{patch=securityPatch(fetcher.get("https://source.android.com/docs/security/bulletin/pixel?hl=en",null,2097152),month);}catch(IOException unavailable){/* Report inferred SPL in the draft status below. */}
         boolean inferred=patch==null;if(inferred)patch=month+"-05";
         LinkedHashMap<String,String> identity=new LinkedHashMap<>();
-        identity.put("FINGERPRINT","google/"+product+"/"+device+":CANARY/"+id+"/"+incremental+":user/release-keys");
+        identity.put("FINGERPRINT","google/"+product+"/"+device+(dev?":DEV/":":CANARY/")+id+"/"+incremental+":user/release-keys");
         identity.put("MANUFACTURER","Google");identity.put("MODEL",model);
         identity.put("SECURITY_PATCH",patch);identity.put("DEVICE_INITIAL_SDK_INT",Integer.toString(api));
         Profile.validate(identity);
-        return new Result(identity,inferred);
+        return new Result(identity,inferred,track);
     }
-    static JSONObject latest(String text,String product)throws Exception {
+    static JSONObject latest(String text,String product,boolean dev)throws Exception {
         JSONArray builds=new JSONObject(text).getJSONArray("flashstationBuild");JSONObject best=null;long newest=-1;
         for(int i=0;i<builds.length();i++) {
             JSONObject build=builds.getJSONObject(i),metadata=build.optJSONObject("previewMetadata");
-            if(!product.equals(build.optString("product"))||metadata==null||!metadata.optBoolean("canary",false))continue;
+            if(!product.equals(build.optString("product"))||metadata==null||metadata.optBoolean("canary",false)==dev)continue;
             String number=build.optString("buildId");if(!number.matches("[0-9]{1,18}"))continue;
             long value=Long.parseLong(number);if(value>newest){best=build;newest=value;}
         }
-        if(best==null)throw new IOException("No Google Canary build available for the selected Pixel");
+        if(best==null)throw new IOException(dev?"No Google Dev (Beta) build available for the selected Pixel":"No Google Canary build available for the selected Pixel");
         return best;
     }
     static String securityPatch(String html,String month)throws Exception {

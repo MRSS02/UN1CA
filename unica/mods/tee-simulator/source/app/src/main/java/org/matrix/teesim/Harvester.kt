@@ -130,6 +130,7 @@ object Harvester {
             "keymasterSecurityLevel",
             "attestationVersion",
             "keymasterVersion",
+            "strongBoxAttestationVersion",
         )
     /**
      * The two boot fields the user may edit ONLY when the captured value is all-zero (unlocked
@@ -143,18 +144,61 @@ object Harvester {
         )
 
     /**
-     * The ro.boot.vbmeta.* values to reflect for [h]: the PRESENTED boot key and hash — the
-     * override when one is active, else the real captured bytes. Unlike a plain read of the
-     * override map, this includes a genuinely captured value, so ro.boot.vbmeta.digest tracks the
-     * attested verifiedBootHash even on a device whose bootloader never populated the property
-     * (#228). A field whose presented value is not a real 32-byte value is skipped — we never write
-     * an all-zero prop.
+     * The system properties each device-identity field is read from, most specific first: the three
+     * [devicePropId] reads — which is the order the framework's own attestation-id lookup uses —
+     * then the per-partition names a build carries, then the legacy alias where there is one. A
+     * profile that applies its properties writes every name here that this device actually has, so
+     * whichever one a reader consults agrees with what is attested; it never creates a property the
+     * device lacks, so the build keeps its own shape.
+     *
+     * The ids with no property to write (imei, imei2, meid) are absent: they are read from
+     * telephony, not from a property, and are attested only.
      */
-    fun bootPropValues(h: Record): Map<String, String> = buildMap {
+    val IDENTITY_PROPS: Map<String, List<String>> =
+        mapOf(
+            "brand" to productProps("brand"),
+            "device" to productProps("device") + "ro.build.product",
+            "product" to productProps("name"),
+            "manufacturer" to productProps("manufacturer"),
+            "model" to productProps("model"),
+            "serial" to listOf("ro.serialno", "ro.boot.serialno"),
+        )
+
+    /**
+     * Every name `ro.product.<base>` is spelled under, across partitions and the attestation one.
+     */
+    private fun productProps(base: String): List<String> =
+        listOf(
+            "ro.product.${base}_for_attestation",
+            "ro.product.vendor.$base",
+            "ro.product.$base",
+            "ro.product.system.$base",
+            "ro.product.odm.$base",
+            "ro.product.product.$base",
+            "ro.product.system_ext.$base",
+            "ro.product.bootimage.$base",
+        )
+
+    /**
+     * The ro.boot.vbmeta.* values to reflect: the PRESENTED boot key and hash — the override when
+     * one is active, else the real captured bytes. Unlike a plain read of the override map, this
+     * includes a genuinely captured value, so ro.boot.vbmeta.digest tracks the attested
+     * verifiedBootHash even on a device whose bootloader never populated the property (#228). A
+     * field whose presented value is not a real 32-byte value is skipped — we never write an
+     * all-zero prop.
+     *
+     * [bootHash] is the hash actually being attested, which a profile may spoof away from this
+     * record's own ([ProfileDefaults.bootHash]); there is one property for a device that may be
+     * attesting several hashes, so the caller decides which profile it follows.
+     */
+    fun bootPropValues(
+        h: Record,
+        bootHash: ByteArray = h.effectiveBootHash(),
+    ): Map<String, String> = buildMap {
         h.effectiveBootKey()
             .takeIf { isUsableBootValue(it) }
             ?.let { put(BOOT_PROP.getValue("verifiedBootKey"), it.toHex()) }
-        h.effectiveBootHash()
+        bootHash
             .takeIf { isUsableBootValue(it) }
             ?.let { put(BOOT_PROP.getValue("verifiedBootHash"), it.toHex()) }
     }
@@ -285,6 +329,7 @@ object Harvester {
                 "keymasterSecurityLevel" -> keymasterSecurityLevel.toString()
                 "attestationVersion" -> attestationVersion.toString()
                 "keymasterVersion" -> keymasterVersion.toString()
+                "strongBoxAttestationVersion" -> strongBoxAttestationVersion.toString()
                 else -> ""
             }
     }
@@ -313,6 +358,26 @@ object Harvester {
     fun effectiveAttestation(r: Record): Pair<Int, Int> =
         if (noWorkingHardware(r)) SEC_LEVEL_TEE to fabricatedAttestationVersion()
         else r.attestationSecurityLevel to r.attestationVersion
+
+    /**
+     * The attestationVersion StrongBox keys report, given the TEE's presented [teeVersion].
+     *
+     * With working hardware StrongBox has a harvested value of its own, possibly clamped or
+     * user-overridden. With none it has nothing to report, so it follows the TEE's fabricated
+     * version -- but capped by whatever the 'strongbox' INSTANCE declares, which is the ceiling
+     * check_attestation_version applies to a StrongBox key and which the push path used to bypass
+     * entirely. A Pixel 11 declares KeyMint 6 for 'default' and 4 for 'strongbox', so reusing the
+     * TEE's version there had StrongBox keys attesting 500 against a declared 400. Nothing caps it
+     * when the manifest declares no strongbox instance: there is then no figure to be consistent
+     * with, and reporting below a declared version is allowed anyway.
+     */
+    fun presentedStrongBoxVersion(r: Record, teeVersion: Int): Int {
+        if (!noWorkingHardware(r))
+            return r.effectiveInt("strongBoxAttestationVersion", r.strongBoxAttestationVersion)
+        val c = Vintf.attestationVersionConstraint("strongbox") ?: return teeVersion
+        return if (c.violatedBy(teeVersion)) c.version else teeVersion
+    }
+
 
     /**
      * The `attestationVersion` a real hardware device of this OS release reports. Keymaster and
@@ -478,21 +543,30 @@ object Harvester {
             }
         }
 
-        // StrongBox declares its own instance constraint; fall back to the default instance's when
-        // the manifest lists no separate strongbox HAL (many devices share one HAL version across
-        // levels).
-        (Vintf.attestationVersionConstraint("strongbox")
-                ?: Vintf.attestationVersionConstraint("default"))
-            ?.let { c ->
-                val current = out.strongBoxAttestationVersion
-                if (c.violatedBy(current)) {
-                    SystemLogger.info(
-                        "Harvester: constraining strongBoxAttestationVersion $current -> ${c.version} to the " +
-                            "device's VINTF-declared StrongBox keystore HAL (${c.kind})"
-                    )
-                    out = out.copy(strongBoxAttestationVersion = c.version)
-                }
+        // StrongBox is a separate HAL service that declares its own version, so it gets its own
+        // constraint and may legitimately sit generations below the TEE's -- a Pixel 11 declares
+        // KeyMint 6 for 'default' and 4 for 'strongbox'. When the manifest lists no strongbox
+        // instance we borrow the default one's answer ONLY for an EXACT constraint, where the
+        // legacy Keymaster HIDL version maps 1:1 to an attestation version and both levels
+        // therefore share it. A CEILING is never borrowed: the TEE's is systematically the higher of the two, and
+        // exceeding the declared version is the one thing check_attestation_version forbids
+        // (reporting below it is explicitly allowed there).
+        val sbConstraint =
+            Vintf.attestationVersionConstraint("strongbox")?.let { it to "strongbox" }
+                ?: Vintf.attestationVersionConstraint("default")
+                    ?.takeIf { it.kind == Vintf.ConstraintKind.EXACT }
+                    ?.let { it to "default" }
+        sbConstraint?.let { (c, instance) ->
+            val current =
+                out.effectiveInt("strongBoxAttestationVersion", out.strongBoxAttestationVersion)
+            if (c.violatedBy(current)) {
+                SystemLogger.info(
+                    "Harvester: constraining strongBoxAttestationVersion $current -> ${c.version} to the " +
+                        "version declared for the '$instance' instance (${c.kind})"
+                )
+                out = out.withOverride("strongBoxAttestationVersion", c.version.toString())
             }
+        }
 
         return out
     }
@@ -645,7 +719,7 @@ object Harvester {
             r.meid.ifBlank {
                 safeId("getMeidForSubscriber(0)") { phoneSubInfoId("getMeidForSubscriber", 0) }
             }
-        val serial = r.serial.ifBlank { DeviceProps.prop("ro.serialno", "") }
+        val serial = r.serial.ifBlank { DeviceProps.own("ro.serialno") }
         // Redacted at the source rather than on export, since a log is usually pasted rather than
         // exported. The tokens still compare, so "does the profile attest the device's own IMEI"
         // stays answerable from the log alone.
@@ -731,13 +805,14 @@ object Harvester {
     private fun devicePropId(field: String): String {
         val base = attestIdBase(field) ?: return ""
         val forAttestation =
-            DeviceProps.prop("ro.product.${base}_for_attestation", BUILD_UNKNOWN).let {
-                if (it == BUILD_UNKNOWN) DeviceProps.prop("ro.product.vendor.$base", BUILD_UNKNOWN)
+            DeviceProps.own("ro.product.${base}_for_attestation", BUILD_UNKNOWN).let {
+                if (it == BUILD_UNKNOWN) DeviceProps.own("ro.product.vendor.$base", BUILD_UNKNOWN)
                 else it
             }
+        // Through own(): a property this daemon still holds a spoof in reads as its original.
         val resolved =
             if (forAttestation.isBlank() || forAttestation == BUILD_UNKNOWN)
-                DeviceProps.prop("ro.product.$base", BUILD_UNKNOWN)
+                DeviceProps.own("ro.product.$base", BUILD_UNKNOWN)
             else forAttestation
         return resolved.trim()
     }
@@ -1444,6 +1519,9 @@ object Harvester {
         MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
 
     // --- persistence ------------------------------------------------------------
+
+    /** The record harvested.json holds, without harvesting: for a helper that has no daemon. */
+    fun persisted(): Record? = loadPersisted()
 
     private fun loadPersisted(): Record? {
         val f = Const.harvestedFile

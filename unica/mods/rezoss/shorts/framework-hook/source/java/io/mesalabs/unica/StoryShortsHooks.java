@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 import org.json.JSONObject;
 
 /**
- * Gallery Shorts support inside com.samsung.storyservice (S26U One UI 9.5 StoryService 12.5.42).
+ * Gallery Shorts support inside com.samsung.storyservice (S26U One UI 9.5 beta 3 StoryService 12.5.47).
  *
  * <p>StoryService shares android.uid.cmhservice with other Samsung-signed apps, so it cannot be
  * patched or re-signed. Instrumentation.newApplication calls {@link #onNewApplication} in every
@@ -22,19 +22,19 @@ import org.json.JSONObject;
  * MoseyGmsHooks.nativeHook; without it nothing is hooked.
  *
  * <ul>
- *   <li>k4.g.i(): StoryService's own COMMON_CONFIG_AI_VERSION >= 20271 Shorts prerequisite -> true.
+ *   <li>k4.h.m(): StoryService's own COMMON_CONFIG_AI_VERSION >= 20271 Shorts prerequisite -> true.
  *       S23U keeps AI_VERSION 20263 globally so other apps are unaffected.</li>
- *   <li>s4.j0 (Vertex LLM client, unused in release builds: its service-account asset is absent).
+ *   <li>s4.l0 (Vertex LLM client, unused in release builds: its service-account asset is absent).
  *       Gallery retries a failed Samsung LLM step with llm_model=vertex_3.5_flash; when the UN1CA AI
- *       backend Shorts fallback is enabled, B() reports ready and P() sends the exact Gemini request
- *       StoryService built (s4.l0.b) to content://io.mesalabs.rezoss.qwen.shorts and returns the
+ *       backend Shorts fallback is enabled, B() reports ready and t() sends the exact Gemini request
+ *       StoryService built (s4.n0.b) to content://io.mesalabs.rezoss.qwen.shorts and returns the
  *       plan JSON text. Disabled -> original methods (they fail on the missing credential).</li>
  * </ul>
  */
 public final class StoryShortsHooks {
     private static final String TAG = "UnicaShorts";
     private static final String PKG = "com.samsung.storyservice";
-    private static final long VERSION = 1254200000L;
+    private static final long VERSION = 1254700000L;
     private static final String PROP = "persist.sys.unica.story_shorts";
     private static final Uri BACKEND = Uri.parse("content://io.mesalabs.rezoss.qwen.shorts");
     /** StoryService waits 60 s for the whole generation; leave room for project building. */
@@ -72,13 +72,13 @@ public final class StoryShortsHooks {
     private static void install(Context context) throws Throwable {
         sContext = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         ClassLoader cl = context.getClassLoader();
-        Class<?> vertex = cl.loadClass("s4.j0");
+        Class<?> vertex = cl.loadClass("s4.l0");
         Class<?> plan = cl.loadClass("s4.l");
-        Method aiVersion = cl.loadClass("k4.g").getDeclaredMethod("i");
-        Method ready = vertex.getDeclaredMethod("B", cl.loadClass("tb.c"));
-        Method request = vertex.getDeclaredMethod("P", plan, cl.loadClass("vb.c"));
-        sBuildRequest = cl.loadClass("s4.l0").getDeclaredMethod("b", plan, String.class);
-        sUnit = cl.loadClass("pb.y").getDeclaredField("a").get(null);
+        Method aiVersion = cl.loadClass("k4.h").getDeclaredMethod("m");
+        Method ready = vertex.getDeclaredMethod("B", cl.loadClass("ha.c"));
+        Method request = vertex.getDeclaredMethod("t", plan, cl.loadClass("ja.c"));
+        sBuildRequest = cl.loadClass("s4.n0").getDeclaredMethod("b", plan, String.class);
+        sUnit = cl.loadClass("da.y").getDeclaredField("a").get(null);
         if (aiVersion.getReturnType() != boolean.class || sBuildRequest.getReturnType() != JSONObject.class
                 || request.getReturnType() != Object.class || sUnit == null) {
             Log.w(TAG, "unexpected StoryService layout; not hooking");
@@ -112,7 +112,7 @@ public final class StoryShortsHooks {
         long start = System.currentTimeMillis();
         String thinking = "LOW";
         try {
-            Object level = client.getClass().getDeclaredField("i").get(client);
+            Object level = client.getClass().getDeclaredField("h").get(client);
             if (level instanceof Enum) thinking = ((Enum<?>) level).name();
         } catch (Throwable ignored) {
         }

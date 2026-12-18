@@ -7,18 +7,9 @@ SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
 ANDROID_JAR="${ANDROID_JAR:-$SDK/platforms/android-37.0/android.jar}"
 D8="${D8:-$SDK/build-tools/37.0.0/d8}"
 WORK=$(mktemp -d /tmp/unica-pif-settings.XXXXXX)
-mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/generated/io/mesalabs/unica/pif"
-python3 - "$SOURCE_DIR/../../pif/framework.jar/0001-Introduce-PlayIntegrityHooks.patch" "$WORK/generated/io/mesalabs/unica/pif/Defaults.java" <<'PY'
-import pathlib,re,sys,json
-patch=pathlib.Path(sys.argv[1]).read_text()
-lines=['package io.mesalabs.unica.pif;','final class Defaults {']
-for key,field in [('FINGERPRINT','FINGERPRINT'),('SECURITY_PATCH','SECURITY_PATCH'),('FIRST_API','DEVICE_INITIAL_SDK_INT')]:
-    match=re.search(r'\.field[^\n]* PIF_'+field+r':[^\n]* = "([^"\n]+)"',patch)
-    if not match: raise SystemExit('Missing PIF default '+key)
-    lines.append('static final String '+key+'='+json.dumps(match[1])+';')
-pathlib.Path(sys.argv[2]).write_text('\n'.join(lines+['}']))
-PY
-mapfile -t SOURCES < <(find "$SOURCE_DIR/java" "$WORK/generated" -type f -name '*.java' | sort)
+mkdir -p "$WORK/classes" "$WORK/dex"
+# No built-in PIF profile: Settings starts empty until Autopif/GitHub/manual values are applied.
+mapfile -t SOURCES < <(find "$SOURCE_DIR/java" -type f -name '*.java' | sort)
 # M3E kit: compile-only (shipped by patch 0020), never packaged into this patch.
 mkdir -p "$WORK/m3e"
 mapfile -t KIT < <(find "$SOURCE_DIR/../m3e/java" -type f -name '*.java' | sort)
