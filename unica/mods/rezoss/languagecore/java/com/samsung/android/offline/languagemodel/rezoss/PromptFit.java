@@ -209,7 +209,7 @@ public final class PromptFit {
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
         t = direct(t);
-        if (body(prompt).length() < 600) t = squeeze(t, NOTE_CHARS);
+        if (body(prompt).length() < 600) t = squeeze(dropPlace(t, prompt), NOTE_CHARS);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -279,6 +279,30 @@ public final class PromptFit {
         return t.replaceAll("다는 " + kinds + "(이)?다(?=[.!]|$)", "다")
                 .replaceAll("(?<=[가-힣0-9])(이)?라는 " + kinds + "(이)?다(?=[.!]|$)", "다")
                 .replaceAll("다는 " + kinds + "(을|를|이|가) (받았|왔|보냈)다", "다");
+    }
+
+    /**
+     * Drop a place or target the input never names: "bangdreamon_KR이
+     * bangdreamon 서버에 새 트윗을 올렸다." -> "bangdreamon_KR이 새 트윗을
+     * 올렸다.". An eojeol ending in 에/에서/에게/(으)로 whose stem is not in
+     * the input goes, with a bare Latin word right before it ("bangdreamon").
+     */
+    static String dropPlace(String t, String prompt) {
+        String low = body(prompt).toLowerCase(java.util.Locale.ROOT);
+        if (low.isEmpty()) return t;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?:(?<=^|\\s)[A-Za-z0-9_.@-]+\\s)?([가-힣A-Za-z0-9_]+?)(에서|에게|에|으로|로)\\s")
+                .matcher(t);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String stem = m.group(1).toLowerCase(java.util.Locale.ROOT);
+            String key = stem.length() >= 2 && Character.UnicodeBlock.of(stem.charAt(0))
+                    == Character.UnicodeBlock.HANGUL_SYLLABLES ? stem.substring(0, 2) : stem;
+            if (key.length() < 2 || low.contains(key)) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group()));
+            else m.appendReplacement(b, "");
+        }
+        m.appendTail(b);
+        return b.toString();
     }
 
     private static String body(String prompt) {
