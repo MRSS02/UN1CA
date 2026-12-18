@@ -169,26 +169,6 @@ jobs:
           path: patch-rejects/
           if-no-files-found: warn
 
-      - name: Collect patch rejects on failure
-        if: failure()
-        run: |
-          mkdir -p patch-rejects
-          find out/target -name "*.rej" 2>/dev/null | while read -r r; do
-            d="patch-rejects/${r#out/target/}"; mkdir -p "$(dirname "$d")"
-            cp "$r" "$d"
-            [ -f "${r%.rej}" ] && cp "${r%.rej}" "${d%.rej}"
-            [ -f "${r%.rej}.orig" ] && cp "${r%.rej}.orig" "${d%.rej}.orig"
-          done
-          find patch-rejects -type f | head -50
-
-      - name: Upload patch rejects on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: patch-rejects-${{ matrix.target }}
-          path: patch-rejects/
-          if-no-files-found: warn
-
       - name: Collect Bluetooth APEX on failure
         if: failure()
         run: |
