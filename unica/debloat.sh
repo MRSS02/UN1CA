@@ -1,7 +1,21 @@
-# Copyright (c) 2025 Salvo Giangreco
-# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Copyright (C) 2025 Salvo Giangreco
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
 
-# UN1CA debloat list
+# Debloat list for Galaxy S23 (Snapdragon) (dm1q)
 # - Add entries inside the specific partition containing that file (<PARTITION>_DEBLOAT+="")
 # - DO NOT add the partition name at the start of any entry (eg. "/system/dpolicy_system")
 # - DO NOT add a slash at the start of any entry (eg. "/dpolicy_system")
@@ -29,43 +43,6 @@ system/etc/sysconfig/samsungsimunlock.xml
 system/lib64/android.security.securekeygeneration-ndk.so
 system/lib64/libssu_keystore2.so
 system/priv-app/SsuService
-"
-
-# Korean carrier apps and stores. Keep telephony, IMS, CSC and USIM services.
-# SetupWizard skips carrier location consent when its app is not installed.
-SYSTEM_DEBLOAT+="
-system/app/HpsAgreement_new
-system/app/KTAuth_Stub
-system/app/KTCustomerService
-system/app/LGUMiniCustomerCenter
-system/app/SKTMemberShip_new
-system/app/TWorld
-system/etc/permissions/privapp-permissions-com.kt.serviceagent.xml
-system/etc/permissions/privapp-permissions-com.lguplus.appstore.xml
-system/etc/permissions/privapp-permissions-com.lguplus.lgugpsnwps.xml
-system/etc/permissions/privapp-permissions-com.samsung.hidden.LGU.xml
-system/etc/permissions/privapp-permissions-com.samsung.hidden.SKT.xml
-system/etc/permissions/privapp-permissions-com.skt.hps20client.xml
-system/etc/permissions/privapp-permissions-com.skt.prod.dialer.xml
-system/etc/permissions/privapp-permissions-com.skt.skaf.A000Z00040.xml
-system/etc/permissions/privapp-permissions-com.skt.skaf.OA00018282.xml
-system/etc/permissions/privapp-permissions-com.skt.skaf.OA00199800.xml
-system/etc/permissions/privapp-permissions-com.skt.t_smart_charge.xml
-system/priv-app/HPSClient
-system/priv-app/KT114Provider2
-system/priv-app/KTHiddenMenu
-system/priv-app/KTOneStore
-system/priv-app/KTServiceAgent
-system/priv-app/KTServiceMenu
-system/priv-app/LGUGPSnWPS
-system/priv-app/LGUHiddenMenu
-system/priv-app/LGUOZStore
-system/priv-app/OneStoreService
-system/priv-app/SKTHiddenMenu
-system/priv-app/SKTOneStore
-system/priv-app/SmartPush_64
-system/priv-app/TPhoneOnePackage
-system/priv-app/TService
 "
 
 # Recovery restoration script
@@ -135,24 +112,9 @@ PRODUCT_DEBLOAT+="
 app/Gmail2
 "
 
-# Google Assistant shortcut
-PRODUCT_DEBLOAT+="
-app/AssistantShell
-"
-
-# Google Chrome
-PRODUCT_DEBLOAT+="
-app/Chrome
-"
-
 # Google Duo
 PRODUCT_DEBLOAT+="
 app/DuoStub
-"
-
-# Google Maps
-PRODUCT_DEBLOAT+="
-app/Maps
 "
 
 # Google PAI (Play Autoinstall)
@@ -160,13 +122,13 @@ SYSTEM_DEBLOAT+="
 system/app/PlayAutoInstallConfig
 "
 
+# Google Assistant shortcut
+PRODUCT_DEBLOAT+="
+app/AssistantShell
+"
+
 # Keep HwModuleTest (HMT), its test helpers and permission allowlists for the
 # dialer's *#0*# hardware diagnostics menu.
-
-# Samsung Text-to-speech engine
-#SYSTEM_DEBLOAT+="
-#system/app/SamsungTTS
-#"
 
 # Language packs
 SYSTEM_DEBLOAT+="$(find "$WORK_DIR/system" -type d -name "*TTSVoice*" ! -name "SamsungTTSVoice_fr_FR_*" ! -name "SamsungTTSVoice_en_GB_*" | sed "s|$WORK_DIR/system/||g")"
@@ -181,10 +143,9 @@ system/priv-app/LedCoverService
 # Replace full apk with stub apk to save space
 SYSTEM_DEBLOAT+="
 system/priv-app/YourPhone_P1_5
-system/priv-app/LinkToWindowsService
 "
 
-# Live Transcribe
+# # Live Transcribe
 SYSTEM_DEBLOAT+="
 system/app/LiveTranscribe
 system/etc/sysconfig/feature-a11y-preload.xml
@@ -224,7 +185,6 @@ system/etc/permissions/privapp-permissions-com.sec.android.soagent.xml
 SYSTEM_DEBLOAT+="
 $(find "$WORK_DIR/system/system/priv-app" -maxdepth 1 -type d \( -name "DeviceQualityAgent[0-9]*" -o -name "DiagMonAgent[0-9]*" -o -name "SOAgent[0-9]*" \) | sed "s|$WORK_DIR/system/||g")
 "
-
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CONTEXTSERVICE_ENABLE_SURVEY_MODE" --delete
 
 # Samsung AR Emoji
@@ -234,35 +194,13 @@ system/etc/permissions/privapp-permissions-com.samsung.android.aremojieditor.xml
 system/etc/permissions/privapp-permissions-com.sec.android.mimage.avatarstickers.xml
 system/etc/permissions/signature-permissions-com.sec.android.mimage.avatarstickers.xml
 system/priv-app/AREmojiEditor
+system/priv-app/AREmoji
 system/priv-app/AvatarEmojiSticker
-"
-
-# Samsung Calendar
-SYSTEM_DEBLOAT+="
-system/app/SamsungCalendar
-"
-
-# Samsung Clock
-SYSTEM_DEBLOAT+="
-system/app/ClockPackage
 "
 
 # Samsung Free
 SYSTEM_DEBLOAT+="
 system/app/MinusOnePage
-"
-
-# # Samsung Language Core
-# SYSTEM_DEBLOAT+="
-# system/etc/permissions/signature-permissions-com.samsung.android.offline.languagemodel.xml
-# system/priv-app/OfflineLanguageModel_stub
-# "
-
-# Samsung Messages
-SYSTEM_DEBLOAT+="
-system/etc/default-permissions/default-permissions-com.samsung.android.messaging.xml
-system/etc/permissions/privapp-permissions-com.samsung.android.messaging.xml
-system/priv-app/SamsungMessages
 "
 
 # Samsung Pass
@@ -308,7 +246,9 @@ system/priv-app/DigitalKey
 system/priv-app/PaymentFramework
 system/priv-app/SamsungCarKeyFw
 "
+
 SYSTEM_EXT_DEBLOAT+="
+priv-app/GoogleFeedback
 framework/org.carconnectivity.android.digitalkey.rangingintent.jar
 framework/org.carconnectivity.android.digitalkey.secureelement.jar
 "
@@ -317,13 +257,6 @@ framework/org.carconnectivity.android.digitalkey.secureelement.jar
 PRODUCT_DEBLOAT+="
 overlay/GmsConfigOverlaySearchSelector.apk
 priv-app/SearchSelector
-"
-
-# SettingsHelper
-SYSTEM_DEBLOAT+="
-system/etc/permissions/privapp-permissions-com.samsung.android.settingshelper.xml
-system/etc/sysconfig/settingshelper.xml
-system/priv-app/SHClient
 "
 
 # Smart Touch Call
@@ -363,10 +296,59 @@ system/app/VoiceAccess
 system/etc/sysconfig/feature-a11y-preload-voacc.xml
 "
 
-# YouTube
-PRODUCT_DEBLOAT+="
-app/YouTube
+#StickerCenter
+SYSTEM_DEBLOAT+="
+system/app/StickerCenter
+system/priv-app/StickerFaceARAvatar
 "
 
-# Samsung Beta Service
-SYSTEM_DEBLOAT+="system/priv-app/GalaxyBetaService"
+# Google
+PRODUCT_DEBLOAT+="
+app/Chrome
+app/Maps
+app/YouTube
+app/com.google.mainline.adservices
+priv-app/AndroidGlassesCore
+priv-app/AiWallpaper
+priv-app/AndroidAutoStub
+priv-app/Turbo
+
+"
+
+# SKT,KT,LG
+SYSTEM_DEBLOAT+="
+system/app/KTAuth_Stub
+system/app/KTCustomerService
+system/app/LGUMiniCustomerCenter
+system/app/LGUplusTsmProxy
+system/app/SKTMemberShip_new
+system/app/TWorld
+system/priv-app/KTOneStore
+system/priv-app/KTServiceAgent
+system/priv-app/KTServiceMenu
+system/priv-app/LGUOZStore
+system/priv-app/OneStoreService
+system/priv-app/SKTOneStore
+system/priv-app/TPhoneOnePackage
+system/priv-app/TService
+"
+
+#I don't need
+SYSTEM_DEBLOAT+="
+system/priv-app/DeviceBasedServiceConsent
+system/app/BBCAgent
+system/app/ARCore
+system/app/PartnerBookmarksProvider
+system/app/BookmarkProvider
+system/app/ChromeCustomizations
+system/app/Fast
+system/app/KidsHome_Installer
+system/app/Rampart
+system/priv-app/HybridRadio
+system/priv-app/QRreader
+system/priv-app/SOAgent77
+system/priv-app/SPPPushClient
+system/priv-app/SwiftkeyIme
+system/priv-app/SwiftkeySetting
+system/priv-app/GameOptimizingService
+"
