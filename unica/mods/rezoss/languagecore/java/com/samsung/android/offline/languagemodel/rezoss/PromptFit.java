@@ -209,6 +209,7 @@ public final class PromptFit {
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
         t = direct(t);
+        if (body(prompt).length() < 600) t = squeeze(t, NOTE_CHARS);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -593,6 +594,7 @@ public final class PromptFit {
      */
     private static final long SPEAKER_BUDGET_MS = 5000;
     private static final int SPEAKER_MAX = 3;
+    private static final int SPEAKER_CHARS = 44, NOTE_CHARS = 64;   // ~2 lines on the notification card
     private static volatile Object sEngine, sType, sLang;
     private static volatile String sTemplate;
 
@@ -604,6 +606,35 @@ public final class PromptFit {
             sTemplate = input.replaceAll(DIGEST_MARK + "[0-9a-z]+", "\u0000");
         } catch (Throwable ignored) {
         }
+    }
+
+    /**
+     * Keep a summary to about two notification lines: drop trailing clauses
+     * ("A했고, B했고, C했다" -> "A했고, B했다") until it fits, then end the
+     * last kept clause properly.
+     */
+    static String squeeze(String t, int max) {
+        t = t.trim();
+        if (t.length() <= max) return t;
+        String[] cl = t.split(",\\s+");
+        StringBuilder b = new StringBuilder();
+        for (String c : cl) {
+            String next = b.length() == 0 ? c : b + ", " + c;
+            if (next.length() > max && b.length() > 0) break;
+            b.setLength(0); b.append(next);
+            if (b.length() > max) break;
+        }
+        String r = b.toString().replaceAll("[.\\s]+$", "");
+        // "...했고" / "...이고" / "...며" -> a finished sentence
+        if (r.endsWith("했고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("었고") || r.endsWith("았고") || r.endsWith("였고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("며")) r = r.substring(0, r.length() - 1) + "다";
+        if (r.length() > max + 12) {               // one clause still too long: cut at a space
+            int sp = r.lastIndexOf(' ', max);
+            if (sp > max / 2) r = r.substring(0, sp) + "…";
+        }
+        return r.endsWith("…") ? r : r + ".";
     }
 
     /** The 1B model shortens nicknames ("세틀리에" -> "세틀리가"); put the real one back. */
@@ -643,7 +674,7 @@ public final class PromptFit {
                 String one = direct(grounded(stripClaims(stripInvented(out, prompt), prompt).trim(), prompt));
                 one = one.split("\n")[0].trim();
                 if (one.isEmpty()) continue;
-                one = fixName(one, sp[0]);
+                one = squeeze(fixName(one, sp[0]), SPEAKER_CHARS);
                 line.put(sp[0], one.contains(sp[0]) ? one : sp[0] + ": " + one);
                 done++;
             }
@@ -687,7 +718,7 @@ public final class PromptFit {
             if (t.startsWith("샵검색: ")) t = t.substring(5).trim() + " 공유";
             if (!filler(t)) said.get(who).add(t);
         }
-        if (names.size() < 3) return null;
+        if (names.size() < 2) return null;   // two people get one line each too
         List<String> talkers = new ArrayList<String>();
         for (String n : names) if (!said.get(n).isEmpty()) talkers.add(n);
         if (talkers.isEmpty()) {
