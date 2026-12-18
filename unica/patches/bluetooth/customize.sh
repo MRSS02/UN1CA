@@ -297,6 +297,10 @@ elif xxd -p -c 0 "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" | gre
     LOG "- Patching \"8856523948050037\" to \"885652392a000014\" in apex_payload/lib64/libbluetooth_jni.so"
     HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
         "8856523948050037" "885652392a000014" > /dev/null
+elif xxd -p -c 0 "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" | grep -q "88d6523948050037"; then
+    LOG "- Patching \"88d6523948050037\" to \"88d652392a000014\" in apex_payload/lib64/libbluetooth_jni.so"
+    HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
+        "88d6523948050037" "88d652392a000014" > /dev/null
 else
     ABORT "No known patch available for the supplied libbluetooth_jni.so"
 fi
@@ -319,6 +323,11 @@ if [[ "$TARGET_PLATFORM" == "sm8250" ]]; then
         HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
             "e8034039e90b40f960d9ffb0004021911f0100722115959ae1530494884646391f05007121030054" \
             "e8034039e90b40f99f9a01b91f2003d51f2003d51f2003d51f2003d5884646391f05007121030054" > /dev/null
+    elif xxd -p -c 0 "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" | grep -q "e8034039e90b40f960d9ff9000e02a911f0100722115959a27560494884646391f05007121030054"; then
+        LOG "- Applying \"Fix LE connection state machine stuck in DISARMING\" to apex_payload/lib64/libbluetooth_jni.so"
+        HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
+            "e8034039e90b40f960d9ff9000e02a911f0100722115959a27560494884646391f05007121030054" \
+            "e8034039e90b40f99f9a01b91f2003d51f2003d51f2003d51f2003d5884646391f05007121030054" > /dev/null
     else
         LOGW "No known LE create connection cancel fix available for the supplied libbluetooth_jni.so"
     fi
@@ -334,6 +343,11 @@ if [[ "$TARGET_PLATFORM" == "sm8250" ]]; then
         HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
             "804340f9e103152ab8e10094000c0036e8030191e0f30091f30301914beaea9768208052e9034139cb348052a80319b8a83e4092f6a8fff0d6561491a87f3ba92cfd41d3" \
             "804340f9e103152ab8e10094000c0036e0031caae103152a02018052f4f7ff97804340f9e103152ab0e10094000b0036f6a8fff0d6561491b7a7ff90f71635911d000014" > /dev/null
+    elif xxd -p -c 0 "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" | grep -q "804340f9e103152ab8e10094000c0036e8030191e0f30091f3030191e7e6ea9768208052e9034139cb348052a80319b8a83e4092f6a8ffb0d6ee1691a87f3ba92cfd41d3"; then
+        LOG "- Applying \"Drop stale LE connection on handle reuse\" to apex_payload/lib64/libbluetooth_jni.so"
+        HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
+            "804340f9e103152ab8e10094000c0036e8030191e0f30091f3030191e7e6ea9768208052e9034139cb348052a80319b8a83e4092f6a8ffb0d6ee1691a87f3ba92cfd41d3" \
+            "804340f9e103152ab8e10094000c0036e0031caae103152a02018052f4f7ff97804340f9e103152ab0e10094000b0036f6a8ffb0d6ee169197a7ffd0f77235911d000014" > /dev/null
     else
         LOGW "No known LE stale handle fix available for the supplied libbluetooth_jni.so"
     fi
