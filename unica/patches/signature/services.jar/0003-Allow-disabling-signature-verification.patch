@@ -37,17 +37,17 @@ index 9ad07e34..6d0d2db8 100644
      if-eqz p1, :cond_1
  
      invoke-virtual {v3, v1, v2, p3}, Lcom/android/server/pm/KeySetManagerService;->shouldCheckUpgradeKeySetLocked(Lcom/android/server/pm/PackageSetting;Lcom/android/server/pm/SharedUserSetting;I)Z
-@@ -18749,6 +18763,16 @@
-     goto :goto_53
+@@ -19572,6 +19586,16 @@
+     goto :goto_55
  
-     :cond_73
+     :cond_77
 +    invoke-static {}, Lcom/android/server/pm/PackageManagerServiceUtils;->isUnicaSignatureVerificationDisabled()Z
 +
-+    move-result v0
++    move-result v10
 +
-+    if-eqz v0, :cond_unica_signature_prepare_check
++    if-eqz v10, :cond_unica_signature_prepare_check
 +
-+    goto :goto_53
++    goto :goto_55
 +
 +    :cond_unica_signature_prepare_check
 +
