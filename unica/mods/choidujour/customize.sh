@@ -31,7 +31,7 @@ if [[ "$_OTA_KEY" == "ssch71_ota" ]]; then
     #   0x5c18db24d5d38297 -> changelog base ("<base><version>.txt")
     # Both constants belong to the ChoiDujour.apk in this module; a new APK must
     # be checked again, so a missing constant aborts the build.
-    _OTA_URL="${UNICA_OTA_URL:-https://raw.githubusercontent.com/ssch71/UN1CA/ota/updates/}"
+    _OTA_URL="${UNICA_OTA_URL:-https://raw.githubusercontent.com/MRSS02/UN1CA/ota/updates/}"
     _APK="system/priv-app/ChoiDujour/ChoiDujour.apk"
     DECODE_APK "system" "$_APK"
     _DIR="$APKTOOL_DIR/system/${_APK//system\//}"
