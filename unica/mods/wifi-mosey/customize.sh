@@ -1,3 +1,4 @@
+# shellcheck disable=SC2034 # read by apply_modules.sh
 SKIPUNZIP=1
 # Copyright (c) 2026 Rezoss
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -22,7 +23,7 @@ if [[ "${REZOSS_ENABLE_WONDERTAP_TEST:-true}" == true ]]; then
     ln -s "$SRC_DIR/unica/mods/rezoss/ksu-next" "$_wifi_tmp/ksu-next"
     python3 "$_WIFI_MOSEY_DIR/prepare-zip.py" --zip "${_wifi_zips[0]}" --boot "$WORK_DIR/kernel/boot.img" --base "$_WIFI_MOSEY_DIR/wondertap" --out "$_wifi_tmp/base" || return 1
     cp "$_WIFI_MOSEY_DIR/wondertap/abi.py" "$_WIFI_MOSEY_DIR/wondertap/prepare.py" "$_wifi_tmp/base/"
-    python3 "$_wifi_tmp/base/prepare.py" --base "$_wifi_tmp/base" --work "$WORK_DIR" --stage "$_wifi_tmp/stage" --backup "$SRC_DIR/out/archived/wondertap-rom-stock" || return 1
+    python3 "$_wifi_tmp/base/prepare.py" --base "$_wifi_tmp/base" --work "$WORK_DIR" --stage "$_wifi_tmp/stage" --backup "$SRC_DIR/out/archived/wondertap-rom-stock" --firmware "$FW_DIR/$(cut -d / -f 1-2 <<< "$TARGET_FIRMWARE" | tr / _)/vendor_dlkm/lib/modules" || return 1
     # The Mosey stack only loads on the kernel it was built for (symbol CRCs).
     # Keep the stock driver and loader metadata in lib/modules (restored from
     # firmware on incremental builds) and ship the Mosey stack in lib/modules/mosey;

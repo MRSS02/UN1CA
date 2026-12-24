@@ -12,7 +12,7 @@
 # The Java/Kotlin code and every other asset of the stock APK stay untouched.
 #
 # LC_BACKEND=cpu builds for SoCs without a usable NPU (SM8250) instead: steps
-# 2-4 become a Q4_0 GGUF of the same weights run by a llama.cpp
+# 2-4 become a GGUF of the same weights run by a llama.cpp
 # libsllm-native.so (cpu/), with the LoRAs converted to GGUF adapters. The
 # model files go to <dir of OUTPUT_APK>/sllm, outside the APK.
 #
@@ -31,7 +31,7 @@ MLP_BITS=${LC_MLP_BITS:-4}
 BACKEND=${LC_BACKEND:-v73}
 PIPE_ID=$( (cat "$T"/*; echo "mlp$MLP_BITS") | sha256sum | cut -c1-16)
 CTX_CACHE=$CACHE/ctx-v73-$PIPE_ID.bin
-GGUF_CACHE=$CACHE/sslm-q4_0-$( (cat "$T/ctx2hf.py" "$T/ssllm_recipe.json" "$HERE/cpu/build.sh") | sha256sum | cut -c1-16).gguf
+GGUF_CACHE=$CACHE/sslm-exact-$( (cat "$T/ctx2hf.py" "$T/ssllm_recipe.json" "$HERE/cpu/build.sh" "$HERE/cpu/exact_gguf.py" "$T/int_levels.py") | sha256sum | cut -c1-16).gguf
 SLLM_DIR=$(dirname -- "$OUT")/sllm
 [[ "$BACKEND" == v73 || "$BACKEND" == cpu ]] || { echo "LC_BACKEND must be v73 or cpu" >&2; exit 1; }
 
@@ -42,6 +42,7 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/languagecore-v73.XXXXXX")
 eval "$(bash "$HERE/setup_qairt.sh" "$CACHE")"
 SDK=$QAIRT_SDK_ROOT
 
+export PYTHONDONTWRITEBYTECODE=1   # tools/ is hashed for the cache name
 cd "$WORK"
 unzip -q "$IN" "$MODEL" assets/prompts.json assets/ssgen/data/tokenizer.json assets/ssgen/data/executor_config.json \
     assets/ssgen/models/lora_flatbuffer_style_style_v2_rc1_2505.bin \
@@ -51,7 +52,7 @@ qnn-context-binary-utility --context_binary "stock/$MODEL" --json_file ctx_info.
 if [[ "$BACKEND" == cpu ]]; then
     mkdir -p "$SLLM_DIR"
     if [[ -f "$GGUF_CACHE" ]]; then
-        echo "- Using cached Q4_0 GGUF ${GGUF_CACHE##*/}"
+        echo "- Using cached GGUF ${GGUF_CACHE##*/}"
     else
         echo "- Rebuilding ss_llm_1b weights from the stock context"
         python3 "$T/ctx2hf.py" "stock/$MODEL" "$T/ssllm_recipe.json" stock/assets/ssgen/data/tokenizer.json hf
@@ -61,7 +62,7 @@ if [[ "$BACKEND" == cpu ]]; then
 {"tokenizer_class": "PreTrainedTokenizerFast", "eos_token": "<|endoftext|>", "pad_token": "[PAD]",
  "unk_token": "[UNK]", "bos_token": null, "add_bos_token": false, "model_max_length": 2048}
 JSON
-        echo "- Converting ss_llm_1b to a Q4_0 GGUF"
+        echo "- Converting ss_llm_1b to a GGUF"
         bash "$HERE/cpu/build.sh" model "$CACHE" "$WORK/hf" "$GGUF_CACHE.tmp"
         mv "$GGUF_CACHE.tmp" "$GGUF_CACHE"
         rm -rf hf
@@ -241,18 +242,20 @@ PY
 # extraction_4w and custom; anything else is "Not supported operation". The
 # Java side is patched below to send reply_config as smart_reply and
 # summarize/generic as health (Samsung Health suggestions are not used on
-# these). "health" gets the summary LoRA (lora/summary_v16.npz:
+# these). "health" gets the summary LoRA (lora/summary_v20.npz for Korean,
+# lora/summary_ml_v20.npz, v20 continued on the other languages, for the rest:
 # r32 q/k/v/o trained by ssch71 on call/recording/note/notification summaries in the
 # "Keywords:/Summary:" layout, already quantized to the context's LoRA input
 # encodings) in every language it was trained on (ko, en, zh, ja, es, fr, de,
 # it, pt); lora_rezoss_base.bin, an all-zero LoRA, is kept for any other.
 echo "- Pointing the health operation at the summary LoRA"
 python3 - "$IN" ctx_info.json "$WORK/lora_rezoss_base.bin" <(unzip -p "$IN" assets/ssgen/data/lora_config.json) "$WORK/lora_config.json" \
-    "$HERE/lora/summary_v16.npz" "$WORK/lora_rezoss_summary.bin" \
-    "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" <<'PY'
+    "$HERE/lora/summary_v20.npz" "$WORK/lora_rezoss_summary.bin" \
+    "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" \
+    "$HERE/lora/summary_ml_v20.npz" "$WORK/lora_rezoss_summary_ml.bin" <<'PY'
 import sys, json, re, struct, zipfile
 import numpy as np
-src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec = sys.argv[1:10]
+src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec, ml_npz, out_ml = sys.argv[1:12]
 z = zipfile.ZipFile(src_apk)
 b = bytearray(z.read('assets/ssgen/models/lora_flatbuffer_ko_v0_12_smartreply_rel_expdt_1107.bin'))
 g = json.load(open(ctx_info))['info']['graphs'][0]['info']['graphInputs']
@@ -279,6 +282,7 @@ def put(npz, out):
     return k
 ns = put(sum_npz, out_sum)
 nr = put(rec_npz, out_rec)
+nm = put(ml_npz, out_ml)
 for name, d in tensors:
     m = re.match(r'([qkvo])_lora_d_(\d+)_B$', name)
     if not m: continue
@@ -291,12 +295,14 @@ open(out_lora, 'wb').write(b)
 cfg = json.load(open(cfg_in, encoding='utf-8'))
 assert set(cfg['health']) == set(cfg['smart_reply'])
 SUM = {'ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'it', 'pt'}
-cfg['health'] = {l: 'lora_rezoss_summary.bin' if l in SUM else 'lora_rezoss_base.bin' for l in cfg['health']}
+cfg['health'] = {l: ('lora_rezoss_summary.bin' if l == 'ko' else 'lora_rezoss_summary_ml.bin') if l in SUM
+                 else 'lora_rezoss_base.bin' for l in cfg['health']}
 # Now Nudge recall (PromptFit.recallRequest) runs on the extraction_schedule
 # slot; nothing on these devices sends that type otherwise.
 cfg['extraction_schedule'] = {l: 'lora_rezoss_recall.bin' for l in cfg['extraction_schedule']}
 json.dump(cfg, open(cfg_out, 'w', encoding='utf-8'), ensure_ascii=False)
-print(f'  "health": summary LoRA ({ns} tensors) for', ', '.join(sorted(SUM & set(cfg['health']))))
+print(f'  "health": summary LoRA ({ns} tensors) for ko, multilingual one ({nm}) for',
+      ', '.join(sorted(SUM & set(cfg['health']) - {'ko'})))
 print(f'  "extraction_schedule": recall LoRA ({nr} tensors)')
 PY
 
@@ -390,8 +396,18 @@ s = s[:m.start()] + m.group(1) + f'    iget-object p0, p0, {C}->TASK_SUGGESTION:
 # hand it the engine, the request types and the prompt template on entry.
 m = '.method public final inference(Ljava/lang/String;Lcom/samsung/android/offline/languagemodel/data/Type;Lcom/samsung/android/offline/languagemodel/data/LanguageType;)Lcom/samsung/android/offline/languagemodel/data/OnDeviceEngineResult;\n    .locals 9\n'
 assert s.count(m) == 1, 'SLLM.inference entry'
+R = 'Lcom/samsung/android/offline/languagemodel/data/OnDeviceEngineResult;'
 s = s.replace(m, m + ('\n    invoke-static {p0, p1, p2, p3}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
-                      '->engine(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V\n'))
+                      '->engine(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V\n'
+                      # an answer that needs no model run (rules, cache) returns right away
+                      '\n    invoke-static {p1, p2}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
+                      '->shortcut(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;\n'
+                      '\n    move-result-object v3\n\n    if-eqz v3, :rz_model\n'
+                      f'\n    new-instance v7, {R}\n\n    const/4 v1, 0x1\n\n    const/4 v2, 0x0\n'
+                      '\n    const/4 v4, 0x0\n\n    const/16 v5, 0x8\n\n    const/4 v6, 0x0\n'
+                      '\n    move-object v0, v7\n'
+                      f'\n    invoke-direct/range {{v0 .. v6}}, {R}-><init>(ZILjava/lang/String;IILkotlin/jvm/internal/f;)V\n'
+                      '\n    return-object v7\n\n    :rz_model\n'))
 open(p, 'w').write(s)
 PY
 # AiCore sends screen-off notification summaries as "action_point_summary",
@@ -411,7 +427,7 @@ PY
 # directory once and only recopies when the saved model version changes, so a
 # phone that ever ran the stock 2.0.00.04 kept the stock LoRA mapping. Tag the
 # version with the patched data so every changed build refreshes the copy.
-DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" | sha256sum | cut -c1-10)
+DATA_TAG=$( (echo "$PIPE_ID"; cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" "$WORK/lora_rezoss_summary_ml.bin") | sha256sum | cut -c1-10)
 python3 - dex/src/smali/com/samsung/android/offline/languagemodel/engine/sllm/SLLMUtil.smali "$DATA_TAG" <<'PY'
 import sys
 p, tag = sys.argv[1:3]; s = open(p).read()
@@ -429,7 +445,7 @@ ANDROID_JAR=$(find "$ASDK/platforms" -mindepth 2 -maxdepth 2 -name android.jar 2
 [[ -x "$D8" && -f "$ANDROID_JAR" ]] || { echo "Android SDK d8/android.jar not found under $ASDK" >&2; exit 1; }
 mkdir -p dex/fit/classes dex/fit/dex
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$ANDROID_JAR" -d dex/fit/classes \
-    "$HERE/java/com/samsung/android/offline/languagemodel/rezoss/PromptFit.java"
+    "$HERE/java/com/samsung/android/offline/languagemodel/rezoss/"*.java
 mapfile -t FIT_CLASSES < <(find dex/fit/classes -name '*.class')
 "$D8" --min-api 30 --lib "$ANDROID_JAR" --output dex/fit/dex "${FIT_CLASSES[@]}"
 python3 - dex/fit <<'PY'
@@ -505,6 +521,7 @@ add = {'lib/arm64-v8a/libQnnHtpV73Stub.so': A / 'libQnnHtpV73Stub.so',
        'assets/ssgen/models/lora_rezoss_base.bin': work / 'lora_rezoss_base.bin',
        'assets/ssgen/models/lora_rezoss_summary.bin': work / 'lora_rezoss_summary.bin',
        'assets/ssgen/models/lora_rezoss_recall.bin': work / 'lora_rezoss_recall.bin',
+       'assets/ssgen/models/lora_rezoss_summary_ml.bin': work / 'lora_rezoss_summary_ml.bin',
        'assets/ssgen/libs/libQnnHtpV73Skel.so': sdk / 'lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so'}
 drop = ()
 if backend == 'cpu':

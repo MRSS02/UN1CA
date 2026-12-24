@@ -165,6 +165,7 @@ public final class PromptFit {
         try {
             if (out == null) return null;
             Object type = call(request, "getType");
+            if (type != null && ("reply_config".equals(type.toString()) || "reply".equals(type.toString()))) replyDone(request);
             if (type != null && "reply_config".equals(type.toString())) {
                 String json = replyJson(out, (String) call(policy, "getPrompt"));
                 if (json != null) return json;
@@ -174,12 +175,13 @@ public final class PromptFit {
             if (prompt == null) return out;
             String digest = takeDigest(prompt);
             if (digest != null) return digest;
-            if (!isCallSummary(prompt)) return cleanNote(out, prompt);
+            if (!isCallSummary(prompt)) { remember(prompt, out); return cleanNote(out, prompt); }
             String t = out.trim();
             // a second "Keywords:" means the model started over; keep the first answer
             int k = t.indexOf("Keywords:"), again = k < 0 ? -1 : t.indexOf("Keywords:", k + 1);
             if (again > 0) t = t.substring(0, again).trim();
-            if (t.contains("Keywords:") && t.contains("Summary:")) return t.replaceAll("\\n{2,}", "\n");
+            if (t.contains("Keywords:") && t.contains("Summary:"))
+                return checkCall(t.replaceAll("\\n{2,}", "\n"), body(prompt));
             String body = t.replace("Keywords:", "").replace("Summary:", "").trim();
             if (body.length() == 0) return out;
             List<String> kw = new ArrayList<String>();
@@ -196,6 +198,76 @@ public final class PromptFit {
         }
     }
 
+    private static final String[] HOURS = {"한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"};
+
+    /** "일곱 시" -> "7시", "3,000" -> "3000": times and sums compare equal however they are written. */
+    static String numbers(String t) {
+        t = t.replaceAll("(?<=\\d),(?=\\d)", "");
+        for (int i = HOURS.length - 1; i >= 0; i--)
+            t = t.replaceAll("(?<![가-힣])" + HOURS[i] + "\\s?시(?!간)", (i + 1) + "시");
+        return t;
+    }
+
+    /**
+     * Call and recording summaries: drop the lines the conversation does not
+     * back up (a number, time or sum nobody said, broken characters, or mostly
+     * words that never came up). If none is left, quote the line that says the
+     * most instead.
+     */
+    static String checkCall(String out, String src) {
+        int k = out.indexOf("Summary:");
+        if (k < 0 || src.isEmpty() || !out.matches("(?s).*[가-힣]{2}.*")) return out;
+        String said = numbers(src).toLowerCase(java.util.Locale.ROOT);
+        StringBuilder keep = new StringBuilder();
+        int all = 0, bad = 0;
+        for (String line : out.substring(k + 8).trim().split("\\n|(?<=[함임됨음림옴봄])\\.\\s+")) {
+            String l = line.trim();
+            if (l.isEmpty()) continue;
+            all++;
+            // "오후 열 시" when only "열 시" was said
+            for (String part : new String[]{"오전", "오후", "새벽", "아침", "저녁"})
+                if (said.indexOf(part) < 0) l = l.replaceAll(part + "\\s?(?=[가-힣0-9]{1,3}\\s?시)", "");
+            if (!backed(l, said)) { bad++; continue; }
+            if (keep.length() > 0) keep.append('\n');
+            keep.append(l.matches(".*[.!?]$") ? l : l + ".");
+        }
+        if (bad > 0) android.util.Log.i("RezossPromptFit", "call summary: dropped " + bad + "/" + all + " unbacked lines");
+        if (keep.length() == 0) keep.append(tellingLine(src));
+        return out.substring(0, k) + "Summary: " + keep;
+    }
+
+    static boolean backed(String line, String said) {
+        if (garbled(line, said)) return false;
+        String l = numbers(line).toLowerCase(java.util.Locale.ROOT);
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\\d+(?:시(?!간))?|[일이삼사오육칠팔구십백천만]{2,}\\s?원").matcher(l);
+        String flat = said.replaceAll("\\s", "");
+        while (m.find()) if (!flat.contains(m.group().replaceAll("\\s", ""))) return false;
+        int all = 0, hit = 0;
+        for (String w : l.split("[^\\p{L}\\p{N}]+")) {
+            // words every summary uses say nothing about the call
+            if (w.length() < 2 || w.matches("(상대방|하기로|기로|예정|다고|라고|통화|전화|안내|요청|확인|필요|해야|있음|없음|않음|했고|때문|이후|이전|이미|아직|함께|먼저|다시).*")) continue;
+            all++;
+            if (said.contains(w.substring(0, 2))) hit++;
+        }
+        return all == 0 || hit * 2 >= all;
+    }
+
+    /** The line of a call that carries the most: a time, a sum, a decision. */
+    static String tellingLine(String src) {
+        String best = "";
+        int top = -1;
+        for (String l : src.split("\n")) {
+            String t = l.replaceAll("^(나|상대방)\\s?:\\s?", "").trim();
+            int sc = Math.min(t.length(), 40) / 10;
+            if (numbers(t).matches(".*\\d+.*")) sc += 4;
+            if (t.matches(".*(할게|갈게|올게|드릴게|보자|만나|예정|까지|주세요|됩니다|됐습니다).*")) sc += 3;
+            if (t.matches(".*[?？]\\s*$")) sc -= 2;
+            if (sc > top) { top = sc; best = t; }
+        }
+        return best;
+    }
+
     /**
      * Notification and note summaries: the model sometimes starts a second
      * take after a blank line, or restates a sentence it already wrote. Keep
@@ -203,12 +275,85 @@ public final class PromptFit {
      */
     static String cleanNote(String out) { return cleanNote(out, ""); }
 
+    /*
+     * The 1B model's worst mistake is swapping the kind of message: a question
+     * told as a fact ("빌드 됐어?" -> "빌드가 됐다고 했다") or a fact as a
+     * question, and numbers nobody wrote. A wrong summary is worse than the
+     * message itself, so such output is not shown.
+     */
+    static final java.util.regex.Pattern ASKS = java.util.regex.Pattern.compile(
+            "[?？]|(나요|까요|가요|어때|는지|을까|ㄹ까|니|냐|래)[ㅋㅎㅠㅜ~.! ]*$|분[ㅋㅎㅠㅜ~.! ]*$|왜|언제|어디|누가|누구|뭐|뭘|무슨|어떻|어떤|얼마|몇|혹시|부탁|주세|주실|줘|주라");
+    static final java.util.regex.Pattern ASKED = java.util.regex.Pattern.compile(
+            "묻|물었|물어|물으|궁금|찾았|부탁|요청|제안|달라|자고|냐고|는지|을지|할지|말지|확인|구했|구한|모집|추천");
+
+    /** Broken UTF-8 from a cut token, or Cyrillic/Hanja/Thai/Arabic letters the input does not have. */
+    static boolean garbled(String out, String in) {
+        for (int i = 0; i < out.length(); i++) {
+            char c = out.charAt(i);
+            if (c == '\uFFFD') return true;
+            Character.UnicodeScript u = Character.UnicodeScript.of(c);
+            if (u != Character.UnicodeScript.CYRILLIC && u != Character.UnicodeScript.THAI
+                    && u != Character.UnicodeScript.ARABIC && u != Character.UnicodeScript.HAN) continue;
+            if (in.indexOf(c) < 0 && in.matches("(?s).*[가-힣].*") && out.matches("(?s).*[가-힣].*")
+                    || in.indexOf(c) < 0 && u != Character.UnicodeScript.HAN) return true;
+        }
+        return false;
+    }
+
+    static boolean misread(String out, String lines) {
+        if (garbled(out, lines)) return true;
+        String said = "";
+        boolean everyAsks = true, anyAsks = false;
+        int n = 0;
+        for (String l : lines.trim().split("\n")) {
+            int c = l.indexOf(": ");
+            String t = (c > 0 && c <= 40 ? l.substring(c + 2) : l).trim();
+            said += " " + t;
+            if (filler(t)) continue;
+            n++;
+            if (t.matches(".*[?？][^가-힣A-Za-z0-9]*[ㅋㅎㅠㅜ]*$")) anyAsks = true; else everyAsks = false;
+            if (ASKS.matcher(t).find()) anyAsks = true;
+        }
+        if (n == 0) return false;
+        boolean ko = out.matches("(?s).*[가-힣]{2}.*다[.!]?\\s*");   // the wording checks only know Korean
+        if (ko && everyAsks && !ASKED.matcher(out).find()) return true;
+        if (ko && !anyAsks && java.util.regex.Pattern.compile("물었|물으|묻").matcher(out).find()) return true;
+        String digits = lines.replaceAll("(?<=\\d),(?=\\d)", "");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(out.replaceAll("(?<=\\d),(?=\\d)", ""));
+        while (m.find()) if (!digits.contains(m.group())) return true;
+        return false;
+    }
+
+    /** The input when it is one person's short chat ("이름: 말" lines), else null. */
+    static String oneSpeaker(String src) {
+        if (src.isEmpty() || src.length() > 300) return null;
+        String who = null;
+        for (String l : src.split("\n")) {
+            int c = l.indexOf(": ");
+            if (c <= 0 || c > 24 || l.charAt(0) == '[') return null;
+            String w = l.substring(0, c);
+            if (who == null) who = w; else if (!who.equals(w)) return null;
+        }
+        return who == null ? null : src;
+    }
+
     static String cleanNote(String out, String prompt) {
+        // Discord channel tags come out as "#혔폈" (emoji bytes): "서버 #혔폈에서" -> "서버에서"
+        out = out.replaceAll("\\s#(?!\\d)[^\\s]*?((?:에서|에게|에|의)?)(?=\\s|$)", "$1");
         String t = stripClaims(stripInvented(out.replace("\\/", "/"), prompt), prompt).trim();
         if (t.isEmpty()) return out;
+        if (garbled(t, prompt)) {
+            // half a character or a stray script: show the text itself, or drop those marks from a long summary
+            String src = body(prompt).trim();
+            if (src.length() < 600 && !src.isEmpty()) return src.replaceAll("\\s*\\n\\s*", " ");
+            t = t.replaceAll("[^\\s]*\uFFFD[^\\s]*\\s?", "").trim();
+        }
+        String chat = oneSpeaker(body(prompt));
+        if (chat != null && misread(t, chat)) return chat.substring(chat.lastIndexOf('\n') + 1);
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
         t = direct(t);
+        if (body(prompt).length() < 600) t = squeeze(dropPlace(dropDates(t, prompt), prompt), NOTE_CHARS);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -280,6 +425,53 @@ public final class PromptFit {
                 .replaceAll("다는 " + kinds + "(을|를|이|가) (받았|왔|보냈)다", "다");
     }
 
+    /**
+     * Drop a place or target the input never names: "bangdreamon_KR이
+     * bangdreamon 서버에 새 트윗을 올렸다." -> "bangdreamon_KR이 새 트윗을
+     * 올렸다.". An eojeol ending in 에/에서/에게/(으)로 whose stem is not in
+     * the input goes, with a bare Latin word right before it ("bangdreamon").
+     */
+    static String dropPlace(String t, String prompt) {
+        String low = body(prompt).toLowerCase(java.util.Locale.ROOT);
+        // a translated message shares no words with its input, so nothing can be judged there
+        if (low.replaceAll("[^가-힣]", "").length() < 5) return t;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?:(?<=^|\\s)[A-Za-z0-9_.@-]+\\s)?([가-힣A-Za-z0-9_]+?)(에서|에게|에|으로|로)\\s")
+                .matcher(t);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String stem = m.group(1).toLowerCase(java.util.Locale.ROOT);
+            String key = stem.length() >= 2 && Character.UnicodeBlock.of(stem.charAt(0))
+                    == Character.UnicodeBlock.HANGUL_SYLLABLES ? stem.substring(0, 2) : stem;
+            boolean adverb = "로".equals(m.group(2)) && stem.matches(".*기|새|서|따|바|별|함부|그대|이대|제대|스스|앞으|실제|억지");
+            if (key.length() < 2 || adverb || stem.matches(".*\\d.*") || stem.matches("때문|덕분|동안|다음|이후|이전|나중|뒤|후|전|중|안|이번|만") || low.contains(key)) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group()));
+            else m.appendReplacement(b, "");
+        }
+        m.appendTail(b);
+        return b.toString();
+    }
+
+    /**
+     * Drop a date or deadline the input never gives: "올리브영에서 12월 31일까지
+     * 최대 50% 할인" for an ad with no date. A date counts as given when the
+     * input has its day number next to 일, /, . or -, e.g. "12/21".
+     */
+    static String dropDates(String t, String prompt) {
+        String src = body(prompt);
+        if (src.isEmpty()) return t;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?:(\\d{1,2})월\\s?)?(\\d{1,2})일(?:까지|부터|에|에는)?\\s?").matcher(t);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String d = m.group(2), mo = m.group(1);
+            boolean given = src.matches("(?s).*(?<!\\d)" + d + "\\s?일.*")
+                    || (mo != null && src.matches("(?s).*(?<!\\d)" + mo + "\\s?[/.\\-]\\s?0?" + d + "(?!\\d).*"));
+            m.appendReplacement(b, given ? java.util.regex.Matcher.quoteReplacement(m.group()) : "");
+        }
+        m.appendTail(b);
+        return b.toString();
+    }
+
     private static String body(String prompt) {
         if (prompt == null) return "";
         int a = prompt.indexOf(IN), b = prompt.indexOf(OUT);
@@ -334,7 +526,9 @@ public final class PromptFit {
         int last = 0;
         while (m.find()) {
             b.append(out, last, m.start());
-            if (src.contains(m.group())) b.append(m.group());
+            // "#318에서": an issue number keeps its particle
+            String tag = m.group().matches("#\\d+[가-힣]*") ? m.group().replaceAll("[가-힣]+$", "") : m.group();
+            if (src.contains(tag)) b.append(m.group());
             last = m.end();
         }
         b.append(out.substring(last));
@@ -383,7 +577,8 @@ public final class PromptFit {
 
     public static String fixRequest(String json) {
         if (json != null && json.indexOf(RECALL_TASK) >= 0) return recallRequest(json);
-        if (json != null && json.indexOf(REPLY_TASK) >= 0) return replyRequest(json);
+        if (json != null && json.indexOf(REPLY_TASK) >= 0) return gateReply(replyRequest(json), true);
+        if (json != null && REPLY_TYPE.matcher(json).find()) return gateReply(json, false);
         if (json == null || json.indexOf("action_point_summary") < 0) return json;
         String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
         if (out.equals(json)) return json;
@@ -440,6 +635,75 @@ public final class PromptFit {
     private static final String REPLY_TASK = "Suggest three different replies";
     private static final java.util.Map<String, String> REPLY_PENDING =
             new java.util.concurrent.ConcurrentHashMap<String, String>();
+
+    /*
+     * Smart reply runs for every incoming chat notification (Smart Suggestions)
+     * and every time the keyboard looks at a chat, so a busy group chat kept the
+     * engine generating one n-best after another and the phone stuttered. Before
+     * a reply request reaches the engine:
+     * - one reply at a time: while one runs (up to REPLY_BUSY_MS), the next is
+     *   turned away, since its answer would be stale before it started anyway;
+     * - the same conversation again within REPLY_SAME_MS (keyboard: _KEY_MS) is
+     *   turned away;
+     * - notification replies (not the keyboard) wait REPLY_GAP_MS after the
+     *   last reply of the same app finished.
+     * A turned-away request becomes type "error", which the service answers at
+     * once ("request is wrong") without running the model.
+     */
+    static final java.util.regex.Pattern REPLY_TYPE =
+            java.util.regex.Pattern.compile("\"type\"\\s*:\\s*\"(reply|reply_config)\"");
+    static final long REPLY_BUSY_MS = 15000, REPLY_SAME_MS = 30000, REPLY_SAME_KEY_MS = 3000, REPLY_GAP_MS = 10000;
+    private static long replyStart, replyLastAt;
+    private static boolean replyKeyboard;
+    private static int replyLastKey;
+    private static final java.util.Map<String, Long> REPLY_DONE = new java.util.HashMap<String, Long>();
+
+    static synchronized String gateReply(String json, boolean keyboard) {
+        if (json == null || !REPLY_TYPE.matcher(json).find()) return json;
+        if ("false".equals(prop("persist.rezoss.reply_gate"))) return json;
+        long now = android.os.SystemClock.elapsedRealtime();
+        String app = "?";
+        java.util.regex.Matcher r = java.util.regex.Pattern.compile("\"requestedApp\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        if (r.find()) app = r.group(1);
+        int k = json.indexOf("\"content\"");
+        int key = (app + (k < 0 ? json : json.substring(k))).hashCode();
+        String why = null;
+        // the keyboard is someone waiting for chips: it only yields to another keyboard run
+        if (replyStart > 0 && now - replyStart < REPLY_BUSY_MS && (!keyboard || replyKeyboard))
+            why = "busy " + (now - replyStart) + " ms";
+        else if (key == replyLastKey && now - replyLastAt < (keyboard ? REPLY_SAME_KEY_MS : REPLY_SAME_MS)) why = "same conversation";
+        else if (!keyboard) {
+            Long done = REPLY_DONE.get(app);
+            if (done != null && now - done < REPLY_GAP_MS) why = "cooldown " + (now - done) + " ms";
+        }
+        if (why != null) {
+            android.util.Log.i("RezossPromptFit", "reply skipped (" + why + ") for " + app + (keyboard ? " keyboard" : ""));
+            return "{\"type\":\"error\",\"content\":\"rezoss: reply skipped\"}";
+        }
+        replyStart = now; replyKeyboard = keyboard; replyLastKey = key; replyLastAt = now;
+        android.util.Log.i("RezossPromptFit", "reply run for " + app + (keyboard ? " keyboard" : ""));
+        return json;
+    }
+
+    static String prop(String name) {
+        try {
+            return (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, name);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static synchronized void replyDone(Object request) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (replyStart > 0) android.util.Log.i("RezossPromptFit", "reply done in " + (now - replyStart) + " ms");
+        replyStart = 0;
+        try {
+            Object app = call(request, "getRequestedApp");
+            if (app != null) REPLY_DONE.put(app.toString(), now);
+        } catch (Throwable ignored) {
+        }
+    }
 
     static String replyRequest(String json) {
         try {
@@ -593,8 +857,47 @@ public final class PromptFit {
      */
     private static final long SPEAKER_BUDGET_MS = 5000;
     private static final int SPEAKER_MAX = 3;
+    private static final int SPEAKER_CHARS = 44, NOTE_CHARS = 64;   // ~2 lines on the notification card
     private static volatile Object sEngine, sType, sLang;
     private static volatile String sTemplate;
+
+    // Answers already given, so an unchanged notification or speaker costs nothing.
+    private static final java.util.Map<String, String> DONE = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<String, String>(64, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 64; }
+            });
+    private static final int SHORT_CHAT = 18;
+
+    static void remember(String prompt, String out) {
+        if (out != null && prompt != null && prompt.length() < 1500 && !out.trim().isEmpty()
+                && prompt.indexOf(DIGEST_MARK) < 0) DONE.put(prompt, out);
+    }
+
+    /**
+     * SLLM.inference() entry hook: an answer that needs no model run, or null.
+     * - a group digest's placeholder prompt (its output was thrown away anyway),
+     * - a prompt answered before,
+     * - Korean notifications with a fixed layout (NotiRules),
+     * - one short chat line, which no summary makes shorter.
+     */
+    public static String shortcut(String input, Object type) {
+        try {
+            if (input == null || type == null || !"summarize".equals(type.toString())) return null;
+            if ("false".equals(prop("persist.rezoss.summary_shortcut"))) return null;
+            if (input.indexOf(DIGEST_MARK) >= 0) return "-";
+            String why = "cache", out = DONE.get(input);
+            if (out == null && input.indexOf("요약한다") >= 0 && !isCallSummary(input) && input.indexOf(IN) >= 0) {
+                String src = body(input).trim();
+                out = NotiRules.apply(src); why = "rule";
+                if (out == null && src.indexOf('\n') < 0 && oneSpeaker(src) != null
+                        && src.length() - src.indexOf(": ") - 2 <= SHORT_CHAT) { out = src; why = "short"; }
+            }
+            if (out != null) android.util.Log.i("RezossPromptFit", "summary without model (" + why + ")");
+            return out;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     /** SLLM.inference() entry hook: remember the engine and the digest prompt template. */
     public static void engine(Object engine, String input, Object type, Object lang) {
@@ -604,6 +907,35 @@ public final class PromptFit {
             sTemplate = input.replaceAll(DIGEST_MARK + "[0-9a-z]+", "\u0000");
         } catch (Throwable ignored) {
         }
+    }
+
+    /**
+     * Keep a summary to about two notification lines: drop trailing clauses
+     * ("A했고, B했고, C했다" -> "A했고, B했다") until it fits, then end the
+     * last kept clause properly.
+     */
+    static String squeeze(String t, int max) {
+        t = t.trim();
+        if (t.length() <= max) return t;
+        String[] cl = t.split(",\\s+");
+        StringBuilder b = new StringBuilder();
+        for (String c : cl) {
+            String next = b.length() == 0 ? c : b + ", " + c;
+            if (next.length() > max && b.length() > 0) break;
+            b.setLength(0); b.append(next);
+            if (b.length() > max) break;
+        }
+        String r = b.toString().replaceAll("[.\\s]+$", "");
+        // "...했고" / "...이고" / "...며" -> a finished sentence
+        if (r.endsWith("했고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("었고") || r.endsWith("았고") || r.endsWith("였고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("고")) r = r.substring(0, r.length() - 1) + "다";
+        else if (r.endsWith("며")) r = r.substring(0, r.length() - 1) + "다";
+        if (r.length() > max + 12) {               // one clause still too long: cut at a space
+            int sp = r.lastIndexOf(' ', max);
+            if (sp > max / 2) r = r.substring(0, sp) + "…";
+        }
+        return r.endsWith("…") ? r : r + ".";
     }
 
     /** The 1B model shortens nicknames ("세틀리에" -> "세틀리가"); put the real one back. */
@@ -637,13 +969,23 @@ public final class PromptFit {
                 StringBuilder in = new StringBuilder();
                 for (int i = 1; i < sp.length; i++) in.append(sp[0]).append(": ").append(sp[i]).append('\n');
                 String prompt = tmpl.replace("\u0000", in.toString().trim());
+                // one short line reads best as it is, and leaves the time for the others
+                if (sp.length == 2 && sp[1].length() <= SHORT_CHAT) continue;
                 Object res = inf.invoke(eng, prompt, type, lang);
                 String out = res == null ? null : (String) call(res, "getResponse");
-                if (out == null || out.trim().isEmpty()) continue;
+                remember(prompt, out);
+                if (out != null && misread(out, in.toString()) && sp.length > 2) {
+                    // once more with the latest line alone, which is easier to read
+                    in = new StringBuilder(sp[0]).append(": ").append(sp[sp.length - 1]);
+                    prompt = tmpl.replace("\u0000", in.toString());
+                    res = inf.invoke(eng, prompt, type, lang);
+                    out = res == null ? null : (String) call(res, "getResponse");
+                }
+                if (out == null || out.trim().isEmpty() || misread(out, in.toString())) continue;   // keep their own words
                 String one = direct(grounded(stripClaims(stripInvented(out, prompt), prompt).trim(), prompt));
                 one = one.split("\n")[0].trim();
                 if (one.isEmpty()) continue;
-                one = fixName(one, sp[0]);
+                one = squeeze(fixName(dropPlace(dropDates(one, prompt), prompt), sp[0]), SPEAKER_CHARS);
                 line.put(sp[0], one.contains(sp[0]) ? one : sp[0] + ": " + one);
                 done++;
             }
@@ -687,7 +1029,7 @@ public final class PromptFit {
             if (t.startsWith("샵검색: ")) t = t.substring(5).trim() + " 공유";
             if (!filler(t)) said.get(who).add(t);
         }
-        if (names.size() < 3) return null;
+        if (names.size() < 2) return null;   // two people get one line each too
         List<String> talkers = new ArrayList<String>();
         for (String n : names) if (!said.get(n).isEmpty()) talkers.add(n);
         if (talkers.isEmpty()) {

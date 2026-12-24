@@ -233,15 +233,29 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     if [ -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" ] && \
             ! xxd -p -c 4 "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" | grep -q "1853$"; then
         PATCHED=true
-        APPLY_PATCH "system" "system/framework/services.jar" \
-            "$MODPATH/lights/services.jar/0001-Backport-legacy-SehLights-HAL-code.patch"
+        LIGHTS_PATCH="$MODPATH/lights/services.jar/0001-Backport-legacy-SehLights-HAL-code.patch"
+        # Newer donors (X810 since 12/2026) call convertBacklightFloatToInt instead of
+        # convertBrightnessFloatToInt in BacklightAdapter; the rest of the code is the same.
+        DECODE_APK "system" "system/framework/services.jar"
+        if grep -qF "DisplayManagerInternal;->convertBacklightFloatToInt(F)I" \
+                "$APKTOOL_DIR/system/framework/services.jar/smali/com/android/server/display/LocalDisplayAdapter\$BacklightAdapter.smali"; then
+            LIGHTS_TMP="$(mktemp -d)"
+            sed "s/DisplayManagerInternal;->convertBrightnessFloatToInt(F)I/DisplayManagerInternal;->convertBacklightFloatToInt(F)I/" \
+                "$LIGHTS_PATCH" > "$LIGHTS_TMP/$(basename "$LIGHTS_PATCH")"
+            LIGHTS_PATCH="$LIGHTS_TMP/$(basename "$LIGHTS_PATCH")"
+        fi
+        APPLY_PATCH "system" "system/framework/services.jar" "$LIGHTS_PATCH"
+        [ -z "${LIGHTS_TMP:-}" ] || rm -rf "$LIGHTS_TMP"
+        unset LIGHTS_PATCH LIGHTS_TMP
     fi
 fi
 
 # Ensure config_num_physical_slots is configured (pre-API 36)
 # https://android.googlesource.com/platform/frameworks/opt/telephony/+/42e37234cee15c9f3fcfac0532110abfc8843b99%5E%21/#F0
 if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
-    if [ ! "$(GET_PROP "ro.telephony.sim_slots.count")" ] && \
+    # Wi-Fi only targets have no secril_config_svc (no RIL), nothing to backport there
+    if [ -f "$WORK_DIR/vendor/bin/secril_config_svc" ] && \
+            [ ! "$(GET_PROP "ro.telephony.sim_slots.count")" ] && \
             ! grep -q "ro.telephony.sim_slots.count" "$WORK_DIR/vendor/bin/secril_config_svc" && \
             ! grep -q -r "config_num_physical_slots" "$WORK_DIR/vendor/overlay"; then
         PATCHED=true
